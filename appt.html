@@ -7,10 +7,10 @@
 /* Force the service worker to update itself so uploads are never served stale */
 if('serviceWorker' in navigator){navigator.serviceWorker.getRegistrations().then(function(rs){rs.forEach(function(r){r.update();});});}
 </script>
-<title>AppointmentPro</title>
+<title>Your Salon Pro</title>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
-<meta name="apple-mobile-web-app-title" content="AppointmentPro">
+<meta name="apple-mobile-web-app-title" content="Your Salon Pro">
 <meta name="theme-color" content="#FFB800">
 <link rel="manifest" href="appt-manifest.json">
 <link rel="apple-touch-icon" sizes="180x180" href="appt-touch-icon.png">
@@ -1149,7 +1149,7 @@ body.a11y-big .cdp-chip{font-size:13.5px}
     <div class="topbar-brand">
       <div class="topbar-icon"><i class="ti ti-calendar-week"></i></div>
       <div>
-        <div class="topbar-name"><span>Appointment</span>Pro</div>
+        <div class="topbar-name"><span>Your Salon</span> Pro</div>
         <div class="topbar-sub" id="brandSub">Your Salon</div>
       </div>
     </div>
@@ -1721,7 +1721,7 @@ body.a11y-big .cdp-chip{font-size:13.5px}
     </div>
 
     <button class="adv-toggle" id="apptAdvToggle" onclick="toggleApptAdv()"><i class="ti ti-settings"></i> Show advanced settings ▾</button>
-    <div class="set-version" id="setVersion">AppointmentPro · v1.0</div>
+    <div class="set-version" id="setVersion">Your Salon Pro · v1.0</div>
     <div class="btn-row" style="margin-top:8px">
       <button class="btn btn-ghost btn-sm" style="flex:1" onclick="forceUpdate()"><i class="ti ti-refresh"></i> Force update to latest</button>
     </div>
@@ -2037,7 +2037,7 @@ function maybeShowTradePicker(){
   var combo='';try{combo=localStorage.getItem('combo_trade')||'';}catch(e){}
   if(combo&&combo!==cur&&TRADES.some(function(x){return x.k===combo;})){
     svcMode=combo;saveMode(combo);buildChips();renderTradeLabel();
-    if(typeof toast==='function')toast('Trade synced from CommissionPro: '+tradeLabel(combo),false,4800,true);
+    if(typeof toast==='function')toast('Trade synced from Your Salon Pro: '+tradeLabel(combo),false,4800,true);
     return;
   }
   if(!getPrefs().svcMode)openTradePicker();
@@ -2954,7 +2954,7 @@ function openEraseModal(){$('eraseModal').classList.add('show');}
 var _dbgReport='';
 function openDebug(){
   var L=[];
-  L.push('=== AppointmentPro Diagnostics ===');
+  L.push('=== Your Salon Pro Diagnostics ===');
   L.push('Build: '+(typeof VERSION!=='undefined'?VERSION:'?'));
   L.push('When: '+new Date().toLocaleString());
   L.push('');
@@ -3864,7 +3864,7 @@ function openSettings(){
   $('setSplit').value=(p.splitPct!=null?p.splitPct:60);
   var sc=$('sbContact');if(sc)sc.value=p.bookContact||'';
   try{_lockSplit();}catch(e){}
-  (function(){var parts=VERSION.split(/\s*·\s*/);var ver=parts.shift();var rest=parts.length?(' · '+parts.join(' · ')):'';$('setVersion').innerHTML='AppointmentPro · <span style="color:#f5f5fa;font-weight:800">'+ver+'</span>'+rest;})();
+  (function(){var parts=VERSION.split(/\s*·\s*/);var ver=parts.shift();var rest=parts.length?(' · '+parts.join(' · ')):'';$('setVersion').innerHTML='Your Salon Pro · <span style="color:#f5f5fa;font-weight:800">'+ver+'</span>'+rest;})();
   renderHours(true);
   syncBookingToggle();renderReqBadge();applyTheme();syncAwakeUI();try{if(typeof markTutAt==='function')markTutAt();}catch(e){}try{if(typeof markSectionHelp==='function')markSectionHelp();}catch(e){}
   try{if(typeof apptSyncGlowPrefs==='function')apptSyncGlowPrefs();}catch(e){}
@@ -4100,7 +4100,7 @@ function exportData(){
     try{
       var file=new File([blob],fname,{type:'application/json'});
       if(navigator.canShare&&navigator.canShare({files:[file]})){
-        navigator.share({files:[file],title:'AppointmentPro backup'})
+        navigator.share({files:[file],title:'Your Salon Pro backup'})
           .then(function(){toast('Backup ready — Save to Files or AirDrop');})
           .catch(function(){});
         return;
@@ -4121,7 +4121,7 @@ function importData(ev){
   reader.onload=function(e){
     var d;
     try{d=JSON.parse(e.target.result);}catch(err){toast('Could not read that file',1);ev.target.value='';return;}
-    if(!d||d.app!=='AppointmentPro'){toast('Not an AppointmentPro backup',1);ev.target.value='';return;}
+    if(!d||d.app!=='AppointmentPro'){toast('Not a Your Salon Pro backup',1);ev.target.value='';return;}
     askConfirm('Import this backup? It replaces everything currently on this device.',function(){
       if(_importing)return;
       _importing=true;
