@@ -1,7 +1,7 @@
 {
   "id": "/salon.html",
-  "name": "Your Salon — Earnings & Appointments",
-  "short_name": "Your Salon",
+  "name": "Your Salon Pro — Earnings & Appointments",
+  "short_name": "Your Salon Pro",
   "description": "Track your commission splits, manage appointments, and know your real take-home — for every trade on a split. Hair, barber, nail, lash & more.",
   "start_url": "salon.html",
   "scope": "./",
