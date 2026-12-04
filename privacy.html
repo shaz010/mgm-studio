@@ -40,34 +40,70 @@
   <button class="back-btn" onclick="history.back()">← Back to app</button>
 
   <h1>Privacy Policy</h1>
-  <p class="updated">Last updated: July 29, 2026</p>
+  <p class="updated">Last updated: December 4, 2026</p>
 
-  <p>Your Salon Pro ("the App") is operated by Shahbaz Mirshahi as a solo independent developer. This policy explains how the App handles your information.</p>
+  <p>Your Salon Pro ("the App") is an iOS app operated by Shahbaz Mirshahi, a solo independent developer. This policy describes the information the App actually handles. It is the policy linked from the App Store listing.</p>
+  <p>The App is free to download. Your Salon Pro Monthly ($4.99 per month after a free first month) is billed by Apple. You can use the App on your iPhone without creating an account. Sign-in exists only if you want sync or a booking inbox.</p>
 
-  <h2>Data Collection</h2>
-  <p>Your Salon Pro does <strong>not</strong> collect, transmit, or share any personal data with third parties. All data you enter into the App — appointments, client names, earnings, commission rates, and settings — is stored locally on your device using your browser's local storage.</p>
+  <h2>Information we collect</h2>
+  <p>The App Store privacy labels for Your Salon Pro list Contact Info, User Content, and Identifiers. Those categories match the optional account and sync features below. We use them to provide the App. We do not use them to track you across other companies' apps or websites.</p>
 
-  <h2>Data Storage</h2>
+  <h2>Contact info</h2>
   <ul>
-    <li>All app data is stored locally on your device.</li>
-    <li>No data is sent to any external server by default.</li>
-    <li>Optional Firebase sync (if enabled) stores your data securely in Google Firebase under your account. Firebase's own privacy policy applies in this case.</li>
+    <li><strong>Your email address</strong>, if you create an optional account or sign in. Sign-in uses Firebase Authentication (email and password). Firebase stores the credential. We do not keep a separate copy of your password.</li>
+    <li><strong>Client contact details you type in</strong>, such as a client's name, phone number, email address, and date of birth on a client card or appointment.</li>
+    <li><strong>A client's name and phone number</strong>, if you publish the optional booking page and that client sends a booking request.</li>
+  </ul>
+  <p>If you never sign in and never publish a booking page, those contact details stay in storage on the device. They are not sent to Firebase.</p>
+
+  <h2>User content</h2>
+  <p>The App stores the records you enter so it can run your book of business. That content can include:</p>
+  <ul>
+    <li>Appointments, services, prices, tips, commission splits, and payment or settlement notes</li>
+    <li>Client notes, patch-test results, allergies or conditions, medications, consent answers, and a signature image if you collect one</li>
+    <li>Inventory and product notes, business preferences, and an on-device activity log used to merge edits</li>
+    <li>On a booking request: the service, date, time, notes, hair details, and the consent acknowledgement the client checks</li>
+  </ul>
+  <p>By default this content is stored on the device, in the local storage of the App. It is not uploaded until you sign in.</p>
+  <p>If you sign in, the App copies those records to Google Firebase Cloud Firestore, in a document under your account (<code>users/</code> plus your user id). Firestore rules allow only that signed-in account to read and write it. The copy is there so the same records can sync and so you have a backup tied to the account.</p>
+  <p>If you are signed in and you publish a booking page, a client's request is saved in Firebase so it can appear in your inbox. The public list of busy times stores a salon id, date, start time, duration, and request id. It does not include the client's name or phone number. The salon profile you choose to publish (business details and the services you offer) can be read by anyone who opens your booking link.</p>
+
+  <h2>Identifiers</h2>
+  <p>When you create an optional account, Firebase assigns a user ID. The App uses that ID to find your account and your synced records. It is linked to you for this App's functionality: sign-in, sync, booking inbox, and account deletion. We do not use it for advertising, and we do not use it to track you across other companies' apps or sites.</p>
+
+  <h2>Payments</h2>
+  <p>Your Salon Pro Monthly is purchased only as an Apple In-App Purchase. Apple charges your Apple ID. We do not receive your card number, bank details, or billing address. We do not use Stripe. Apple's privacy policy covers the payment.</p>
+
+  <h2>How the information is used</h2>
+  <ul>
+    <li>To run the App on your iPhone: appointments, earnings, client cards, and settings</li>
+    <li>To provide the optional account, cloud sync, password reset, and in-app account deletion</li>
+    <li>To deliver booking requests to the signed-in salon and to show which times are already taken</li>
+  </ul>
+  <p>We do not sell your information. We do not share it with advertisers. We do not use advertising or analytics SDKs. Google Firebase is the service that stores the optional account, the synced records, and booking requests. Apple processes the subscription.</p>
+
+  <h2>How long it stays</h2>
+  <p>On-device records stay until you delete them, delete the account, or remove the App's data. The Firebase copy stays until you delete the account or we delete it at your request. Delete account in the App removes the Firebase Authentication user, deletes that account's cloud document, and clears Your Salon Pro data stored on that device.</p>
+  <p>A booking request stays so you can accept or decline it. Busy times stay so the booking page can hide slots that are taken. You can decline or dismiss a request in the App.</p>
+
+  <h2>Your choices</h2>
+  <ul>
+    <li>Use the App without an account. Records then stay on the device.</li>
+    <li>Sign in only when you want sync. You can sign out.</li>
+    <li>Skip publishing a booking page. No client can then submit a request to your inbox.</li>
+    <li>Delete the account from inside the App.</li>
+    <li>Manage or cancel Your Salon Pro Monthly in iOS Settings. Canceling the subscription does not by itself delete records you already stored.</li>
   </ul>
 
-  <h2>Analytics</h2>
-  <p>The App does not use any analytics, tracking, or advertising SDKs.</p>
+  <h2>Children</h2>
+  <p>Your Salon Pro is for professional use by adults. It is not directed at children under 13, and we do not knowingly collect personal information from anyone under 13. If you believe a child has given us personal information, email us and we will delete it.</p>
 
-  <h2>Cookies</h2>
-  <p>The App uses browser local storage to save your preferences and app data. No third-party cookies are used.</p>
-
-  <h2>Children's Privacy</h2>
-  <p>The App is intended for professional use by adults. It does not knowingly collect data from anyone under 13 years of age.</p>
-
-  <h2>Changes to This Policy</h2>
-  <p>This policy may be updated from time to time. The updated date at the top of this page reflects the most recent version.</p>
+  <h2>Changes to this policy</h2>
+  <p>We may update this policy. The date at the top is the date of the latest version.</p>
 
   <h2>Contact</h2>
-  <p>Questions? Email: <a href="mailto:chabokchamejun@gmail.com">chabokchamejun@gmail.com</a></p>
+  <p>Questions about this policy: <a href="mailto:chabokchamejun@gmail.com">chabokchamejun@gmail.com</a></p>
+  <p>Your Salon Pro on the App Store: <a href="https://apps.apple.com/us/app/your-salon-pro/id6796050684">apps.apple.com/us/app/your-salon-pro/id6796050684</a></p>
 
 </body>
 </html>
