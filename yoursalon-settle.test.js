@@ -663,6 +663,49 @@ check('only exact sample rows are removed', function () {
   assert.strictEqual(second.removedAppts, 0);
   var audits2 = JSON.parse(mem['ys_audit_' + YS.localYMD(new Date()).slice(0, 7)]);
   assert.strictEqual(audits2.filter(function (e) { return e.summary === 'Removed sample bookings'; }).length, 1);
+  assert.strictEqual(mem._ys_demo_seen, '1');
+});
+
+check('exact sample rows in earnings are removed and a deleted client is not recreated', function () {
+  var mem = {
+    cp_appts: JSON.stringify([
+      { id: 'da1', name: 'Jessica Miller', phone: '555-0101', charge: 285 },
+      { id: 'real-earn', name: 'Hidi', phone: '555-0188', charge: 55 }
+    ]),
+    cp_clients: JSON.stringify([
+      { id: 'dc2', name: 'Sarah Thompson', phone: '555-0102' },
+      { id: 'card', name: 'Hidi', phone: '555-0188' }
+    ]),
+    ap_appts: JSON.stringify([
+      { id: 'da3', name: 'Amanda Chen', phone: '555-0103', status: 'done', cid: 'dc3' },
+      { id: 'keep', name: 'Hidi', phone: '555-0188', status: 'confirmed', cid: 'c-hidi' }
+    ]),
+    ap_clients: JSON.stringify([
+      { id: 'dc3', name: 'Amanda Chen', phone: '555-0103' },
+      { id: 'c-hidi', name: 'Hidi', phone: '555-0188' }
+    ])
+  };
+  function getItem(k) { return mem[k] == null ? null : mem[k]; }
+  function setItem(k, v) { mem[k] = v; }
+  var purged = YS.purgeSamples(getItem, setItem);
+  assert.strictEqual(purged.removedAppts, 2);
+  assert.strictEqual(purged.removedClients, 2);
+  assert.deepStrictEqual(JSON.parse(mem.cp_appts).map(function (r) { return r.id; }), ['real-earn']);
+  assert.deepStrictEqual(JSON.parse(mem.cp_clients).map(function (r) { return r.id; }), ['card']);
+  assert.deepStrictEqual(JSON.parse(mem.ap_clients).map(function (r) { return r.id; }), ['c-hidi']);
+  var tombs = JSON.parse(mem.ys_tombstones);
+  tombs.push(YS.makeTombstone('ap_client', 'c-hidi', Date.now(), 'Deleted client Hidi'));
+  var reborn = YS.linkOrCreateClients([], [
+    { id: 'da1', name: 'Jessica Miller', phone: '555-0101', cid: 'dc1' },
+    { id: 'keep', name: 'Hidi', phone: '555-0188', cid: 'c-hidi' },
+    { id: 'loose', name: 'Hidi', phone: '555-0188' },
+    { id: 'new', name: 'Noah', phone: '555-2222' }
+  ], tombs);
+  assert.strictEqual(reborn.clients.some(function (c) { return c.name === 'Jessica Miller'; }), false);
+  assert.strictEqual(reborn.clients.some(function (c) { return c.name === 'Hidi'; }), false);
+  assert.strictEqual(reborn.clients.some(function (c) { return c.name === 'Noah'; }), true);
+  assert.strictEqual(YS.isDeletedClientName(tombs, 'Hidi'), true);
+  assert.strictEqual(YS.isDeletedClientName(tombs, 'Noah'), false);
 });
 
 check('a phone change follows the client onto their bookings', function () {

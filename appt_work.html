@@ -1134,15 +1134,6 @@ body.a11y-big .cdp-chip{font-size:13.5px}
 
   <!-- DAY VIEW -->
   <div class="view active" id="view-day">
-    <!-- First-run demo banner — hidden until demo data is active -->
-    <div id="demoBanner">
-      <div class="demo-title">✨ Welcome to Your Salon</div>
-      <div class="demo-sub">This is sample data so you can see everything in action — appointments, earnings, take-home splits. Explore freely. Take the tour to see exactly how it all works.</div>
-      <div style="display:flex;gap:8px;margin-top:2px">
-        <button class="demo-clear" style="flex:1" onclick="openTourPicker()"><i class="ti ti-player-play"></i> Take the tour</button>
-        <button class="demo-clear" style="flex:1;background:rgba(255,255,255,.04);border-color:rgba(255,255,255,.1);color:#666" onclick="clearDemoData()"><i class="ti ti-trash"></i> Clear &amp; start</button>
-      </div>
-    </div>
     <div class="seg" id="daySeg">
       <button class="seg-btn on" data-m="day" onclick="setDayMode('day')"><i class="ti ti-calendar"></i> Day</button>
       <button class="seg-btn" data-m="week" onclick="setDayMode('week')"><i class="ti ti-calendar-week"></i> Week</button>
@@ -1921,59 +1912,7 @@ var appts=load(APPTS,[]);
 var clients=load(CLIENTS,[]);
 var customSvc=load(CUSTOM,[]);   /* [{name,mode}] your own services, kept forever */
 
-/* ===== FIRST-RUN DEMO DATA ===========================================
-   Fires once, only when the app has zero appointments and has never been
-   seen before. Writes 6 realistic bookings so every panel looks alive.
-   Cleared by the banner button → _ys_demo_seen flag blocks re-injection.
-   ===================================================================== */
-(function(){
-  if(localStorage.getItem('_ys_demo_seen'))return;
-  if(appts.length>0){localStorage.setItem('_ys_demo_seen','1');return;}
-  function relDay(n){var d=new Date();d.setDate(d.getDate()+n);d.setHours(12,0,0,0);return d.toISOString().split('T')[0];}
-  var demoClients=[
-    {id:'dc1',name:'Jessica Miller', phone:'555-0101',email:'',notes:''},
-    {id:'dc2',name:'Sarah Thompson', phone:'555-0102',email:'',notes:''},
-    {id:'dc3',name:'Amanda Chen',    phone:'555-0103',email:'',notes:''},
-    {id:'dc4',name:'Rachel Torres',  phone:'555-0104',email:'',notes:''},
-    {id:'dc5',name:'Lisa Park',      phone:'555-0105',email:'',notes:''},
-    {id:'dc6',name:'Emma Wilson',    phone:'555-0106',email:'',notes:''}
-  ];
-  var demoAppts=[
-    {id:'da1',name:'Jessica Miller', phone:'555-0101',service:'Colour & Balayage',  date:relDay(-4),time:'10:00',dur:120,price:285,tip:40,notes:'',          status:'done',     cid:'dc1'},
-    {id:'da2',name:'Sarah Thompson', phone:'555-0102',service:'Cut & Style',        date:relDay(-3),time:'11:30',dur:60, price:95, tip:15,notes:'',          status:'done',     cid:'dc2'},
-    {id:'da3',name:'Amanda Chen',    phone:'555-0103',service:'Full Highlights',    date:relDay(-2),time:'09:00',dur:150,price:220,tip:30,notes:'Foils only', status:'done',     cid:'dc3'},
-    {id:'da4',name:'Rachel Torres',  phone:'555-0104',service:'Blowout & Style',    date:relDay(-1),time:'14:00',dur:45, price:75, tip:10,notes:'',          status:'done',     cid:'dc4'},
-    {id:'da5',name:'Lisa Park',      phone:'555-0105',service:'Cut & Colour',       date:relDay(0), time:'10:30',dur:90, price:175,tip:0, notes:'',          status:'confirmed',cid:'dc5'},
-    {id:'da6',name:'Emma Wilson',    phone:'555-0106',service:'Root Touch-Up',      date:relDay(1), time:'13:00',dur:60, price:120,tip:0, notes:'',          status:'confirmed',cid:'dc6'}
-  ];
-  try{
-    localStorage.setItem('ap_appts',   JSON.stringify(demoAppts));
-    localStorage.setItem('ap_clients', JSON.stringify(demoClients));
-    localStorage.setItem('_ys_demo_active','1');
-    appts=demoAppts; clients=demoClients;
-  }catch(e){}
-})();
-
-function clearDemoData(){
-  try{
-    localStorage.removeItem('ap_appts');
-    localStorage.removeItem('ap_clients');
-    localStorage.removeItem('_ys_demo_active');
-    localStorage.setItem('_ys_demo_seen','1');
-    appts=[];clients=[];
-    var b=document.getElementById('demoBanner');
-    if(b)b.classList.remove('show');
-    renderDay();
-    toast("You're all set — add your first real appointment!");
-  }catch(e){}
-}
-
-document.addEventListener('DOMContentLoaded',function(){
-  if(localStorage.getItem('_ys_demo_active')){
-    var b=document.getElementById('demoBanner');
-    if(b)b.classList.add('show');
-  }
-});
+try{localStorage.setItem('_ys_demo_seen','1');}catch(e){}
 var stock=load(STOCK,[]);        /* [{id,name,qty,min,unit,used}] inventory */
 function reload(){appts=load(APPTS,[]);clients=load(CLIENTS,[]);customSvc=load(CUSTOM,[]);stock=load(STOCK,[]);}
 
@@ -5662,7 +5601,7 @@ document.addEventListener('click',function(e){
        body:'In Safari: tap the Share button (box with arrow) → "Add to Home Screen". It opens like a real app, works offline, and loads instantly every time.'},
       {sel:null,pos:'center',
        title:'You\'re all set 🎉',
-       body:'Explore freely with the sample data. When you\'re ready to go live, tap "Clear & start" on the welcome banner above.'}
+       body:'Add your first client from the Clients tab, then book them from Add. An empty day just means the chair is clear.'}
     ]},
     2:{name:'Know your tools',color:'#3b82f6',steps:[
       {sel:null,pos:'center',

@@ -1995,7 +1995,7 @@ try{
   if(window.YS&&YS.purgeSamples)YS.purgeSamples(function(k){return localStorage.getItem(k);},function(k,v){localStorage.setItem(k,v);});
   if(window.YS&&YS.applyClientRepair)YS.applyClientRepair(function(k){return localStorage.getItem(k);},function(k,v){localStorage.setItem(k,v);});
   localStorage.removeItem('_ys_demo_active');
-  localStorage.removeItem('_ys_demo_seen');
+  localStorage.setItem('_ys_demo_seen','1');
   appts=load(APPTS,[]);
   clients=load(CLIENTS,[]);
   try{stripTombstonedAppts();}catch(e2){}
@@ -3049,22 +3049,26 @@ function reconcileClients(){
     if(linked.linked){appts=linked.bookings;save(APPTS,appts);}
     save(CLIENTS,clients);
   }
-  function ensureName(name,phone){
-    if(!name)return;
-    var an=normName(name);
+  function ensureName(rec){
+    if(!rec||!rec.name)return;
+    if(window.YS&&(YS.isSampleClient(rec)||YS.isSampleAppt(rec)))return;
+    var an=normName(rec.name);
     if(clients.some(function(c){return normName(c.name)===an;}))return;
-    clients.push({id:'c'+Date.now()+Math.floor(Math.random()*99999),name:name,phone:phone||'',email:'',notes:''});
+    var tombs=[];
+    try{tombs=JSON.parse(localStorage.getItem('ys_tombstones')||'[]')||[];}catch(e){}
+    if(window.YS&&YS.isDeletedClientName(tombs,rec.name))return;
+    clients.push({id:'c'+Date.now()+Math.floor(Math.random()*99999),name:rec.name,phone:rec.phone||'',email:'',notes:''});
     save(CLIENTS,clients);
   }
-  _cpBookings().forEach(function(a){ensureName(a.name,a.phone);});
-  try{var cc=JSON.parse(localStorage.getItem('cp_clients')||'[]');if(Array.isArray(cc))cc.forEach(function(c){ensureName(c.name,c.phone);});}catch(e){}
+  _cpBookings().forEach(ensureName);
+  try{var cc=JSON.parse(localStorage.getItem('cp_clients')||'[]');if(Array.isArray(cc))cc.forEach(ensureName);}catch(e){}
 }
 function renderClients(){
   reload();
   reconcileClients();_backfillCids();
   var _cc=$('clientCount'); if(_cc)_cc.textContent=clients.length?('· '+clients.length):'';
   if(!clients.length){
-    $('clientsList').innerHTML='<div class="empty"><i class="ti ti-user-question"></i><div class="empty-t">No clients yet</div><div class="empty-s">Clients are added automatically when you book them — or add one now.</div><button class="btn btn-sm" style="margin:0 auto" onclick="openClientSheet()"><i class="ti ti-user-plus"></i> Add client</button></div>';
+    $('clientsList').innerHTML='<div class="empty"><i class="ti ti-user-question"></i><div class="empty-t">No clients yet</div><div class="empty-s">Add your first client. Their card is created when you save them, and it stays until you delete it.</div><button class="btn btn-sm" style="margin:0 auto" onclick="openClientSheet()"><i class="ti ti-user-plus"></i> Add your first client</button></div>';
     return;
   }
   var allBk=appts.concat(_cpBookings());
@@ -3823,7 +3827,7 @@ function askConfirm(msg,onYes,opts){
 }
 
 /* ===== SETTINGS / CLEAR ===== */
-var VERSION='v6.38 · confirmation text opens once';
+var VERSION='v6.39 · no sample clients';
 
 /* ---- tap-away keyboard dismiss (iOS) ---- */
 document.addEventListener('touchstart',function(e){
