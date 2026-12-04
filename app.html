@@ -4,10 +4,10 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <script>try{if(window.self!==window.top)document.documentElement.classList.add('in-shell');}catch(e){document.documentElement.classList.add('in-shell');}</script>
-<title>CommissionPro</title>
+<title>Your Salon Pro</title>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
-<meta name="apple-mobile-web-app-title" content="CommissionPro">
+<meta name="apple-mobile-web-app-title" content="Your Salon Pro">
 <meta name="theme-color" content="#FFB800">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
@@ -1254,14 +1254,14 @@ body.wit-on #witBanner{display:inline-flex;align-items:center;justify-content:ce
 
 <div id="payGate" role="dialog" aria-modal="true">
   <div class="pg-card">
-    <!-- Main: buy / enter code / request trial -->
+    <!-- Main: subscribe via the App Store -->
     <div id="pgMain">
       <div class="pg-logo">✨</div>
       <div class="pg-title">Your Salon Pro</div>
       <div class="pg-sub">Professional earnings &amp; bookings for stylists.</div>
       <div class="pg-price">$4.99/mo</div>
-      <div class="pg-trial">Includes 1 month free trial · auto-renews monthly · cancel anytime</div>
-      <a class="pg-buy" id="pgBuy" onclick="payBuy();return false;" href="#">Start free trial</a>
+      <div class="pg-trial">First month free · then $4.99/month · cancel anytime in iOS Settings</div>
+      <a class="pg-buy" id="pgBuy" onclick="payBuy();return false;" href="#">Start free month</a>
       <div class="pg-foot" style="margin-top:14px">Questions? <a href="mailto:chabokchamejun@gmail.com">chabokchamejun@gmail.com</a></div>
       <button class="pg-close" id="pgClose" onclick="payClose()">Keep looking around</button>
       <div style="margin-top:14px;font-size:11px;color:#666;text-align:center;line-height:1.6">
@@ -1270,12 +1270,7 @@ body.wit-on #witBanner{display:inline-flex;align-items:center;justify-content:ce
       <button onclick="payRestore()" style="margin-top:10px;background:none;border:none;color:#555;font-size:11px;cursor:pointer;text-decoration:underline;font-family:inherit;padding:4px 0">Restore Purchases</button>
     </div>
     <!-- Request sent confirmation -->
-    <div class="pg-success" id="pgTrialReq">
-      <div class="pg-success-ic">📬</div>
-      <div class="pg-success-title">Request sent!</div>
-      <div class="pg-success-sub">Your email app should have opened — send the message and watch for a reply from Shaz with your trial code.</div>
-      <button class="pg-unlock" onclick="pgBackToMain()" style="margin-top:20px">Back</button>
-    </div>
+    <div class="pg-success" id="pgTrialReq" style="display:none" hidden aria-hidden="true"></div>
     <!-- Permanent unlock success (founder / paid) -->
     <div class="pg-success" id="pgSuccess">
       <div class="pg-success-ic">✨</div>
@@ -1333,7 +1328,7 @@ body.wit-on #witBanner{display:inline-flex;align-items:center;justify-content:ce
 <div class="setup-screen" id="setupScreen" style="display:none">
   <div class="setup-card">
     <div class="setup-logo">✂</div>
-    <div class="setup-title">Welcome to CommissionPro</div>
+    <div class="setup-title">Welcome to Your Salon Pro</div>
     <div class="setup-sub">Set up your personal workspace in 30 seconds</div>
 
     <div class="setup-section">
@@ -1378,7 +1373,7 @@ body.wit-on #witBanner{display:inline-flex;align-items:center;justify-content:ce
       </div>
     </div>
 
-    <button class="setup-btn" onclick="saveSetup()">✂ &nbsp;Open CommissionPro</button>
+    <button class="setup-btn" onclick="saveSetup()">✂ &nbsp;Open Your Salon Pro</button>
   </div>
 </div>
 
@@ -1510,7 +1505,7 @@ body.wit-on #witBanner{display:inline-flex;align-items:center;justify-content:ce
     <div class="setup-section">
       <div class="setup-section-title">Client booking 🔗</div>
       <input class="setup-input" type="url" id="cfgBookLink" placeholder="https://… your booking page link" autocomplete="off" inputmode="url" oninput="saveBookLink(this.value)">
-      <div class="reset-qp-hint" style="margin-top:7px">Paste your AppointmentPro booking link here. Clients book through it — you approve requests inside AppointmentPro. Your CommissionPro data stays on this device.</div>
+      <div class="reset-qp-hint" style="margin-top:7px">Paste your booking page link here. Clients book through it — you approve requests in Appointments. Your records stay on this device.</div>
       <div id="bookLinkActions" style="display:none;margin-top:11px">
         <button class="bk-btn primary" onclick="shareBookLink()"><i class="ti ti-share"></i> Share booking link</button>
         <button class="bk-btn" onclick="openQR()"><i class="ti ti-qrcode"></i> Show QR code</button>
@@ -1581,10 +1576,10 @@ body.wit-on #witBanner{display:inline-flex;align-items:center;justify-content:ce
 
     <details class="legal-foot">
       <summary><i class="ti ti-shield-check" style="font-size:13px;vertical-align:-2px;margin-right:5px"></i>Legal &amp; disclaimers</summary>
-      <div class="legal-body">CommissionPro is a personal tracking tool. All figures are estimates based on the information you enter and are for your own reference only — not official payroll, tax, or accounting records. Commission splits and pay vary; the app reflects only the values you input and does not guarantee any amount. CommissionPro does not provide financial, legal, or tax advice. Always verify your earnings against your salon's official records.<br><br>Eye Rest is a relaxing visual and a reminder to rest your eyes. It is not a medical device or treatment, is not a substitute for professional eye care, and makes no health or therapeutic claims.<br><br><a href="privacy.html" target="_blank" style="color:var(--gold);text-decoration:none">Privacy Policy ↗</a> &nbsp;·&nbsp; <a href="terms.html" target="_blank" style="color:var(--gold);text-decoration:none">Terms of Service ↗</a></div>
+      <div class="legal-body">Your Salon Pro is a personal tracking tool. All figures are estimates based on the information you enter and are for your own reference only — not official payroll, tax, or accounting records. Commission splits and pay vary; the app reflects only the values you input and does not guarantee any amount. Your Salon Pro does not provide financial, legal, or tax advice. Always verify your earnings against your salon's official records.<br><br>Eye Rest is a relaxing visual and a reminder to rest your eyes. It is not a medical device or treatment, is not a substitute for professional eye care, and makes no health or therapeutic claims.<br><br><a href="privacy.html" target="_blank" style="color:var(--gold);text-decoration:none">Privacy Policy ↗</a> &nbsp;·&nbsp; <a href="terms.html" target="_blank" style="color:var(--gold);text-decoration:none">Terms of Service ↗</a></div>
     </details>
 
-    <div id="buildBadge" style="text-align:center;margin:16px 0 2px;font-size:12.5px;color:#888;letter-spacing:.3px">CommissionPro · build 71</div>
+    <div id="buildBadge" style="text-align:center;margin:16px 0 2px;font-size:12.5px;color:#888;letter-spacing:.3px">Your Salon Pro · build 71</div>
 
     <button class="setup-btn" onclick="saveSettings()">Save settings</button>
   </div>
@@ -1596,7 +1591,7 @@ body.wit-on #witBanner{display:inline-flex;align-items:center;justify-content:ce
     <div class="topbar-brand">
       <div class="topbar-icon"><i class="ti ti-scissors"></i></div>
       <div>
-        <div class="topbar-name"><span>Your Salon</span></div>
+        <div class="topbar-name"><span>Your Salon</span> Pro</div>
         <div class="topbar-sub">Stylist · Commission tracker</div>
       </div>
     </div>
@@ -3308,7 +3303,7 @@ function showTourDoneToast(){var t=document.createElement('div');t.textContent='
 function openTour(){tourI=0;renderTour();var sc=document.getElementById('tourScreen');if(sc)sc.style.display='flex';}
 function openFeedback(){var sc=document.getElementById('fbScreen');if(sc)sc.style.display='flex';setTimeout(function(){var t=document.getElementById('fbText');if(t)t.focus();},120);}
 function closeFeedback(){var sc=document.getElementById('fbScreen');if(sc)sc.style.display='none';var t=document.getElementById('fbText');if(t)t.value='';}
-function submitFeedback(){var t=document.getElementById('fbText');var msg=(t?t.value.trim():'');if(!msg){if(t){t.style.borderColor='#a78bfa';setTimeout(function(){t.style.borderColor='#23232e';},800);}return;}var sub=encodeURIComponent('CommissionPro · Feature suggestion');var body=encodeURIComponent('Hi Shaz,\n\nHere\'s something I\'d love to see in Earnings:\n\n'+msg+'\n\nThanks!');window.location.href='mailto:chabokchamejun@gmail.com?subject='+sub+'&body='+body;setTimeout(closeFeedback,400);}
+function submitFeedback(){var t=document.getElementById('fbText');var msg=(t?t.value.trim():'');if(!msg){if(t){t.style.borderColor='#a78bfa';setTimeout(function(){t.style.borderColor='#23232e';},800);}return;}var sub=encodeURIComponent('Your Salon Pro · Feature suggestion');var body=encodeURIComponent('Hi Shaz,\n\nHere\'s something I\'d love to see in Earnings:\n\n'+msg+'\n\nThanks!');window.location.href='mailto:chabokchamejun@gmail.com?subject='+sub+'&body='+body;setTimeout(closeFeedback,400);}
 function maybeShowTour(){
   var done=false;
   try{var p=JSON.parse(localStorage.getItem('cp_prefs')||'{}');done=!!p.tourDone;}catch(e){}
@@ -3361,7 +3356,7 @@ function exportData(){
     try{
       var file=new File([json],fname,{type:'application/json'});
       if(navigator.canShare&&navigator.canShare({files:[file]})){
-        navigator.share({files:[file],title:'Your Salon backup'}).then(_markBackup).catch(function(err){if(err&&err.name!=='AbortError'){_downloadBackup(json,fname);_markBackup();}});
+        navigator.share({files:[file],title:'Your Salon Pro backup'}).then(_markBackup).catch(function(err){if(err&&err.name!=='AbortError'){_downloadBackup(json,fname);_markBackup();}});
         return;
       }
     }catch(_e){}
@@ -3444,7 +3439,7 @@ function importData(input){
         return;
       }
       throw new Error('unrecognised backup');
-    }catch(e){alert('That file does not look like a Your Salon backup.');console.error(e);}
+    }catch(e){alert('That file does not look like a Your Salon Pro backup.');console.error(e);}
     finally{input.value='';}
   };
   reader.readAsText(file);
@@ -4183,7 +4178,7 @@ function payBuy(){
       window.webkit.messageHandlers.iapHandler.postMessage({action:'purchase',productId:'com.yoursalon.pro.monthly'});
     }else{
       /* PWA context — IAP only available in the App Store build */
-      window.open('https://apps.apple.com/app/id6748930947','_blank');
+      window.open('https://apps.apple.com/us/app/your-salon-pro/id6796050684','_blank');
     }
     return;
   }
@@ -4871,11 +4866,11 @@ document.addEventListener('touchstart',function(e){
   var v=VERSION.replace(/^app\s*/,'');
   var parts=v.split(/\s*·\s*/);var ver=parts.shift();var rest=parts.length?(' · '+parts.join(' · ')):'';
   var b=document.getElementById('buildBadge');
-  if(b)b.innerHTML='CommissionPro · <span style="color:#f0f0fa;font-weight:800">'+ver+'</span>'+rest;
+  if(b)b.innerHTML='Your Salon Pro · <span style="color:#f0f0fa;font-weight:800">'+ver+'</span>'+rest;
   var sv=document.getElementById('settingsVerBadge');
-  if(sv)sv.textContent='CommissionPro '+ver;
+  if(sv)sv.textContent='Your Salon Pro '+ver;
   /* Version visible outside settings — page title + inline badge below topbar */
-  document.title='CommissionPro '+ver;
+  document.title='Your Salon Pro '+ver;
   var vb=document.getElementById('verBadge');
   if(vb)vb.textContent='v'+ver;
 })();
@@ -4968,7 +4963,7 @@ setInterval(checkForUpdate,60000);
     <div class="dn-title">You're on a roll</div>
     <div class="dn-msg">You've tracked <span id="dnTotal" class="dn-total">—</span></div>
     <div class="dn-sub">Your trial ends in <b id="dnDays">—</b> days. Unlock to keep all your earnings history, forever.</div>
-    <button class="dn-btn" onclick="payShow(false);closeDayNudge()">Unlock CommissionPro →</button>
+    <button class="dn-btn" onclick="payShow(false);closeDayNudge()">Unlock Your Salon Pro →</button>
     <button class="dn-later" onclick="closeDayNudge()">Remind me later</button>
   </div>
 </div>

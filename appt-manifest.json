@@ -1,6 +1,6 @@
 {
-  "name": "AppointmentPro",
-  "short_name": "AppointmentPro",
+  "name": "Your Salon Pro",
+  "short_name": "Your Salon Pro",
   "start_url": "appt.html",
   "scope": "./",
   "display": "standalone",

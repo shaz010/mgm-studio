@@ -15,11 +15,11 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
 <title>Your Salon Pro — Earnings, Appointments &amp; Clients</title>
-<meta name="description" content="Your Salon Pro — earnings, appointments, and client cards for stylists. Free on the iPhone App Store. Your Salon Pro Monthly is $4.99/month after a free first month.">
+<meta name="description" content="Your Salon Pro — earnings, appointments, and client cards for stylists. Free on the App Store for iPhone and iPad. Your Salon Pro Monthly is $4.99/month after a free first month.">
 <meta name="keywords" content="salon commission calculator, hair stylist app, barber commission tracker, salon earnings, appointment manager">
 <meta name="author" content="Your Salon Pro">
 <meta property="og:title" content="Your Salon Pro — Earnings, Appointments &amp; Clients">
-<meta property="og:description" content="Free on the iPhone App Store. Your Salon Pro Monthly is $4.99/month after a free first month. Payment is Apple In-App Purchase only.">
+<meta property="og:description" content="Free on the App Store for iPhone and iPad. Your Salon Pro Monthly is $4.99/month after a free first month. Payment is Apple In-App Purchase only.">
 <meta property="og:url" content="https://getcommissionpro.com/salon.html">
 <meta property="og:type" content="website">
 <link rel="canonical" href="https://getcommissionpro.com/salon.html">
@@ -240,7 +240,7 @@
       <div class="brand">
         <div class="brand-mark" id="brandGlowIcon" onclick="(function(){var k='_devTaps',n=(parseInt(localStorage.getItem(k)||'0',10)+1);if(n>=5){localStorage.removeItem(k);localStorage.setItem('cp_unlocked','1');var el=document.getElementById('brandGlowIcon');if(el){el.style.filter='brightness(4)';setTimeout(function(){el.style.filter='';},800);}var f=FRAMES&&FRAMES.earn;if(f&&f.contentWindow){try{f.contentWindow.location.reload();}catch(e){}}setTimeout(function(){var f2=FRAMES&&FRAMES.earn;if(f2&&f2.contentWindow){try{f2.contentWindow.postMessage({salon:'devUnlock'},'*');}catch(e){}}},1200);}else{localStorage.setItem(k,String(n));}})()" ><svg viewBox="0 0 100 100" width="78%" height="78%" style="display:block"><g fill="#1a1208"><polygon points="48,30.5 53.2,52 48,73.5 42.8,52"/><polygon points="26.5,52 48,46.8 69.5,52 48,57.2"/><polygon points="74,24.2 76.3,33 74,41.8 71.7,33"/><polygon points="65.2,33 74,30.7 82.8,33 74,35.3"/><polygon points="74,63.8 75.9,71 74,78.2 72.1,71"/><polygon points="66.8,71 74,69.1 81.2,71 74,72.9"/></g></svg></div>
         <div>
-          <div class="brand-name" id="brandName">Your Salon</div>
+          <div class="brand-name" id="brandName">Your Salon Pro</div>
           <div class="brand-sub" id="brandSub">ONE APP · EARNINGS + APPOINTMENTS</div>
         </div>
       </div>
@@ -292,7 +292,7 @@
         <button class="auth-btn" id="delAcctBtn" onclick="delAcctStart()" style="margin-top:14px;color:#f59ed6;border-color:rgba(245,158,214,.35)"><i class="ti ti-user-x" style="margin-right:6px"></i>Delete account</button>
         <div id="delAcctBox" style="display:none;margin-top:14px;border-top:1px solid #1c1c24;padding-top:14px">
           <div class="auth-title" style="font-size:16px">Delete your account?</div>
-          <div class="auth-sub" style="color:#e9bfd6">This permanently deletes your account, your cloud backup, and all Your Salon data on this device. This can’t be undone.</div>
+          <div class="auth-sub" style="color:#e9bfd6">This permanently deletes your account, your cloud backup, and all Your Salon Pro data on this device. This can’t be undone.</div>
           <input id="delPass" class="auth-in" type="password" placeholder="Enter your password to confirm" autocomplete="current-password">
           <div class="auth-err" id="delErr"></div>
           <button class="auth-btn" id="delGoBtn" onclick="delAcctConfirm()" style="background:#3a0f22;border-color:#f59ed6;color:#fff">Permanently delete account</button>
@@ -335,10 +335,10 @@ try{
     if(!n){try{n=(JSON.parse(localStorage.getItem('cp_prefs')||'{}').salon)||'';}catch(e){}}
     n=(n||'').trim();
     var el=document.getElementById('brandName');
-    if(el)el.textContent=n||'Your Salon';
+    if(el)el.textContent=n||'Your Salon Pro';
     var sub=document.getElementById('brandSub');
     if(sub)sub.textContent=n?'YOUR SALON · EARNINGS + APPOINTMENTS':'ONE APP · EARNINGS + APPOINTMENTS';
-    try{document.title=n||'Your Salon';}catch(e){}
+    try{document.title=n||'Your Salon Pro';}catch(e){}
   }
   applyBrandName();
   window.addEventListener('storage',function(){ applyBrandName(); });
@@ -729,7 +729,7 @@ try{
   setTimeout(_checkUpd,8000);
   setInterval(_checkUpd,90000);
   /* ===== shell self-update check (rooms cache-bust themselves; this covers the shell) ===== */
-  var SHELL_V='v0.58';
+  var SHELL_V='v0.59';
   function applyShellUpdate(){ location.replace(location.pathname+'?v='+Date.now()); }
   function checkShellUpdate(){
     try{
