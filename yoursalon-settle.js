@@ -1010,26 +1010,35 @@
   }
 
   /* Remove exact sample rows, tombstone those ids, and write one audit line.
-     Any other row is left alone. Safe to run on every load. */
+     Any other row is left alone. Safe to run on every load. Nothing here
+     creates sample rows. */
+  function purgeList(getItem, setItem, key, pred) {
+    var rows = readJsonArray(getItem, key);
+    var removed = rows.filter(pred);
+    if (removed.length) setItem(key, JSON.stringify(rows.filter(function (r) { return !pred(r); })));
+    return removed;
+  }
+
   function purgeSamples(getItem, setItem) {
-    var appts = readJsonArray(getItem, 'ap_appts');
-    var clients = readJsonArray(getItem, 'ap_clients');
-    var keptA = dropSampleRows(appts, 'appt');
-    var keptC = dropSampleRows(clients, 'client');
-    var removedA = appts.filter(isSampleAppt);
-    var removedC = clients.filter(isSampleClient);
-    if (removedA.length) setItem('ap_appts', JSON.stringify(keptA));
-    if (removedC.length) setItem('ap_clients', JSON.stringify(keptC));
+    var removedAppts = purgeList(getItem, setItem, 'ap_appts', isSampleAppt);
+    var removedEarn = purgeList(getItem, setItem, 'cp_appts', isSampleAppt);
+    var removedClients = purgeList(getItem, setItem, 'ap_clients', isSampleClient);
+    var removedCards = purgeList(getItem, setItem, 'cp_clients', isSampleClient);
     var tombs = readJsonArray(getItem, 'ys_tombstones');
     var nextTombs = tombs;
-    removedA.forEach(function (r) {
-      nextTombs = appendAudit(nextTombs, makeTombstone('ap_appt', r.id, Date.now(), 'Removed sample bookings'));
-    });
-    removedC.forEach(function (r) {
-      nextTombs = appendAudit(nextTombs, makeTombstone('ap_client', r.id, Date.now(), 'Removed sample bookings'));
-    });
+    function bury(list, entityType) {
+      list.forEach(function (r) {
+        nextTombs = appendAudit(nextTombs, makeTombstone(entityType, r.id, Date.now(), 'Removed sample bookings'));
+      });
+    }
+    bury(removedAppts, 'ap_appt');
+    bury(removedEarn, 'cp_appt');
+    bury(removedClients, 'ap_client');
+    bury(removedCards, 'ap_client');
     if (nextTombs !== tombs) setItem('ys_tombstones', JSON.stringify(nextTombs));
-    if (removedA.length || removedC.length) {
+    var removedA = removedAppts.length + removedEarn.length;
+    var removedC = removedClients.length + removedCards.length;
+    if (removedA || removedC) {
       if (getItem('ys_sample_audited') !== '1') {
         storeAudit(getItem, setItem, {
           type: 'data.cleanup',
@@ -1042,7 +1051,22 @@
         setItem('ys_sample_audited', '1');
       }
     }
-    return { removedAppts: removedA.length, removedClients: removedC.length };
+    setItem('_ys_demo_seen', '1');
+    return { removedAppts: removedA, removedClients: removedC };
+  }
+
+  /* A deleted client card stays deleted. The summary is the one Delete client writes. */
+  function isDeletedClientName(tombs, name) {
+    var n = personName(name);
+    if (!n) return false;
+    var prefix = 'deleted client ';
+    for (var i = 0; i < (tombs || []).length; i++) {
+      var t = tombs[i];
+      if (!t || t.restored || t.entityType !== 'ap_client') continue;
+      var summary = personName(t.summary);
+      if (summary.indexOf(prefix) === 0 && summary.slice(prefix.length) === n) return true;
+    }
+    return false;
   }
 
   function tombstoneId(entityType, entityId) { return 'tomb-' + entityType + '-' + String(entityId); }
@@ -1152,6 +1176,7 @@
     var linked = 0;
     rows.forEach(function (a, i) {
       if (!a || !String(a.name || '').trim()) return;
+      if (isSampleAppt(a)) return;
       if (a.cid && isTombstoned(tombs, 'ap_client', a.cid)) return;
       if (a.cid && list.some(function (c) { return String(c.id) === String(a.cid); })) return;
       var an = personName(a.name);
@@ -1166,6 +1191,7 @@
         }
         return;
       }
+      if (isDeletedClientName(tombs, a.name)) return;
       var id = 'c' + Date.now() + '-' + i + '-' + Math.floor(Math.random() * 1000);
       list.push({ id: id, name: String(a.name).trim(), phone: a.phone || '', email: '', notes: '' });
       rows[i] = Object.assign({}, a, { cid: id });
@@ -1352,6 +1378,7 @@
     applyClientRepair: applyClientRepair,
     isSampleAppt: isSampleAppt,
     isSampleClient: isSampleClient,
+    isDeletedClientName: isDeletedClientName,
     dropSampleRows: dropSampleRows,
     purgeSamples: purgeSamples
   };

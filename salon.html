@@ -314,7 +314,7 @@ try{
   if(window.YS&&YS.purgeSamples)YS.purgeSamples(function(k){return localStorage.getItem(k);},function(k,v){localStorage.setItem(k,v);});
   if(window.YS&&YS.applyClientRepair)YS.applyClientRepair(function(k){return localStorage.getItem(k);},function(k,v){localStorage.setItem(k,v);});
   localStorage.removeItem('_ys_demo_active');
-  localStorage.removeItem('_ys_demo_seen');
+  localStorage.setItem('_ys_demo_seen','1');
 }catch(e){}
 </script>
 <script>
@@ -558,7 +558,7 @@ try{
   // Union two record arrays by id. The "winner" side overrides conflicting ids; non-conflicts from both survive (never lose a record).
   function withoutSamples(json,key){
     if(!window.YS||!YS.dropSampleRows)return json;
-    var kind=key==='ap_clients'?'client':(key==='ap_appts'?'appt':'');
+    var kind=(key==='ap_clients'||key==='cp_clients')?'client':((key==='ap_appts'||key==='cp_appts')?'appt':'');
     if(!kind)return json;
     try{
       var arr=JSON.parse(json);
@@ -642,7 +642,7 @@ try{
         meta[k]=Math.max(lt,ct);
         return;
       }
-      if(k==='ap_appts'||k==='ap_clients'){
+      if(k==='ap_appts'||k==='ap_clients'||k==='cp_appts'||k==='cp_clients'){
         if(lv!=null)lv=withoutSamples(lv,k);
         if(cv!=null)cv=withoutSamples(cv,k);
       }
@@ -683,7 +683,7 @@ try{
     if(!fdb){ return; }
     try{if(window.YS&&YS.purgeSamples)YS.purgeSamples(lsGet,lsSet);}catch(e){}
     try{if(window.YS&&YS.applyClientRepair)YS.applyClientRepair(lsGet,lsSet);}catch(e){}
-    try{localStorage.removeItem('_ys_demo_active');localStorage.removeItem('_ys_demo_seen');}catch(e){}
+    try{localStorage.removeItem('_ys_demo_active');localStorage.setItem('_ys_demo_seen','1');}catch(e){}
     _uid=uid; _snap=snapshotLocal();
     if(_userUnsub){ _userUnsub(); _userUnsub=null; }
     var ref=fdb.collection('users').doc(uid);
@@ -729,7 +729,7 @@ try{
   setTimeout(_checkUpd,8000);
   setInterval(_checkUpd,90000);
   /* ===== shell self-update check (rooms cache-bust themselves; this covers the shell) ===== */
-  var SHELL_V='v0.56';
+  var SHELL_V='v0.57';
   function applyShellUpdate(){ location.replace(location.pathname+'?v='+Date.now()); }
   function checkShellUpdate(){
     try{
