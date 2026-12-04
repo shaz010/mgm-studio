@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
-<meta name="apple-mobile-web-app-title" content="Your Salon">
+<meta name="apple-mobile-web-app-title" content="Your Salon Pro">
 <meta name="theme-color" content="#000000">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-192.png">
@@ -14,12 +14,12 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
-<title>Your Salon — Commission & Appointment Tracker for Salon Pros</title>
-<meta name="description" content="Your Salon — free commission calculator and appointment manager for hair stylists, barbers, nail techs and salon pros. Track earnings, splits and bookings.">
+<title>Your Salon Pro — Earnings, Appointments &amp; Clients</title>
+<meta name="description" content="Your Salon Pro — earnings, appointments, and client cards for stylists. Free on the iPhone App Store. Your Salon Pro Monthly is $4.99/month after a free first month.">
 <meta name="keywords" content="salon commission calculator, hair stylist app, barber commission tracker, salon earnings, appointment manager">
-<meta name="author" content="Your Salon">
-<meta property="og:title" content="Your Salon — Commission & Appointment Tracker">
-<meta property="og:description" content="Free app for salon pros. Track commissions, splits, appointments and clients.">
+<meta name="author" content="Your Salon Pro">
+<meta property="og:title" content="Your Salon Pro — Earnings, Appointments &amp; Clients">
+<meta property="og:description" content="Free on the iPhone App Store. Your Salon Pro Monthly is $4.99/month after a free first month. Payment is Apple In-App Purchase only.">
 <meta property="og:url" content="https://getcommissionpro.com/salon.html">
 <meta property="og:type" content="website">
 <link rel="canonical" href="https://getcommissionpro.com/salon.html">
@@ -729,7 +729,7 @@ try{
   setTimeout(_checkUpd,8000);
   setInterval(_checkUpd,90000);
   /* ===== shell self-update check (rooms cache-bust themselves; this covers the shell) ===== */
-  var SHELL_V='v0.57';
+  var SHELL_V='v0.58';
   function applyShellUpdate(){ location.replace(location.pathname+'?v='+Date.now()); }
   function checkShellUpdate(){
     try{
