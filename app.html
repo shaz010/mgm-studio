@@ -317,6 +317,7 @@ body.theme-light .legal-body{color:#777}
 .pg-logo{font-size:30px;color:var(--gold)}
 .pg-title{font-size:22px;font-weight:800;color:#fff;margin:10px 0 4px}
 .pg-sub{font-size:13.5px;color:#9a9a9a;line-height:1.6;margin-bottom:8px}
+.pg-plans{display:none;gap:8px;margin:14px 0 0}.pg-plans.on{display:flex}.pg-plan{flex:1;padding:10px 6px;border-radius:12px;border:1.5px solid #2a2a2a;background:#1a1a1a;color:#d0d0d0;font-size:12.5px;font-weight:700;line-height:1.35;cursor:pointer;font-family:inherit;-webkit-appearance:none;-webkit-tap-highlight-color:transparent}.pg-plan.sel{border-color:var(--gold);color:var(--gold)}
 .pg-price{font-size:26px;color:var(--gold);font-weight:800;margin:14px 0 2px}.pg-trial{font-size:12px;color:#888;margin:0 0 18px;line-height:1.5}
 .pg-buy{display:block;width:100%;padding:15px;border-radius:13px;border:none;background:var(--gold);color:#1a1a1a;font-size:16px;font-weight:800;cursor:pointer;text-decoration:none}
 .pg-buy:active{opacity:.9}
@@ -1259,8 +1260,9 @@ body.wit-on #witBanner{display:inline-flex;align-items:center;justify-content:ce
       <div class="pg-logo">✨</div>
       <div class="pg-title">Your Salon Pro</div>
       <div class="pg-sub">Professional earnings &amp; bookings for stylists.</div>
-      <div class="pg-price">$4.99/mo</div>
-      <div class="pg-trial">First month free · then $4.99/month · cancel anytime in iOS Settings</div>
+      <div class="pg-plans" id="pgPlans"><button type="button" class="pg-plan sel" id="pgPlanM" onclick="ysPickPlan('monthly')">Monthly<br>$4.99/mo</button><button type="button" class="pg-plan" id="pgPlanY" onclick="ysPickPlan('yearly')">Yearly<br>$39.99/yr</button></div>
+      <div class="pg-price" id="pgPrice">$4.99/mo</div>
+      <div class="pg-trial" id="pgTrial">First month free · then $4.99/month · cancel anytime in iOS Settings</div>
       <a class="pg-buy" id="pgBuy" onclick="payBuy();return false;" href="#">Start free month</a>
       <div class="pg-foot" style="margin-top:14px">Questions? <a href="mailto:chabokchamejun@gmail.com">chabokchamejun@gmail.com</a></div>
       <button class="pg-close" id="pgClose" onclick="payClose()">Keep looking around</button>
@@ -1579,7 +1581,7 @@ body.wit-on #witBanner{display:inline-flex;align-items:center;justify-content:ce
       <div class="legal-body">Your Salon Pro is a personal tracking tool. All figures are estimates based on the information you enter and are for your own reference only — not official payroll, tax, or accounting records. Commission splits and pay vary; the app reflects only the values you input and does not guarantee any amount. Your Salon Pro does not provide financial, legal, or tax advice. Always verify your earnings against your salon's official records.<br><br>Eye Rest is a relaxing visual and a reminder to rest your eyes. It is not a medical device or treatment, is not a substitute for professional eye care, and makes no health or therapeutic claims.<br><br><a href="privacy.html" target="_blank" style="color:var(--gold);text-decoration:none">Privacy Policy ↗</a> &nbsp;·&nbsp; <a href="terms.html" target="_blank" style="color:var(--gold);text-decoration:none">Terms of Service ↗</a></div>
     </details>
 
-    <div id="buildBadge" style="text-align:center;margin:16px 0 2px;font-size:12.5px;color:#888;letter-spacing:.3px">Your Salon Pro · build 71</div>
+    <div id="buildBadge" style="text-align:center;margin:16px 0 2px;font-size:12.5px;color:#888;letter-spacing:.3px">Your Salon Pro · build 72</div>
 
     <button class="setup-btn" onclick="saveSettings()">Save settings</button>
   </div>
@@ -4154,8 +4156,24 @@ function pgBackToMain(){
   if(pgTS){pgTS.style.display='none';pgTS.classList.remove('on');}
   if(pgMain)pgMain.style.display='';
 }
-function payShow(mandatory){var g=document.getElementById('payGate');if(!g)return;g.classList.add('on');document.getElementById('pgClose').style.display=mandatory?'none':'block';var _pe=document.getElementById('payErr');if(_pe)_pe.style.display='none';var ts=document.getElementById('pgTrialSection');if(ts)ts.style.display=(pgUnlocked()||window.IS_APPLE_IAP)?'none':'';/* iOS: hide promo-code elements when IS_APPLE_IAP is set */if(window.IS_APPLE_IAP){var el=document.querySelector('.pg-unlock');if(el)el.style.display='none';var div=document.querySelectorAll('.pg-div');div.forEach(function(d){d.style.display='none';});var code=document.getElementById('payCode');if(code)code.style.display='none';}}
+function payShow(mandatory){var g=document.getElementById('payGate');if(!g)return;try{ysPlansInit();}catch(e){}g.classList.add('on');document.getElementById('pgClose').style.display=mandatory?'none':'block';var _pe=document.getElementById('payErr');if(_pe)_pe.style.display='none';var ts=document.getElementById('pgTrialSection');if(ts)ts.style.display=(pgUnlocked()||window.IS_APPLE_IAP)?'none':'';/* iOS: hide promo-code elements when IS_APPLE_IAP is set */if(window.IS_APPLE_IAP){var el=document.querySelector('.pg-unlock');if(el)el.style.display='none';var div=document.querySelectorAll('.pg-div');div.forEach(function(d){d.style.display='none';});var code=document.getElementById('payCode');if(code)code.style.display='none';}}
 function payClose(){var g=document.getElementById('payGate');if(g)g.classList.remove('on');}
+/* ── Plan choice (yearly): offered ONLY when the native app reports support ──
+   The iOS wrapper (1.3 build 10+) sets window.YS_IAP_PRODUCTS. App 1.2 and 1.3 build 9
+   never set it, so they only see monthly. */
+var YS_MONTHLY='com.yoursalon.pro.monthly',YS_YEARLY='com.yoursalon.pro.yearly',ysPlan='monthly',ysPgDef=null;
+function ysYearlyOK(){try{var p=window.YS_IAP_PRODUCTS;if(!p&&window.parent&&window.parent!==window)p=window.parent.YS_IAP_PRODUCTS;return !!(p&&p.indexOf&&p.indexOf(YS_YEARLY)>-1&&p.indexOf(YS_MONTHLY)>-1);}catch(e){return false;}}
+function ysApplyPlan(){
+  var pr=document.getElementById('pgPrice'),tr=document.getElementById('pgTrial'),b=document.getElementById('pgBuy'),m=document.getElementById('pgPlanM'),y=document.getElementById('pgPlanY');
+  if(!ysPgDef)ysPgDef={pr:pr&&pr.innerHTML,tr:tr&&tr.innerHTML,b:b&&b.innerHTML};
+  var yr=(ysPlan==='yearly');
+  if(pr)pr.innerHTML=yr?'$39.99/yr':ysPgDef.pr;
+  if(tr)tr.innerHTML=yr?'Your Salon Pro Yearly: 1-year auto-renewable subscription · $39.99/year · save 33% vs monthly · renews yearly unless cancelled at least 24 hours before the period ends · cancel anytime in iOS Settings':ysPgDef.tr;
+  if(b)b.innerHTML=yr?'Subscribe for $39.99/year':ysPgDef.b;
+  if(m)m.classList.toggle('sel',!yr);if(y)y.classList.toggle('sel',yr);
+}
+function ysPlansInit(){var box=document.getElementById('pgPlans');ysPlan='monthly';ysApplyPlan();if(box)box.classList.toggle('on',ysYearlyOK());}
+function ysPickPlan(p){if(p==='yearly'&&!ysYearlyOK())p='monthly';ysPlan=p;ysApplyPlan();}
 /* Restore previous Apple IAP purchase */
 function payRestore(){
   if(window.webkit&&window.webkit.messageHandlers&&window.webkit.messageHandlers.iapHandler){
@@ -4175,7 +4193,7 @@ function payRestore(){
 function payBuy(){
   if(window.IS_APPLE_IAP){
     if(window.webkit&&window.webkit.messageHandlers&&window.webkit.messageHandlers.iapHandler){
-      window.webkit.messageHandlers.iapHandler.postMessage({action:'purchase',productId:'com.yoursalon.pro.monthly'});
+      window.webkit.messageHandlers.iapHandler.postMessage({action:'purchase',productId:(ysPlan==='yearly'&&ysYearlyOK())?YS_YEARLY:YS_MONTHLY});
     }else{
       /* PWA context — IAP only available in the App Store build */
       window.open('https://apps.apple.com/us/app/your-salon-pro/id6796050684','_blank');
@@ -4820,7 +4838,7 @@ try{ maybeShowTradePicker(); }catch(e){ console.error('tradePicker failed:',e); 
 try{ applyName();var _cn=document.getElementById('cfgName');if(_cn)_cn.value=getName(); }catch(e){ console.error('applyName failed:',e); }
 
 /* live-session update check — version poll that rides the network-first SW (no swipe-kill needed) */
-var VERSION='app v2.71 · payments cover the oldest job date';
+var VERSION='app v2.72 · yearly plan choice (shown only when the app supports it)';
 /* ===== In-app confirm (native confirm() silently fails in iOS PWA / WKWebView) ===== */
 var _cpCfFn=null,_cpCfNo=null;
 function askConfirm(msg,onYes,opts){
