@@ -212,6 +212,10 @@
   .spg-logo{font-size:30px;color:#FFB800}
   .spg-title{font-size:22px;font-weight:800;color:#fff;margin:10px 0 4px}
   .spg-sub{font-size:13.5px;color:#9a9a9a;line-height:1.6;margin-bottom:8px}
+  .spg-plans{display:none;gap:8px;margin:14px 0 2px}
+  .spg-plans.on{display:flex}
+  .spg-plan{flex:1;padding:10px 6px;border-radius:12px;border:1.5px solid #2a2a2a;background:#1a1a1a;color:#d0d0d0;font-size:12.5px;font-weight:700;line-height:1.35;cursor:pointer;font-family:inherit;-webkit-appearance:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+  .spg-plan.sel{border-color:#FFB800;color:#FFB800}
   .spg-price{font-size:14px;color:#FFB800;font-weight:700;margin:14px 0 18px}
   .spg-list{list-style:none;padding:0;margin:8px 0 4px;text-align:left;font-size:13px;color:#d0d0d0;line-height:1.7}
   .spg-list li:before{content:"✓ ";color:#FFB800;font-weight:700}
@@ -729,7 +733,7 @@ try{
   setTimeout(_checkUpd,8000);
   setInterval(_checkUpd,90000);
   /* ===== shell self-update check (rooms cache-bust themselves; this covers the shell) ===== */
-  var SHELL_V='v0.59';
+  var SHELL_V='v0.60';
   function applyShellUpdate(){ location.replace(location.pathname+'?v='+Date.now()); }
   function checkShellUpdate(){
     try{
@@ -1205,7 +1209,7 @@ if('serviceWorker' in navigator){
   <div class="spg-card">
     <div id="spgMain">
       <div class="spg-logo">✨</div>
-      <div class="spg-title">Your Salon Pro Monthly</div>
+      <div class="spg-title" id="spgTitle">Your Salon Pro Monthly</div>
       <div class="spg-sub">Full access to everything, for stylists.</div>
       <ul class="spg-list">
         <li>Earnings &amp; commission ledger, insights, tax export</li>
@@ -1213,9 +1217,10 @@ if('serviceWorker' in navigator){
         <li>Online self-booking page for your clients</li>
         <li>Backups &amp; cloud sync</li>
       </ul>
-      <div class="spg-price">$4.99 / month · first month free</div>
-      <div class="spg-terms">Your Salon Pro Monthly is a 1-month auto-renewable subscription. It renews at $4.99/month after the free month unless you cancel at least 24 hours before the period ends. Cancel anytime in iOS Settings. Payment is Apple In-App Purchase.</div>
-      <button class="spg-buy" onclick="shellPayBuy()">Start free month</button>
+      <div class="spg-plans" id="spgPlans"><button type="button" class="spg-plan sel" id="spgPlanM" onclick="shellPickPlan('monthly')">Monthly<br>$4.99/mo</button><button type="button" class="spg-plan" id="spgPlanY" onclick="shellPickPlan('yearly')">Yearly<br>$39.99/yr</button></div>
+      <div class="spg-price" id="spgPrice">$4.99 / month · first month free</div>
+      <div class="spg-terms" id="spgTerms">Your Salon Pro Monthly is a 1-month auto-renewable subscription. It renews at $4.99/month after the free month unless you cancel at least 24 hours before the period ends. Cancel anytime in iOS Settings. Payment is Apple In-App Purchase.</div>
+      <button class="spg-buy" id="spgBuy" onclick="shellPayBuy()">Start free month</button>
       <button class="spg-close" id="spgClose" onclick="shellPayClose()">Keep looking around</button>
       <div class="spg-foot">Questions? <a href="mailto:chabokchamejun@gmail.com">chabokchamejun@gmail.com</a></div>
       <div class="spg-legal">
@@ -1262,8 +1267,48 @@ if('serviceWorker' in navigator){
     if(appt){appt.style.transform='';appt.style.pointerEvents='';}
   }
 
+  /* ── Plan choice (yearly) ──────────────────────────────────────────────
+     Yearly is offered ONLY when the native app says it can sell it:
+     the iOS wrapper (1.3 build 10+) sets window.YS_IAP_PRODUCTS to the list of
+     product ids it supports. App 1.2 and 1.3 build 9 never set it, so they only
+     ever see monthly (their native code would ignore a yearly productId and
+     charge monthly). */
+  var YS_MONTHLY='com.yoursalon.pro.monthly', YS_YEARLY='com.yoursalon.pro.yearly';
+  var spgPlan='monthly';
+  var spgDefaults=null;
+  function ysYearlyOK(){
+    try{
+      var p=window.YS_IAP_PRODUCTS;
+      return !!(p && p.indexOf && p.indexOf(YS_YEARLY)>-1 && p.indexOf(YS_MONTHLY)>-1);
+    }catch(e){return false;}
+  }
+  function spgApplyPlan(){
+    var t=document.getElementById('spgTitle'), pr=document.getElementById('spgPrice'),
+        te=document.getElementById('spgTerms'), b=document.getElementById('spgBuy'),
+        m=document.getElementById('spgPlanM'), y=document.getElementById('spgPlanY');
+    if(!spgDefaults){ spgDefaults={t:t&&t.innerHTML,pr:pr&&pr.innerHTML,te:te&&te.innerHTML,b:b&&b.innerHTML}; }
+    var yr=(spgPlan==='yearly');
+    if(t) t.innerHTML = yr ? 'Your Salon Pro Yearly' : spgDefaults.t;
+    if(pr) pr.innerHTML = yr ? '$39.99 / year · save 33% vs monthly' : spgDefaults.pr;
+    if(te) te.innerHTML = yr ? 'Your Salon Pro Yearly is a 1-year auto-renewable subscription at $39.99/year. It renews each year unless you cancel at least 24 hours before the period ends. Cancel anytime in iOS Settings. Payment is Apple In-App Purchase.' : spgDefaults.te;
+    if(b) b.innerHTML = yr ? 'Subscribe for $39.99/year' : spgDefaults.b;
+    if(m) m.classList.toggle('sel',!yr);
+    if(y) y.classList.toggle('sel',yr);
+  }
+  function spgPlansInit(){
+    var box=document.getElementById('spgPlans');
+    spgPlan='monthly';
+    spgApplyPlan();
+    if(box) box.classList.toggle('on', ysYearlyOK());
+  }
+  window.shellPickPlan = function(p){
+    if(p==='yearly' && !ysYearlyOK()) p='monthly';
+    spgPlan=p; spgApplyPlan();
+  };
+
   window.shellPayShow = function(mandatory){
     if(!pg) return;
+    try{ spgPlansInit(); }catch(e){}
     _hideRooms();
     pg.classList.add('on');
     /* always show the close button — never trap the user with no exit.
@@ -1283,7 +1328,7 @@ if('serviceWorker' in navigator){
 
   window.shellPayBuy = function(){
     if(window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.iapHandler){
-      window.webkit.messageHandlers.iapHandler.postMessage({action:'purchase', productId:'com.yoursalon.pro.monthly'});
+      window.webkit.messageHandlers.iapHandler.postMessage({action:'purchase', productId:(spgPlan==='yearly' && ysYearlyOK()) ? YS_YEARLY : YS_MONTHLY});
     } else {
       window.open('https://getcommissionpro.com', '_blank');
     }
