@@ -262,3 +262,13 @@ The old month chips no longer show a December check as if December were overpaid
 When nothing was finished after the last payment, the three $0 lines (Owed, Paid, Still due) stay hidden, and the before-last-payment number is labeled with that payment’s date in the heading. Those lines come back when there is new work, labeled as new work since that date. The before-last-payment split stays. Monthly statements sit directly under the total, above What happened.
 
 **Live.** PR #32 squash-merged 2026-12-08 11:34 AM PT with Shahbaz’s OK. Merge commit `a02de9bbf8014cae17770edf91f2826a4aa5de77`. GitHub Pages deploy of that commit succeeded (run 48143611907). Checked live on getcommissionpro.com: Earnings `app v2.74 · month dates on what is owed`, service worker `yoursalon-v102`, the previous-month and this-month cards (`monthGlance`), and month rows that say paid toward this month and received in this month. The five-tap unlock, the green Paid box, the gold Salon-still-owes box, settlements, the audit log, and CSV export are unchanged. No production data was changed. Shahbaz is re-entering the Nov 3 $268 payment he voided by mistake himself. Do not edit that payment from a cloud session.
+
+---
+
+## Dec 8, 2026 — period totals, not live yet
+
+Earnings has a Totals panel. The chips are Today, This week, This month, each earlier month, All time, and a From/To range. The panel prints that exact span and, in large type, Done jobs, the service total, his share, the salon share, tips through the salon, earned (share plus tips), money received on dates in the span, money paid toward jobs in the span, and what is still owed on that work. Cancelled, no-show, and not-done visits are left out, with a count. The same function, `periodTotals`, feeds the panel, the month-by-month cards under it, and What happened. A full month matches that month’s statement, so a check dated the 4th is paid toward the jobs it covered and received in the month of its own date.
+
+What happened groups by month. Each group has the month and its date span, the days inside the selected range, and a subtotal (jobs, share, tips, earned, received, paid toward, still owed). The top of the list is the total for the whole range, the same figures as the panel.
+
+Earnings `app v2.75 · totals for any dates` and service worker `yoursalon-v103` are in this pull request. They are not on `main` until Shahbaz says to merge. The five-tap unlock, the green Paid box, the gold Salon-still-owes box, settlements, the audit log, CSV export, and invoices are unchanged.

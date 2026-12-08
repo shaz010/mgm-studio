@@ -739,6 +739,13 @@ body.theme-light .bal-row b{color:#111}
 .audit-time{font-size:11px;color:#9ab;font-weight:700}
 .audit-sum{margin-top:2px;line-height:1.35}
 .audit-money{margin-top:8px;padding:8px 10px;border:1px solid #2a3a4a;border-radius:10px;font-size:12px;line-height:1.45}
+.tot-months{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+.tot-month{border-radius:12px;padding:10px 12px;border:1.5px solid #3a4a62;background:#12161c}
+.tot-month.alt{border-color:#e2b340}
+.tot-sub{margin-top:8px;padding:8px 10px;border-radius:10px;background:rgba(255,184,0,.12);border:1px solid rgba(255,184,0,.45);font-size:14px;font-weight:700;line-height:1.45;color:#ffe7a3}
+.audit-month{margin-top:14px;padding-top:8px;border-top:2px solid #3a4a62}
+body.theme-light .tot-month{background:#fff}
+body.theme-light .tot-sub{background:#fff6df;color:#6a4b00}
 .audit-status{font-size:12px;color:#9ab;margin-top:6px}
 body.theme-light .pay-seg button{background:#fff;color:#333;border-color:#ccc}
 body.theme-light .pay-row{border-color:#e4e0d4}
@@ -1924,6 +1931,18 @@ body.wit-on #witBanner{display:inline-flex;align-items:center;justify-content:ce
     <!-- MGM OWES ME -->
     <div id="pMgm" style="display:none">
     <div class="mgm-wrap">
+      <div class="card" id="totalsCard" style="margin-bottom:14px">
+        <div class="ctitle"><i class="ti ti-calculator"></i>Totals</div>
+        <div class="pay-seg" id="totSeg"></div>
+        <div class="pay-seg" id="totMonthSeg"></div>
+        <div class="pay-form">
+          <div><label>From <input id="totFrom" type="date"></label></div>
+          <div><label>To <input id="totTo" type="date"></label></div>
+          <div class="pay-wide"><button class="btn-paid-main" type="button" onclick="applyCustomTotals()">Use these dates</button></div>
+        </div>
+        <div id="totPanel"></div>
+        <div id="totMonthList" class="tot-months"></div>
+      </div>
       <div id="monthGlance" class="glance"></div>
       <div id="mgmSplit" class="mgm-hero" style="display:none">
         <div>
@@ -1971,7 +1990,7 @@ body.wit-on #witBanner{display:inline-flex;align-items:center;justify-content:ce
           <div><label>From <input id="auditFrom" type="date"></label></div>
           <div><label>To <input id="auditTo" type="date"></label></div>
           <div class="pay-wide" style="display:flex;gap:8px;flex-wrap:wrap">
-            <button class="btn-paid-main" type="button" onclick="showAudit()">Show this date</button>
+            <button class="btn-paid-main" type="button" onclick="applyAuditRange()">Show this date</button>
             <button class="btn-invoice" type="button" onclick="exportAuditCsv()">Export CSV</button>
           </div>
         </div>
@@ -2856,6 +2875,7 @@ function renderMgm(){
   renderNeedsClose();
   renderMonthStatements();
   renderMonthGlance(_stmtReport, earnedC, bal);
+  renderPeriodTotals();
   var openPast=(data||[]).some(function(a){return YS.needsClosing(a);});
   if(!splitOn){
     if(due<0){
@@ -3084,28 +3104,189 @@ function recordPayment(){
   if(typeof eyeBloom==='function')eyeBloom();
 }
 function centsText(c){return moneyLabel(c);}
-function showAudit(){
-  var from=$('auditFrom')&&$('auditFrom').value||localToday();
+var _totKey='month',_totInit=false;
+function totOpts(){
+  var events=[];
+  try{events=YS.readAudit(function(k){return localStorage.getItem(k);},'','');}catch(e){}
+  return {events:events,settlements:loadSettlements()};
+}
+function monthEndYmd(ym){
+  var p=String(ym||'').split('-');
+  var last=new Date(+p[0], +p[1], 0).getDate();
+  return ym+'-'+(last<10?'0':'')+last;
+}
+function activitySpan(){
+  var dates=[];
+  function add(ds){if(/^\d{4}-\d{2}-\d{2}$/.test(String(ds||'')))dates.push(String(ds));}
+  (data||[]).forEach(function(a){if(a)add(a.date);});
+  loadPayments().forEach(function(p){if(p&&!p.voided)add(p.date);});
+  dates.sort();
+  if(!dates.length)return {from:localToday(),to:localToday()};
+  return {from:dates[0],to:dates[dates.length-1]};
+}
+function knownMonthKeys(){
+  var set={};
+  function add(ds){var ym=String(ds||'').slice(0,7);if(/^\d{4}-\d{2}$/.test(ym))set[ym]=1;}
+  (data||[]).forEach(function(a){if(a)add(a.date);});
+  loadPayments().forEach(function(p){if(p&&!p.voided)add(p.date);});
+  return Object.keys(set).sort().reverse();
+}
+function setTotDates(from, to){
+  if($('totFrom'))$('totFrom').value=from||'';
+  if($('totTo'))$('totTo').value=to||'';
+  if($('auditFrom'))$('auditFrom').value=from||'';
+  if($('auditTo'))$('auditTo').value=to||'';
+}
+function currentTotRange(){
+  var from=($('totFrom')&&$('totFrom').value)||($('auditFrom')&&$('auditFrom').value)||'';
+  var to=($('totTo')&&$('totTo').value)||($('auditTo')&&$('auditTo').value)||from;
+  if(from&&to&&to<from){var s=from;from=to;to=s;}
+  return {from:from,to:to};
+}
+function rangeLabel(from, to){
+  if(from&&to&&from!==to)return spokenDay(from)+' – '+spokenDay(to);
+  if(from)return spokenDay(from);
+  return allDoneSpan();
+}
+function totRows(t){
+  function row(label, value, strong){
+    return '<div class="glance-row'+(strong?' still':'')+'"><span>'+label+'</span><b>'+value+'</b></div>';
+  }
+  return row('Done jobs', String(t.jobs))
+    +row('Service total', moneyLabel(t.chargeCents))
+    +row('Your share', moneyLabel(t.shareCents))
+    +row('Salon share', moneyLabel(t.salonCents))
+    +row('Tips through the salon', moneyLabel(t.tipCents))
+    +row('Earned', moneyLabel(t.earnedCents), true)
+    +row('Received in these dates', moneyLabel(t.receivedCents))
+    +row('Paid toward this work', moneyLabel(t.paidTowardCents))
+    +row('Still owed for this work', moneyLabel(t.stillOwedCents), true);
+}
+function totSkipNote(t){
+  if(!t||!t.skipped)return '';
+  return '<div class="mgm-rule">'+t.skipped+' not counted — cancelled, no-show, or not done</div>';
+}
+function totSubLine(t){
+  return 'Done jobs '+t.jobs+' · Share '+moneyLabel(t.shareCents)+' · Tips '+moneyLabel(t.tipCents)+' · Earned '+moneyLabel(t.earnedCents)+' · Received '+moneyLabel(t.receivedCents)+' · Paid toward '+moneyLabel(t.paidTowardCents)+' · Still owed '+moneyLabel(t.stillOwedCents);
+}
+function setTotPeriod(key, ym){
+  var from='', to='';
+  if(key==='all'){var span=activitySpan();from=span.from;to=span.to;_totKey='all';}
+  else if(key==='today'||key==='week'||key==='month'){var b=YS.periodBounds(key,new Date());from=b.from;to=b.to;_totKey=key;}
+  else{from=ym+'-01';to=monthEndYmd(ym);_totKey='ym:'+ym;}
+  setTotDates(from, to);
+  renderPeriodTotals();
+}
+function applyCustomTotals(){
+  _totKey='custom';
+  var from=$('totFrom')&&$('totFrom').value||'';
+  var to=$('totTo')&&$('totTo').value||from;
+  if(from&&to&&to<from){var s=from;from=to;to=s;}
+  setTotDates(from, to);
+  renderPeriodTotals();
+}
+function applyAuditRange(){
+  _totKey='custom';
+  var from=$('auditFrom')&&$('auditFrom').value||'';
   var to=$('auditTo')&&$('auditTo').value||from;
-  if(to<from){var s=from;from=to;to=s;}
-  if($('auditFrom')&&!$('auditFrom').value)$('auditFrom').value=from;
+  if(from&&to&&to<from){var s=from;from=to;to=s;}
+  setTotDates(from, to);
+  renderPeriodTotals();
+}
+function renderPeriodTotals(){
+  var box=$('totPanel');if(!box||!window.YS||!YS.periodBreakdown)return;
+  if(!_totInit){
+    _totInit=true;
+    var start=YS.periodBounds('month', new Date());
+    _totKey='month';
+    setTotDates(start.from, start.to);
+  }
+  var seg=$('totSeg');
+  if(seg){
+    var chips=[{k:'today',l:'Today'},{k:'week',l:'This week'},{k:'month',l:'This month'},{k:'all',l:'All time'}];
+    seg.innerHTML=chips.map(function(c){
+      return '<button type="button" data-tot="'+c.k+'"'+( _totKey===c.k?' class="on"':'')+'>'+c.l+'</button>';
+    }).join('');
+  }
+  var months=knownMonthKeys();
+  var nowKey=String(localToday()).slice(0,7);
+  var mseg=$('totMonthSeg');
+  if(mseg){
+    mseg.innerHTML=months.filter(function(ym){return ym!==nowKey;}).map(function(ym){
+      var on=_totKey==='ym:'+ym;
+      return '<button type="button" data-ym="'+ym+'"'+(on?' class="on"':'')+'>'+esc(fmtMonth(ym))+'</button>';
+    }).join('');
+  }
+  var range=currentTotRange();
+  var breakdown=YS.periodBreakdown(data, loadPayments(), range.from, range.to, totOpts());
+  var t=breakdown.totals;
+  var title=_totKey==='all'?'All time':(_totKey==='today'?'Today':(_totKey==='week'?'This week':(_totKey==='month'?'This month':(_totKey.indexOf('ym:')===0?fmtMonth(_totKey.slice(3)):'These dates'))));
+  box.innerHTML='<section class="glance-card now" id="totHero"><div class="glance-kicker">Totals</div><div class="glance-title">'+esc(title)+'</div><div class="glance-range">'+esc(rangeLabel(range.from, range.to))+'</div>'+totRows(t)+totSkipNote(t)+'</section>';
+  var list=$('totMonthList');
+  if(list){
+    list.innerHTML=(breakdown.months||[]).map(function(m, i){
+      return '<section class="tot-month'+(i%2?' alt':'')+'"><div class="glance-title">'+esc(fmtMonth(m.ym))+'</div><div class="glance-range">'+esc(rangeLabel(m.from, m.to))+'</div>'+totRows(m.totals)+'</section>';
+    }).join('');
+  }
+  showAudit();
+}
+function bindTotSeg(){
+  function bind(id, attr){
+    var box=$(id);if(!box||box._bound)return;
+    box._bound=1;
+    box.addEventListener('click',function(e){
+      var t=e.target;
+      while(t&&t!==box){if(t.getAttribute&&t.getAttribute(attr))break;t=t.parentNode;}
+      if(!t||t===box)return;
+      if(attr==='data-tot')setTotPeriod(t.getAttribute('data-tot'));
+      else setTotPeriod('ym', t.getAttribute('data-ym'));
+    });
+  }
+  bind('totSeg','data-tot');
+  bind('totMonthSeg','data-ym');
+}
+function showAudit(){
+  var range=currentTotRange();
+  var from=range.from, to=range.to;
+  if(from&&to&&to<from){var s=from;from=to;to=s;}
   var events=YS.readAudit(function(k){return localStorage.getItem(k);},from,to);
-  var money=YS.followMoney(data,loadPayments(),from,to,loadSettlements());
-  var html='<div class="audit-money">Balance before '+esc(from)+': <b>'+centsText(money.beforeCents)+'</b><br>Balance after '+esc(to)+': <b>'+centsText(money.afterCents)+'</b></div>';
+  var pays=loadPayments();
+  var breakdown=YS.periodBreakdown(data, pays, from, to, totOpts());
+  var money=from?YS.followMoney(data, pays, from, to, loadSettlements()):{beforeCents:0,afterCents:0,days:[]};
+  var daysBy={};
   (money.days||[]).forEach(function(day){
     if(!day.lines.length)return;
-    html+='<div class="audit-money"><b>'+esc(day.date)+'</b> · Earned '+centsText(day.earnedCents)+' · Tips '+centsText(day.tipCents)+' · Received '+centsText(day.paidCents)+' · Due '+centsText(day.dueCents);
-    day.lines.forEach(function(l){
-      if(l.kind==='work')html+='<div>'+esc(l.name||'Visit')+' · commission '+centsText(l.meCents)+' · tip '+centsText(l.tipCents)+(l.splitPct!=null?' · '+l.splitPct+'% kept':'')+'</div>';
-      else if(l.kind==='settlement')html+='<div>Closed settlement through '+esc(l.endDate||'')+' · owed '+centsText(l.owedCents)+'</div>';
-      else html+='<div>Payment '+centsText(l.amountCents)+' · '+esc(l.method||'')+(l.note?' · '+esc(l.note):'')+'</div>';
-    });
-    html+='</div>';
+    var ym=String(day.date||'').slice(0,7);
+    if(!daysBy[ym])daysBy[ym]=[];
+    daysBy[ym].push(day);
   });
-  if(!events.length)html+='<div class="mgm-rule">No recorded events in this range.</div>';
-  else html+=events.map(function(e){
-    return '<div class="audit-row"><div class="audit-time">'+esc(e.localDate||'')+' '+esc(e.localTime||'')+' · '+esc(e.type||'')+'</div><div class="audit-sum">'+esc(e.summary||'')+'</div><div class="pay-meta">'+esc(e.actor||'this device')+' · '+esc(e.source||'')+'</div></div>';
-  }).join('');
+  var evBy={};
+  (events||[]).forEach(function(e){
+    var ym=String(e.localDate||'').slice(0,7);
+    if(!/^\d{4}-\d{2}$/.test(ym))return;
+    if(!evBy[ym])evBy[ym]=[];
+    evBy[ym].push(e);
+  });
+  var html='<div class="tot-sub" id="auditGrand">Total for '+esc(rangeLabel(from, to))+'<br>'+esc(totSubLine(breakdown.totals))+'</div>';
+  html+='<div class="audit-money">Balance before '+esc(from||'the start')+': <b>'+centsText(money.beforeCents)+'</b><br>Balance after '+esc(to||'the end')+': <b>'+centsText(money.afterCents)+'</b></div>';
+  var months=breakdown.months||[];
+  if(!months.length)html+='<div class="mgm-rule">No finished jobs or payments in these dates.</div>';
+  months.forEach(function(m){
+    html+='<div class="audit-month"><div class="glance-title">'+esc(fmtMonth(m.ym))+'</div><div class="glance-range">'+esc(rangeLabel(m.from, m.to))+'</div>';
+    (daysBy[m.ym]||[]).forEach(function(day){
+      html+='<div class="audit-money"><b>'+esc(day.date)+'</b> · Earned '+centsText(day.earnedCents)+' · Tips '+centsText(day.tipCents)+' · Received '+centsText(day.paidCents)+' · Due '+centsText(day.dueCents);
+      day.lines.forEach(function(l){
+        if(l.kind==='work')html+='<div>'+esc(l.name||'Visit')+' · commission '+centsText(l.meCents)+' · tip '+centsText(l.tipCents)+(l.splitPct!=null?' · '+l.splitPct+'% kept':'')+'</div>';
+        else if(l.kind==='settlement')html+='<div>Closed settlement through '+esc(l.endDate||'')+' · owed '+centsText(l.owedCents)+'</div>';
+        else html+='<div>Payment '+centsText(l.amountCents)+' · '+esc(l.method||'')+(l.note?' · '+esc(l.note):'')+'</div>';
+      });
+      html+='</div>';
+    });
+    (evBy[m.ym]||[]).forEach(function(e){
+      html+='<div class="audit-row"><div class="audit-time">'+esc(e.localDate||'')+' '+esc(e.localTime||'')+' · '+esc(e.type||'')+'</div><div class="audit-sum">'+esc(e.summary||'')+'</div><div class="pay-meta">'+esc(e.actor||'this device')+' · '+esc(e.source||'')+'</div></div>';
+    });
+    html+='<div class="tot-sub">'+esc(fmtMonth(m.ym))+' · '+esc(rangeLabel(m.from, m.to))+'<br>'+esc(totSubLine(m.totals))+'</div></div>';
+  });
   if($('auditOut'))$('auditOut').innerHTML=html;
   if($('auditStatus'))$('auditStatus').textContent='';
 }
@@ -4318,7 +4499,7 @@ function deleteClientConfirm(){
 applyFx(getFx());
 buildServiceChips();
 initFavDrag();
-calc();loadAll();try{bindNeedsClose();bindPayList();bindStmtList();}catch(e){}try{applyBigText();}catch(e){}try{maybeShowBackupNudge();}catch(e){}if(document.documentElement.classList.contains('in-shell')){try{showTab('hist');}catch(e){}}
+calc();loadAll();try{bindNeedsClose();bindPayList();bindStmtList();bindTotSeg();}catch(e){}try{applyBigText();}catch(e){}try{maybeShowBackupNudge();}catch(e){}if(document.documentElement.classList.contains('in-shell')){try{showTab('hist');}catch(e){}}
 /* shell keeps this room alive in the background — re-read shared data + repaint when shown */
 var _audioCtx=null;
 function _unlockAudio(){try{if(!_audioCtx)_audioCtx=new (window.AudioContext||window.webkitAudioContext)();if(_audioCtx.state==='suspended')_audioCtx.resume();}catch(e){}}
@@ -5108,7 +5289,7 @@ try{ maybeShowTradePicker(); }catch(e){ console.error('tradePicker failed:',e); 
 try{ applyName();var _cn=document.getElementById('cfgName');if(_cn)_cn.value=getName(); }catch(e){ console.error('applyName failed:',e); }
 
 /* live-session update check — version poll that rides the network-first SW (no swipe-kill needed) */
-var VERSION='app v2.74 · month dates on what is owed';
+var VERSION='app v2.75 · totals for any dates';
 /* ===== In-app confirm (native confirm() silently fails in iOS PWA / WKWebView) ===== */
 var _cpCfFn=null,_cpCfNo=null;
 function askConfirm(msg,onYes,opts){

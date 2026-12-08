@@ -984,6 +984,47 @@ check('money past the last job is credit on the month it was received', function
   assert.ok(YS.statementText(mo('2026-10'), {}).indexOf('Credit through this month: $30.00') >= 0);
 });
 
+check('a date span uses the same pay-toward figures as the month statement', function () {
+  function done(id, name, date, me, tip) {
+    return { id: id, name: name, date: date, time: '10:00', status: 'done', _src: 'appt', service: 'Cut', me: me, tip: tip || 0, charge: me, price: me };
+  }
+  var rows = [
+    done('kori', 'Kori', '2026-10-02', 40, 0),
+    done('june', 'June', '2026-11-03', 200, 12),
+    { id: 'skip', name: 'Nia', date: '2026-11-20', time: '11:00', status: 'cancelled', _src: 'appt', service: 'Color', me: 40, tip: 0, charge: 40 },
+    { id: 'booked', name: 'Omar', date: '2026-11-21', time: '12:00', status: 'confirmed', _src: 'appt', service: 'Cut', me: 30, tip: 0, charge: 30 },
+    done('dana', 'Dana', '2026-12-02', 10, 0)
+  ];
+  var pays = [
+    { id: 'oct', amountCents: 4000, date: '2026-10-05', method: 'cash', createdAt: 1, voided: false },
+    { id: 'dec', amountCents: 21200, date: '2026-12-04', method: 'check', createdAt: 2, voided: false }
+  ];
+  var report = YS.monthlyStatements(rows, pays, { today: '2026-12-08' });
+  function mo(ym) { return report.months.filter(function (m) { return m.ym === ym; })[0]; }
+  var nov = YS.periodTotals(rows, pays, '2026-11-01', '2026-11-30');
+  assert.strictEqual(nov.jobs, 1);
+  assert.strictEqual(nov.earnedCents, mo('2026-11').owedCents);
+  assert.strictEqual(nov.paidTowardCents, mo('2026-11').appliedCents);
+  assert.strictEqual(nov.stillOwedCents, mo('2026-11').stillOwedCents);
+  assert.strictEqual(nov.receivedCents, 0);
+  assert.strictEqual(nov.skipped, 2);
+  assert.strictEqual(nov.shareCents, 20000);
+  assert.strictEqual(nov.tipCents, 1200);
+  var dec = YS.periodTotals(rows, pays, '2026-12-01', '2026-12-31');
+  assert.strictEqual(dec.earnedCents, 1000);
+  assert.strictEqual(dec.paidTowardCents, mo('2026-12').appliedCents);
+  assert.strictEqual(dec.receivedCents, 21200);
+  assert.strictEqual(dec.stillOwedCents, mo('2026-12').stillOwedCents);
+  var all = YS.periodBreakdown(rows, pays, '', '');
+  assert.strictEqual(all.totals.earnedCents, 4000 + 21200 + 1000);
+  assert.strictEqual(all.totals.receivedCents, 4000 + 21200);
+  assert.strictEqual(all.totals.stillOwedCents, all.months.reduce(function (s, m) { return s + m.totals.stillOwedCents; }, 0));
+  var slice = YS.periodTotals(rows, pays, '2026-11-03', '2026-11-03');
+  assert.strictEqual(slice.jobs, 1);
+  assert.strictEqual(slice.earnedCents, 21200);
+  assert.strictEqual(slice.paidTowardCents, 21200);
+});
+
 if (failed) {
   console.error('\n' + failed + ' failed');
   process.exit(1);
