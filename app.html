@@ -607,7 +607,8 @@ body.theme-light .ins-sub{color:#666}
 
 /* TABLE */
 .tbl-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;touch-action:pan-x pan-y;max-width:100%}
-table{width:100%;border-collapse:collapse;font-size:13px;min-width:660px}
+table{width:100%;border-collapse:collapse;font-size:13px;min-width:0}
+.tbl-wrap table{min-width:660px}
 thead tr{border-bottom:1.5px solid #333}
 th{padding:10px 10px;color:#aaa;font-weight:700;text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:.6px;white-space:nowrap}
 th.r,td.r{text-align:right}
@@ -819,9 +820,9 @@ body.theme-light .mgm-rule{color:#4a6288}
 .btn-mark-paid{padding:7px 13px;background:var(--bggreen);border:1.5px solid var(--bgreen);border-radius:7px;color:var(--green);font-size:12px;cursor:pointer;font-weight:600}
 
 /* MODAL */
-.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:200;align-items:flex-start;justify-content:center;padding:24px 16px;overflow-y:auto}
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:200;align-items:flex-start;justify-content:center;padding:24px 16px;overflow-x:hidden;overflow-y:auto;overscroll-behavior-x:none;max-width:100%;box-sizing:border-box;touch-action:pan-y pinch-zoom}
 .modal-overlay.open{display:flex}
-.modal{background:#141414;border:1px solid #333;border-radius:16px;width:100%;max-width:660px;margin:auto}
+.modal{background:#141414;border:1px solid #333;border-radius:16px;width:100%;max-width:min(660px,100%);min-width:0;margin:auto;box-sizing:border-box;overflow-x:hidden}
 @supports ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
   .modal-overlay{background:rgba(0,0,0,.45);backdrop-filter:blur(10px) saturate(1.4);-webkit-backdrop-filter:blur(10px) saturate(1.4)}
   .modal{background:rgba(18,18,20,.78);backdrop-filter:blur(26px) saturate(1.7);-webkit-backdrop-filter:blur(26px) saturate(1.7);border-color:rgba(255,255,255,.14)}
@@ -829,17 +830,40 @@ body.theme-light .mgm-rule{color:#4a6288}
   body.theme-light .modal{background:rgba(255,255,255,.78);border-color:rgba(0,0,0,.12)}
   body.theme-light .modal-bar{background:rgba(255,255,255,.45)}
 }
-.modal-bar{background:#0a0a0a;padding:15px 20px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #2a2a2a;border-radius:16px 16px 0 0}
+.modal-bar{background:#0a0a0a;padding:15px 20px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #2a2a2a;border-radius:16px 16px 0 0;position:sticky;top:0;z-index:5}
 .modal-title{font-size:14px;font-weight:700;color:var(--gold)}
 .modal-close{background:none;border:none;color:#666;font-size:20px;cursor:pointer;line-height:1}
 .modal-close:hover{color:#ccc}
-.modal-body{padding:20px}
+.modal-body{padding:20px;max-width:100%;min-width:0;box-sizing:border-box;overflow-x:hidden}
 .export-sel-row{display:flex;gap:9px;margin-bottom:18px;align-items:center}
 .export-sel-row label{margin:0;font-size:13px;color:#bbb;white-space:nowrap;font-weight:600}
 .export-sel-row select{flex:1;max-width:240px}
 
 /* INVOICE */
-.invoice-preview{background:#fff;border-radius:10px;padding:22px;color:#1a1a1a;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif}
+.invoice-preview{background:#fff;border-radius:10px;padding:22px;color:#1a1a1a;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;max-width:100%;min-width:0;box-sizing:border-box;overflow-x:hidden;touch-action:pan-y pinch-zoom}
+.invoice-preview img,.modal img,#qrOverlay img,.in-body img,.msg-box img,.settings-sheet img{max-width:100%;height:auto}
+.inv-tbl,.invoice-preview table,.modal table,.ty-body table{min-width:0!important;width:100%;max-width:100%}
+.inv-tbl th,.inv-tbl td,.invoice-preview th,.invoice-preview td,.ty-body th,.ty-body td,.modal th,.modal td{white-space:normal;overflow-wrap:break-word}
+.inv-tbl td.r{white-space:nowrap;overflow-wrap:normal}
+#qrOverlay,#inOv,.erase-modal,#cpConfirm,#payGate,.ty-body,.srch-ov,.msg-ov,.tour-screen,.trade-screen,.settings-panel,.settings-sheet,.in-body,.srch-box,.msg-box,.tour-card,#qrBox{overflow-x:hidden;overscroll-behavior-x:none;max-width:100%;min-width:0;box-sizing:border-box}
+@media(max-width:520px){
+  .modal-overlay{padding:12px 8px}
+  .modal-body{padding:12px}
+  .invoice-preview{padding:12px}
+  .inv-tbl{table-layout:fixed}
+  .inv-tbl th,.inv-tbl td{padding:5px 2px;font-size:10px;overflow-wrap:break-word}
+  .inv-tbl td.r{font-size:9px;white-space:nowrap}
+  #invoicePreview .inv-tbl th:nth-child(1),#invoicePreview .inv-tbl td:nth-child(1){width:6%}
+  #invoicePreview .inv-tbl th:nth-child(2),#invoicePreview .inv-tbl td:nth-child(2){width:18%}
+  #invoicePreview .inv-tbl th:nth-child(3),#invoicePreview .inv-tbl td:nth-child(3){width:12%}
+  #invoicePreview .inv-tbl th:nth-child(4),#invoicePreview .inv-tbl td:nth-child(4){width:22%}
+  #invoicePreview .inv-tbl th:nth-child(n+5),#invoicePreview .inv-tbl td:nth-child(n+5){width:14%}
+  #stmtPaper .inv-tbl th:nth-child(1),#stmtPaper .inv-tbl td:nth-child(1){width:16%}
+  #stmtPaper .inv-tbl th:nth-child(2),#stmtPaper .inv-tbl td:nth-child(2){width:18%}
+  #stmtPaper .inv-tbl th:nth-child(3),#stmtPaper .inv-tbl td:nth-child(3){width:26%}
+  #stmtPaper .inv-tbl th:nth-child(n+4),#stmtPaper .inv-tbl td:nth-child(n+4){width:13%}
+  .stmt-actions .btn-print{min-width:0}
+}
 .inv-header{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:18px;padding-bottom:16px;border-bottom:2.5px solid #111}
 .inv-from-name{font-size:19px;font-weight:700;color:#111;margin-bottom:4px}
 .inv-from-detail{font-size:11px;color:#555;line-height:1.8}
@@ -2427,6 +2451,7 @@ function taxExportCSV(){
   if(spend>0)lines.push('','Supply expenses (deductible — from inventory),,,,'+spend.toFixed(2));
   _dlFile(lines.join('\r\n'),(nm?nm.replace(/\s+/g,'_')+'_':'')+'income_by_year.csv','text/csv');
 }
+function fitPrintCss(){return 'html,body{max-width:100%;overflow-x:hidden}img{max-width:100%;height:auto}table{min-width:0;max-width:100%;width:100%}th,td{overflow-wrap:anywhere;word-break:break-word}';}
 function taxExportPDF(){
   var rows=_tyData(); if(!rows.length){alert('No income recorded yet.');return;}
   var nm=(typeof getName==='function'?getName():'')||'Your name';
@@ -2437,7 +2462,7 @@ function taxExportPDF(){
   var w=window.open('','_blank');
   var spend=_tySupplySpend();
   var spendBlock=spend>0?'<div class="deduct"><div class="deduct-lbl">Supply expenses (deductible)</div><div class="deduct-row"><span>Products &amp; supplies used — from inventory</span><span class="dv">'+_tyFmt(spend)+'</span></div><div class="deduct-note">Add this amount to your deductions when filing.</div></div>':'';
-  w.document.write('<!DOCTYPE html><html><head><title>Income by Tax Year — '+nm+'</title><style>*{box-sizing:border-box;margin:0;padding:0}body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;padding:32px;color:#1a1a1a;max-width:720px;margin:0 auto}h1{font-size:22px;margin-bottom:4px}.sub{font-size:12px;color:#666;margin-bottom:20px}table{width:100%;border-collapse:collapse;font-size:13px;margin-bottom:16px}th{background:#111;color:#fff;padding:10px 12px;text-align:left;font-size:11px}th.r,td.r{text-align:right}td{padding:9px 12px;border-bottom:.5px solid #eee}tfoot td{font-weight:700;border-top:2px solid #111;background:#f7f7f7}.note{margin-top:14px;padding:12px 15px;background:#f0f9f4;border:.5px solid #bfe3cd;border-radius:8px;font-size:11px;color:#356b4d;line-height:1.6}.deduct{margin-top:18px;padding:14px 15px;background:#f5f0ff;border:.5px solid #c4adf7;border-radius:8px}.deduct-lbl{font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.5px;color:#7c3aed;margin-bottom:8px}.deduct-row{display:flex;justify-content:space-between;font-size:13px;font-weight:600;color:#1a1a1a}.dv{color:#16a34a;font-weight:700}.deduct-note{font-size:11px;color:#7c3aed;margin-top:6px}@media print{body{padding:18px}}</style></head><body>'
+  w.document.write('<!DOCTYPE html><html><head><title>Income by Tax Year — '+nm+'</title><style>'+fitPrintCss()+'*{box-sizing:border-box;margin:0;padding:0}body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;padding:32px;color:#1a1a1a;max-width:720px;margin:0 auto}h1{font-size:22px;margin-bottom:4px}.sub{font-size:12px;color:#666;margin-bottom:20px}table{width:100%;border-collapse:collapse;font-size:13px;margin-bottom:16px}th{background:#111;color:#fff;padding:10px 12px;text-align:left;font-size:11px}th.r,td.r{text-align:right}td{padding:9px 12px;border-bottom:.5px solid #eee}tfoot td{font-weight:700;border-top:2px solid #111;background:#f7f7f7}.note{margin-top:14px;padding:12px 15px;background:#f0f9f4;border:.5px solid #bfe3cd;border-radius:8px;font-size:11px;color:#356b4d;line-height:1.6}.deduct{margin-top:18px;padding:14px 15px;background:#f5f0ff;border:.5px solid #c4adf7;border-radius:8px}.deduct-lbl{font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.5px;color:#7c3aed;margin-bottom:8px}.deduct-row{display:flex;justify-content:space-between;font-size:13px;font-weight:600;color:#1a1a1a}.dv{color:#16a34a;font-weight:700}.deduct-note{font-size:11px;color:#7c3aed;margin-top:6px}@media print{body{padding:18px}}</style></head><body>'
     +'<h1>Income by Tax Year</h1><div class="sub">'+nm+' &middot; generated '+gen+'</div>'
     +'<table><thead><tr><th>Year</th><th class="r">Appointments</th><th class="r">Service commission (taxable)</th><th class="r">Tips received</th><th class="r">Total income</th></tr></thead><tbody>'+body+'</tbody>'
     +'<tfoot><tr><td>All years</td><td class="r">'+tN+'</td><td class="r">'+_tyFmt(tMe)+'</td><td class="r">'+_tyFmt(tTip)+'</td><td class="r">'+_tyFmt(tTot)+'</td></tr></tfoot></table>'
@@ -3522,7 +3547,7 @@ function printStatement(){
   try{w=window.open('','_blank');}catch(e){w=null;}
   if(!w){stmtSay('This view blocked the print window. Use Share or Copy.');return;}
   w.document.write('<!DOCTYPE html><html><head><title>Monthly statement</title><style>'
-    +'*{box-sizing:border-box;margin:0;padding:0}body{font-family:-apple-system,BlinkMacSystemFont,Segoe UI,sans-serif;padding:28px;color:#1a1a1a;max-width:720px;margin:0 auto}'
+    +fitPrintCss()+'*{box-sizing:border-box;margin:0;padding:0}body{font-family:-apple-system,BlinkMacSystemFont,Segoe UI,sans-serif;padding:28px;color:#1a1a1a;max-width:720px;margin:0 auto}'
     +'.inv-header{display:flex;justify-content:space-between;margin-bottom:16px;padding-bottom:12px;border-bottom:2px solid #111}'
     +'.inv-from-name{font-size:20px;font-weight:700}.inv-from-detail{font-size:12px;color:#555;line-height:1.6}'
     +'.inv-to{text-align:right}.inv-to-label{font-size:10px;color:#999;text-transform:uppercase}.inv-to-salon{font-size:16px;font-weight:700}'
@@ -3620,7 +3645,7 @@ function printInvoice(){
   const content=$('invoicePreview').innerHTML;
   const w=window.open('','_blank');
   w.document.write(`<!DOCTYPE html><html><head><title>Commission Statement — ${getName()||'Your name'}</title>
-  <style>*{box-sizing:border-box;margin:0;padding:0}body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;padding:32px;color:#1a1a1a;max-width:720px;margin:0 auto}
+  <style>${fitPrintCss()}*{box-sizing:border-box;margin:0;padding:0}body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;padding:32px;color:#1a1a1a;max-width:720px;margin:0 auto}
   .inv-header{display:flex;justify-content:space-between;margin-bottom:20px;padding-bottom:16px;border-bottom:2.5px solid #111}
   .inv-from-name{font-size:22px;font-weight:700;margin-bottom:5px}.inv-from-detail{font-size:12px;color:#555;line-height:1.8}
   .inv-to{text-align:right}.inv-to-label{font-size:10px;color:#999;text-transform:uppercase;letter-spacing:.5px;margin-bottom:3px}
@@ -4445,7 +4470,7 @@ function clientPdf(){
   var today=new Date().toLocaleDateString('en-US',{year:'numeric',month:'long',day:'numeric'});
   var w=window.open('','_blank');
   w.document.write('<!DOCTYPE html><html><head><title>Aftercare &amp; Consent — '+esc(c.name||'Client')+'</title><style>'+
-    '*{box-sizing:border-box;margin:0;padding:0}body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;padding:32px;color:#1a1a1a;max-width:720px;margin:0 auto;font-size:13px;line-height:1.5}'+
+    fitPrintCss()+'*{box-sizing:border-box;margin:0;padding:0}body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;padding:32px;color:#1a1a1a;max-width:720px;margin:0 auto;font-size:13px;line-height:1.5}'+
     'h1{font-size:21px;margin-bottom:2px}h2{font-size:12.5px;text-transform:uppercase;letter-spacing:.5px;color:#111;margin:20px 0 8px;padding-bottom:5px;border-bottom:2px solid #111}'+
     '.sub{color:#666;font-size:12px}.meta{display:flex;justify-content:space-between;font-size:12px;color:#444;margin:12px 0 2px}'+
     'table{width:100%;border-collapse:collapse;font-size:12.5px}td{padding:7px 9px;border-bottom:.5px solid #eee;vertical-align:top}td:first-child{font-weight:700;width:38%;color:#333}'+
@@ -5289,7 +5314,7 @@ try{ maybeShowTradePicker(); }catch(e){ console.error('tradePicker failed:',e); 
 try{ applyName();var _cn=document.getElementById('cfgName');if(_cn)_cn.value=getName(); }catch(e){ console.error('applyName failed:',e); }
 
 /* live-session update check — version poll that rides the network-first SW (no swipe-kill needed) */
-var VERSION='app v2.75 · totals for any dates';
+var VERSION='app v2.76 · sheets stay on the screen';
 /* ===== In-app confirm (native confirm() silently fails in iOS PWA / WKWebView) ===== */
 var _cpCfFn=null,_cpCfNo=null;
 function askConfirm(msg,onYes,opts){
