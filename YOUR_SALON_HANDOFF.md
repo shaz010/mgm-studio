@@ -16,14 +16,14 @@ This file is the canonical handoff. Two older copies were **not** rewritten on N
 
 **Local Xcode: 1.2, build 8, is on the Mac and is not uploaded.** It is not the live App Store build.
 
-**Web is what the installed app loads.** `main` on GitHub deploys to GitHub Pages at getcommissionpro.com. Merging to `main` goes live. Live on `main` (PR #31 squash-merged 2026-12-08 10:39 AM PT, `46b13db`, Pages deploy succeeded, verified live): Earnings v2.73, Appointments v6.39, salon v0.56, service worker `yoursalon-v101`, booking v3.57.
+**Web is what the installed app loads.** `main` on GitHub deploys to GitHub Pages at getcommissionpro.com. Merging to `main` goes live. Live on `main` (PR #32 squash-merged 2026-12-08 11:34 AM PT, `a02de9b`, Pages deploy succeeded, verified live): Earnings v2.74, Appointments v6.39, salon v0.56, service worker `yoursalon-v102`, booking v3.57.
 
 | Room | File | Live version |
 |---|---|---|
-| Earnings | `app.html` | v2.73 (live, PR #31) |
+| Earnings | `app.html` | v2.74 (live, PR #32) |
 | Appointments | `appt.html` | v6.39 (live, PR #27) |
 | Shell | `salon.html` | v0.56 (live, PR #20) |
-| Service worker | `sw.js` | `yoursalon-v101` (live, PR #31) |
+| Service worker | `sw.js` | `yoursalon-v102` (live, PR #32) |
 | Booking page | `book.html` | v3.57 |
 
 Shared settlement math: `yoursalon-settle.js`. Check: `yoursalon-settle.test.js`.
@@ -251,7 +251,7 @@ Proof opens a page he can share, copy, or print. Share uses the phone share shee
 
 ---
 
-## Dec 8, 2026 — month dates on the owed totals, not live yet
+## Dec 8, 2026 — month dates on the owed totals are live
 
 Shahbaz could not tell, at a glance, which month “Earned from Done work” belonged to, or what November still owed versus what was already paid. The first numbers were “still owed from before the last payment,” with no calendar dates. The date span, if it appeared, was small. Monthly statements sat below What happened and Settlements.
 
@@ -261,4 +261,4 @@ The old month chips no longer show a December check as if December were overpaid
 
 When nothing was finished after the last payment, the three $0 lines (Owed, Paid, Still due) stay hidden, and the before-last-payment number is labeled with that payment’s date in the heading. Those lines come back when there is new work, labeled as new work since that date. The before-last-payment split stays. Monthly statements sit directly under the total, above What happened.
 
-Earnings `app v2.74 · month dates on what is owed` and service worker `yoursalon-v102` are in this pull request. They are not on `main` until Shahbaz says to merge. The five-tap unlock, the green Paid box, the gold Salon-still-owes box, settlements, the audit log, and CSV export are unchanged.
+**Live.** PR #32 squash-merged 2026-12-08 11:34 AM PT with Shahbaz’s OK. Merge commit `a02de9bbf8014cae17770edf91f2826a4aa5de77`. GitHub Pages deploy of that commit succeeded (run 48143611907). Checked live on getcommissionpro.com: Earnings `app v2.74 · month dates on what is owed`, service worker `yoursalon-v102`, the previous-month and this-month cards (`monthGlance`), and month rows that say paid toward this month and received in this month. The five-tap unlock, the green Paid box, the gold Salon-still-owes box, settlements, the audit log, and CSV export are unchanged. No production data was changed. Shahbaz is re-entering the Nov 3 $268 payment he voided by mistake himself. Do not edit that payment from a cloud session.
