@@ -937,6 +937,103 @@
     return lines.join('\n');
   }
 
+  function dateInSpan(ds, from, to) {
+    ds = String(ds || '');
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(ds)) return !from && !to;
+    if (from && ds < from) return false;
+    if (to && ds > to) return false;
+    return true;
+  }
+
+  function orderedSpan(from, to) {
+    from = from || '';
+    to = to || '';
+    if (from && to && to < from) { var swap = from; from = to; to = swap; }
+    return { from: from, to: to };
+  }
+
+  /* One set of figures for any date span. Still owed is what the existing
+     oldest-job pour left on jobs dated in the span. Received is money whose
+     own date falls in the span. A full calendar month matches that month's
+     statement. Nothing is written. */
+  function periodTotals(rows, payments, from, to, opts) {
+    opts = opts || {};
+    var span = orderedSpan(from, to);
+    from = span.from;
+    to = span.to;
+    var alloc = opts.alloc || allocateJobs(rows, payments, opts);
+    var seen = {};
+    var jobs = 0, charge = 0, share = 0, salon = 0, tips = 0, toward = 0, left = 0, skipped = 0;
+    (rows || []).forEach(function (a) {
+      if (!a || !dateInSpan(a.date, from, to)) return;
+      var id = a.id == null || a.id === '' ? '' : String(a.id);
+      if (id && seen[id]) return;
+      if (id) seen[id] = 1;
+      if (!countsTowardOwed(a)) { skipped++; return; }
+      jobs++;
+      var ch = centsOf(a.charge != null && a.charge !== '' ? a.charge : a.price);
+      var me = centsOf(a.me);
+      var sal = (a.salon != null && a.salon !== '') ? centsOf(a.salon) : Math.max(0, ch - me);
+      var tip = centsOf(a.tip);
+      charge += ch;
+      share += me;
+      salon += sal;
+      tips += tip;
+      var info = id && alloc.byId[id];
+      if (info) { toward += info.paidCents; left += info.leftCents; }
+      else left += me + tip;
+    });
+    return {
+      from: from,
+      to: to,
+      jobs: jobs,
+      chargeCents: charge,
+      shareCents: share,
+      salonCents: salon,
+      tipCents: tips,
+      earnedCents: share + tips,
+      paidTowardCents: toward,
+      receivedCents: sumPaymentCents(payments, (from || to) ? { from: from, to: to } : {}),
+      stillOwedCents: left,
+      skipped: skipped
+    };
+  }
+
+  function monthLastDay(ym) {
+    var p = String(ym || '').split('-');
+    if (p.length < 2) return '';
+    return ym + '-' + pad2(new Date(+p[0], +p[1], 0).getDate());
+  }
+
+  /* Months inside a span, each clipped to that span, using one allocation. */
+  function periodBreakdown(rows, payments, from, to, opts) {
+    opts = opts || {};
+    var span = orderedSpan(from, to);
+    from = span.from;
+    to = span.to;
+    var alloc = allocateJobs(rows, payments, opts);
+    var passed = { alloc: alloc };
+    var key;
+    for (key in opts) if (Object.prototype.hasOwnProperty.call(opts, key)) passed[key] = opts[key];
+    passed.alloc = alloc;
+    var keys = {};
+    function consider(ds) {
+      if (!dateInSpan(ds, from, to)) return;
+      var ym = String(ds || '').slice(0, 7);
+      if (/^\d{4}-\d{2}$/.test(ym)) keys[ym] = 1;
+    }
+    (rows || []).forEach(function (a) { if (a) consider(a.date); });
+    (payments || []).forEach(function (p) { if (p && !p.voided) consider(p.date); });
+    var months = Object.keys(keys).sort().map(function (ym) {
+      var start = ym + '-01';
+      var end = monthLastDay(ym);
+      if (from && from > start) start = from;
+      if (to && to < end) end = to;
+      return { ym: ym, from: start, to: end, totals: periodTotals(rows, payments, start, end, passed) };
+    });
+    return { from: from, to: to, totals: periodTotals(rows, payments, from, to, passed), months: months };
+  }
+
   function migratedPaymentId(ym) { return 'mig-cp_paid-' + ym; }
 
   /* Each old "this month is paid" flag becomes one payment. The id is the
@@ -1751,6 +1848,8 @@
     allocateJobs: allocateJobs,
     monthlyStatements: monthlyStatements,
     statementText: statementText,
+    periodTotals: periodTotals,
+    periodBreakdown: periodBreakdown,
     migratedPaymentId: migratedPaymentId,
     migratePaidMonths: migratePaidMonths,
     mergePaymentLists: mergePaymentLists,

@@ -755,7 +755,15 @@ body.theme-light .nc-btn{background:#fff;color:#222}
 .ap-price-wrap{display:flex;align-items:center;gap:8px;background:#111;border:1.5px solid var(--border-bright);border-radius:12px;padding:12px 16px;margin-top:8px}
 .ap-price-cur{font-size:24px;font-weight:800;color:var(--gold)}
 .ap-price-in{flex:1;background:none;border:none;outline:none;color:var(--text);font-size:26px;font-weight:800;width:100%;min-width:0}
-.sheet{background:var(--bg2);border:1px solid var(--border-bright);border-bottom:none;border-radius:22px 22px 0 0;padding:26px 24px;padding-bottom:calc(32px + env(safe-area-inset-bottom,0px));width:100%;max-width:680px;max-height:94vh;overflow-y:auto;animation:slideup .22s ease}
+.modal{overflow-x:hidden;overscroll-behavior-x:none;max-width:100%}
+.sheet{background:var(--bg2);border:1px solid var(--border-bright);border-bottom:none;border-radius:22px 22px 0 0;padding:26px 24px;padding-bottom:calc(32px + env(safe-area-inset-bottom,0px));width:100%;max-width:min(680px,100%);max-height:94vh;min-width:0;box-sizing:border-box;overflow-x:hidden;overflow-y:auto;overscroll-behavior-x:none;touch-action:pan-y pinch-zoom;animation:slideup .22s ease}
+.sheet img{max-width:100%;height:auto}
+.sheet table{min-width:0;width:100%;max-width:100%}
+.sheet th,.sheet td{white-space:normal;overflow-wrap:anywhere}
+.sheet-head{position:sticky;top:0;z-index:5;background:#111117;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.sheet-x{flex-shrink:0;background:none;border:none;color:#ccc;font-size:18px;cursor:pointer}
+.trade-screen,.srch-ov,.srch-box,#apptQrOverlay,#apptQrBox{overflow-x:hidden;overscroll-behavior-x:none;max-width:100%;min-width:0;box-sizing:border-box}
+#apptQrOverlay img{max-width:100%;height:auto}
 @keyframes slideup{from{transform:translateY(40px);opacity:.6}to{transform:translateY(0);opacity:1}}
 .sheet-grip{width:38px;height:4px;background:#444;border-radius:3px;margin:0 auto 16px}
 .sheet-title{font-size:18px;font-weight:700;color:var(--text);margin-bottom:4px}
@@ -3827,7 +3835,7 @@ function askConfirm(msg,onYes,opts){
 }
 
 /* ===== SETTINGS / CLEAR ===== */
-var VERSION='v6.39 · no sample clients';
+var VERSION='v6.40 · sheets stay on the screen';
 
 /* ---- tap-away keyboard dismiss (iOS) ---- */
 document.addEventListener('touchstart',function(e){

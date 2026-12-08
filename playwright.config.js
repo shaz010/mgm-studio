@@ -3,9 +3,12 @@ const { defineConfig } = require('@playwright/test');
 module.exports = defineConfig({
   testDir: './tests',
   timeout: 60000,
+  projects: [
+    { name: 'chrome', testIgnore: /fit-view/, use: { channel: 'chrome', viewport: { width: 390, height: 844 } } },
+    { name: 'webkit', testMatch: /fit-view/, use: { browserName: 'webkit', viewport: { width: 390, height: 844 } } }
+  ],
   use: {
     baseURL: 'http://127.0.0.1:8791',
-    channel: 'chrome',
     viewport: { width: 390, height: 844 }
   },
   webServer: {

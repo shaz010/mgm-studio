@@ -57,9 +57,9 @@
   .acct-pill.on{color:#7ee0b8;border-color:#1f5a44;background:#08130e;box-shadow:0 0 10px rgba(126,224,184,.22)}
 
   /* ===== Auth overlay ===== */
-  .auth-ov{position:fixed;inset:0;background:rgba(0,0,0,.72);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);display:none;align-items:center;justify-content:center;z-index:50;padding:22px}
+  .auth-ov{position:fixed;inset:0;background:rgba(0,0,0,.72);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);display:none;align-items:flex-start;justify-content:center;z-index:50;padding:22px;overflow-x:hidden;overflow-y:auto;overscroll-behavior-x:none;max-width:100%;box-sizing:border-box}
   .auth-ov.open{display:flex}
-  .auth-card{width:100%;max-width:340px;background:#0b0b10;border:1px solid #1c1c24;border-radius:18px;padding:24px 22px 20px;position:relative;box-shadow:0 20px 60px rgba(0,0,0,.6)}
+  .auth-card{width:100%;max-width:340px;margin:auto;background:#0b0b10;border:1px solid #1c1c24;border-radius:18px;padding:24px 22px 20px;position:relative;box-shadow:0 20px 60px rgba(0,0,0,.6)}
   .auth-x{position:absolute;top:12px;right:14px;background:none;border:0;color:#6a6a78;font-size:24px;line-height:1;cursor:pointer;font-family:inherit}
   .auth-mark{width:46px;height:46px;border-radius:12px;display:flex;align-items:center;justify-content:center;margin:0 auto 12px;font-size:22px;color:#050507;background:linear-gradient(110deg,#67e8f9,#a78bfa,#f5a8ff)}
   .auth-title{text-align:center;font-size:18px;font-weight:800;color:#fff;margin-bottom:5px}
@@ -266,7 +266,7 @@
     <iframe id="roomAppt" class="room hide" title="Appointments" allow="web-share; clipboard-write"></iframe>
     <div id="shellReqBanner" onclick="openApptRequests()"><i class="ti ti-bell-ringing"></i><span id="shellReqTxt">New booking request — tap to review</span></div>
     <button id="updPill" class="upd-pill" onclick="applyShellUpdate()"><i class="ti ti-sparkles"></i> Update ready — tap to refresh</button>
-    <div class="ver">salon v0.56 · a restored visit stays restored</div>
+    <div class="ver">salon v0.57 · sheets stay on the screen</div>
   </div>
 
   <!-- ===== Auth overlay (Step 1: login only) ===== -->
