@@ -248,3 +248,17 @@ Cancelled, no-show, and anything not Done (including a booking that is still onl
 Proof opens a page he can share, copy, or print. Share uses the phone share sheet with the statement text, which is what the iOS shell can hand to Messages. Print opens a print view (Save as PDF) when the web view allows a window. Nothing is written to appointments, payments, settlements, or the audit log. The old invoice, What happened, CSV export, and the Paid / Salon-still-owes boxes are unchanged. The invoice still lists a payment on the day it was received; the statement is the place that shows which month’s jobs it covered.
 
 **Live.** PR #31 squash-merged 2026-12-08 10:39 AM PT with Shahbaz’s OK. Merge commit `46b13dbab6ee2e30980d4bca7070e6df5539edd6`. GitHub Pages deploy of that commit succeeded (run 48132814947). Checked live on getcommissionpro.com: Earnings `app v2.73 · monthly statements`, service worker `yoursalon-v101`, and the Monthly statements section is in Salon owes me (`stmtList`, `monthlyStatements`). The five-tap unlock was not changed. No production data was changed.
+
+---
+
+## Dec 8, 2026 — month dates on the owed totals, not live yet
+
+Shahbaz could not tell, at a glance, which month “Earned from Done work” belonged to, or what November still owed versus what was already paid. The first numbers were “still owed from before the last payment,” with no calendar dates. The date span, if it appeared, was small. Monthly statements sat below What happened and Settlements.
+
+Salon owes me now opens with the previous month and this month. Each card names the month and the job-date span in large type (for example “November 2026” and “Nov 1 – Nov 30, 2026”), then Earned from Done work, Paid, and Still owed. Paid names the date the money was received, including a check dated the 4th of the next month when that check covered this month’s jobs. Under those two cards, “All Done work” shows the same three figures for every finished job, with the first job date through the last. That same span is on the older Salon owes me total and on the Earned from Done work line.
+
+The old month chips no longer show a December check as if December were overpaid. Each month lists earned, paid toward that month (the jobs it covered), received in that month (the day the money arrived), and still owed, with the date span on the card. The payments line does the same for All, today, this week, and this month.
+
+When nothing was finished after the last payment, the three $0 lines (Owed, Paid, Still due) stay hidden, and the before-last-payment number is labeled with that payment’s date in the heading. Those lines come back when there is new work, labeled as new work since that date. The before-last-payment split stays. Monthly statements sit directly under the total, above What happened.
+
+Earnings `app v2.74 · month dates on what is owed` and service worker `yoursalon-v102` are in this pull request. They are not on `main` until Shahbaz says to merge. The five-tap unlock, the green Paid box, the gold Salon-still-owes box, settlements, the audit log, and CSV export are unchanged.

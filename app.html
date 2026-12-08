@@ -677,9 +677,36 @@ td{padding:12px 10px;vertical-align:middle}
 .mgm-wrap{padding:18px}
 .mgm-hero{background:var(--bgblue);border:1.5px solid var(--bblue);border-radius:14px;padding:22px;margin-bottom:18px;display:grid;grid-template-columns:1fr auto;gap:16px;align-items:center}
 @media(max-width:520px){.mgm-hero{grid-template-columns:1fr}}
-.mgm-owed-lbl{font-size:11px;color:#7eb8ff;text-transform:uppercase;letter-spacing:.8px;margin-bottom:8px;font-weight:700}
+.mgm-owed-lbl{font-size:15px;color:#d7e8ff;text-transform:none;letter-spacing:0;margin-bottom:8px;font-weight:700;line-height:1.3}
 .mgm-owed-val{font-size:clamp(30px,8.5vw,44px);font-weight:700;color:#7eb8ff;line-height:1;font-variant-numeric:tabular-nums;letter-spacing:-.5px}
 .mgm-rule{font-size:11px;color:#8aa4c4;margin-top:6px;line-height:1.4}
+.glance{display:flex;flex-direction:column;gap:10px;margin-bottom:14px}
+.glance-card{border-radius:14px;padding:12px 14px 8px;background:#12161c;border:1.5px solid #3a4a62}
+.glance-card.now{border-color:#7eb8ff}
+.glance-card.prev{border-color:#e2b340}
+.glance-card.all{border-color:#6d9a78}
+.glance-kicker{font-size:12px;font-weight:800;letter-spacing:.6px;text-transform:uppercase;color:#9ab}
+.glance-card.prev .glance-kicker{color:#ffb800}
+.glance-card.now .glance-kicker{color:#7eb8ff}
+.glance-card.all .glance-kicker{color:#8dcea0}
+.glance-title{font-size:20px;font-weight:800;color:#fff;line-height:1.15;margin-top:2px}
+.glance-range{font-size:15px;font-weight:700;color:#e7eef8;margin-top:2px;line-height:1.3}
+.glance-row{display:flex;justify-content:space-between;align-items:baseline;gap:12px;font-size:15px;color:#d5e2f2;padding:7px 0;border-top:1px solid rgba(255,255,255,.1)}
+.glance-row b{font-size:18px;font-weight:800;color:#fff;font-variant-numeric:tabular-nums;white-space:nowrap}
+.glance-row.still b{font-size:22px}
+.glance-paidfrom{font-size:14px;font-weight:700;color:#d5e2f2;line-height:1.35;margin:2px 0 4px}
+.glance-status{font-size:15px;font-weight:800;margin:4px 0 6px}
+.glance-status.paid{color:#8dcea0}
+.glance-status.partial{color:#ffb800}
+.glance-status.unpaid{color:#f0a0a0}
+.glance-status.none{color:#9ab}
+.mgm-range{font-size:15px;font-weight:700;color:#fff;line-height:1.35;margin-top:4px}
+.earned-range{font-size:15px;font-weight:700;color:#ffe7a3;margin:6px 0 2px;line-height:1.35}
+body.theme-light .glance-card{background:#fff;border-color:#c5d0e0}
+body.theme-light .glance-title,body.theme-light .glance-row b,body.theme-light .mgm-range{color:#111}
+body.theme-light .glance-range,body.theme-light .glance-row,body.theme-light .glance-paidfrom{color:#243044}
+body.theme-light .glance-row{border-top-color:#e4e0d4}
+body.theme-light .earned-range{color:#6a4b00}
 .bal-line{font-size:13px;color:#c5d7ee;margin-top:8px;line-height:1.4}
 .bal-line b{color:#fff;font-weight:700}
 .prev-unpaid{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin:8px 0 10px;padding:9px 10px;border-radius:10px;background:rgba(255,184,0,.14);border:1px solid rgba(255,184,0,.55);color:#ffe08a;font-size:13px;font-weight:700;line-height:1.35}
@@ -764,7 +791,7 @@ body.theme-light .sum-note{color:#6a5420}
 body.theme-light .mgm-rule{color:#4a6288}
 .mgm-sub{font-size:12px;color:#888;margin-top:7px}
 .mgm-right{text-align:right}
-.mgm-month-lbl{font-size:11px;color:#777;margin-bottom:4px;font-weight:500}
+.mgm-month-lbl{font-size:13px;color:#d5e2f2;margin-bottom:4px;font-weight:700}
 .mgm-month-val{font-size:16px;font-weight:600;color:var(--text)}
 .btn-paid-main{padding:10px 18px;background:var(--bggreen);border:1.5px solid var(--bgreen);border-radius:9px;color:var(--green);font-size:13px;font-weight:700;cursor:pointer;margin-top:10px;display:inline-block}
 
@@ -1897,11 +1924,13 @@ body.wit-on #witBanner{display:inline-flex;align-items:center;justify-content:ce
     <!-- MGM OWES ME -->
     <div id="pMgm" style="display:none">
     <div class="mgm-wrap">
+      <div id="monthGlance" class="glance"></div>
       <div id="mgmSplit" class="mgm-hero" style="display:none">
         <div>
-          <div class="mgm-owed-lbl">Still owed from before</div>
+          <div class="glance-range" id="splitNote">This follows the last payment, not a calendar month.</div>
+          <div class="mgm-owed-lbl" id="mgmBeforeLbl">Still owed from before the last payment</div>
           <div class="mgm-owed-val" id="mgmSplitBefore">$0.00</div>
-          <div class="mgm-owed-lbl" style="margin-top:14px">New work since last payment</div>
+          <div class="mgm-owed-lbl" id="mgmNewLbl" style="margin-top:14px">New work since the last payment</div>
           <div class="mgm-owed-val" id="mgmSplitNew">$0.00</div>
           <div class="mgm-sub" id="mgmSplitTotal">Total $0.00</div>
         </div>
@@ -1909,14 +1938,15 @@ body.wit-on #witBanner{display:inline-flex;align-items:center;justify-content:ce
       <div class="mgm-hero">
         <div>
           <div class="mgm-owed-lbl"><i class="ti ti-building-store" style="font-size:13px;vertical-align:-1px;margin-right:5px"></i>Salon owes me</div>
+          <div class="mgm-range" id="mgmRange">All Done work</div>
           <div id="mgmSingle">
             <div class="mgm-owed-val" id="mgmOwed">$0.00</div>
             <div class="mgm-sub" id="mgmSubtext">Still due from Done work</div>
           </div>
-          <div id="mgmPrev" class="prev-unpaid" style="display:none"><span class="prev-badge">Before</span><span>Previous unpaid (from before last payment)</span><b id="mgmBefore">$0.00</b></div>
+          <div id="mgmPrev" class="prev-unpaid" style="display:none"><span class="prev-badge">Before</span><span id="mgmBeforeTxt">Unpaid from before the last payment</span><b id="mgmBefore">$0.00</b></div>
           <div class="bal-rows" id="balRows" style="display:none">
-            <div class="bal-row"><span>Owed</span><b id="rowOwed">$0.00</b></div>
-            <div class="bal-row"><span>Paid</span><b id="rowPaid">$0.00</b></div>
+            <div class="bal-row"><span id="rowOwedLbl">New work owed</span><b id="rowOwed">$0.00</b></div>
+            <div class="bal-row"><span id="rowPaidLbl">Paid toward that new work</span><b id="rowPaid">$0.00</b></div>
             <div class="bal-row"><span id="rowDueLbl">Still due</span><b id="rowDue">$0.00</b></div>
           </div>
           <div class="bal-line" id="balLine">Owed <b id="balOwed">$0.00</b> · Paid <b id="balPaid">$0.00</b> · Still due <b id="balDue">$0.00</b></div>
@@ -1924,11 +1954,16 @@ body.wit-on #witBanner{display:inline-flex;align-items:center;justify-content:ce
           <div class="mgm-rule" id="mgmRule">Counts appointments marked Done, plus earnings you logged in this room. Payments can arrive any day.</div>
         </div>
         <div class="mgm-right">
-          <div class="mgm-month-lbl">Running balance</div>
+          <div class="mgm-month-lbl">Still owed</div>
           <div class="mgm-month-val" id="mgmNextDue">Still due</div>
-          <div style="font-size:11px;color:#666;margin-top:3px">Not tied to a calendar month</div>
+          <div class="mgm-range" id="mgmSideRange">All Done work</div>
           <button class="btn-paid-main" type="button" onclick="openPayForm()"><i class="ti ti-cash" style="font-size:13px;vertical-align:-1px;margin-right:5px"></i>Record a payment</button>
         </div>
+      </div>
+      <div class="card" id="stmtCard" style="margin-bottom:14px">
+        <div class="ctitle"><i class="ti ti-file-text"></i>Monthly statements</div>
+        <div class="mgm-rule">Each row is one calendar month of the job date. A payment received on the 4th is counted on the month whose jobs it covered. Open Proof for the list you can send.</div>
+        <div id="stmtList"></div>
       </div>
       <div class="card" id="auditCard" style="margin-bottom:14px">
         <div class="ctitle"><i class="ti ti-history"></i>What happened</div>
@@ -1955,11 +1990,6 @@ body.wit-on #witBanner{display:inline-flex;align-items:center;justify-content:ce
         </div>
         <div class="mgm-rule" id="settleNote"></div>
       </div>
-      <div class="card" id="stmtCard" style="margin-bottom:14px">
-        <div class="ctitle"><i class="ti ti-file-text"></i>Monthly statements</div>
-        <div class="mgm-rule">Each month is the job’s date. A payment covers the oldest unpaid job first, so money received on the 4th can belong to the previous month. Each dollar is counted once. Jobs that are not finished, cancelled, or no-show are listed and left out of the totals.</div>
-        <div id="stmtList"></div>
-      </div>
       <div class="card" id="payCard" style="margin-bottom:14px">
         <div class="ctitle"><i class="ti ti-cash"></i>Payments from the salon</div>
         <div class="pay-seg" id="paySeg">
@@ -1968,7 +1998,7 @@ body.wit-on #witBanner{display:inline-flex;align-items:center;justify-content:ce
           <button type="button" data-pv="week" onclick="setPayView('week',this)">This week</button>
           <button type="button" data-pv="month" onclick="setPayView('month',this)">This month</button>
         </div>
-        <div class="mgm-rule" id="payPeriodLine" style="margin-top:0"></div>
+        <div class="glance-range" id="payPeriodLine" style="margin-top:0"></div>
         <div id="payForm" class="pay-form" style="display:none">
           <div><label>Amount <input id="payAmt" type="number" inputmode="decimal" min="0" step="0.01" placeholder="0.00"></label></div>
           <div><label>Date received <input id="payDate" type="date"></label></div>
@@ -1993,7 +2023,8 @@ body.wit-on #witBanner{display:inline-flex;align-items:center;justify-content:ce
           <div class="sc sc-m"><div class="sc-lbl">You</div><div class="sc-pct" id="oMePct">your 60%</div><div class="sc-amt" id="oMe">$0.00</div></div>
         </div>
         <div class="row-box tip-rb"><span class="box-lbl"><i class="ti ti-heart" style="font-size:13px;vertical-align:-1px;margin-right:5px"></i>Tips — 100% mine</span><span class="tip-v" id="oTip">$0.00</span></div>
-        <div class="row-box total-rb" style="margin-top:7px"><span class="box-lbl" style="font-size:14px;color:var(--gold);font-weight:600">Total the salon owes me</span><span class="total-v" id="oTotal">$0.00</span></div>
+        <div class="row-box total-rb" style="margin-top:7px"><span class="box-lbl" id="earnedLbl" style="font-size:14px;color:var(--gold);font-weight:600">Earned from Done work</span><span class="total-v" id="oTotal">$0.00</span></div>
+        <div class="earned-range" id="earnedRange"></div>
       </div>
       <div class="month-rows" id="monthRows"></div>
     </div>
@@ -2822,10 +2853,9 @@ function renderMgm(){
   var osp=$('oSalonPct'),omp=$('oMePct');
   if(osp)osp.textContent='salon share';
   if(omp)omp.textContent='your share';
-  var cardLbl=document.querySelector('#owedCard .total-rb .box-lbl');
-  if(cardLbl)cardLbl.textContent='Earned from Done work';
   renderNeedsClose();
   renderMonthStatements();
+  renderMonthGlance(_stmtReport, earnedC, bal);
   var openPast=(data||[]).some(function(a){return YS.needsClosing(a);});
   if(!splitOn){
     if(due<0){
@@ -2848,16 +2878,21 @@ function renderMgm(){
   const sorted=Object.entries(byMonth).sort((a,b)=>b[0].localeCompare(a[0]));
   if(!sorted.length){$('monthRows').innerHTML='<div class="empty"><i class="ti ti-building-store"></i>Start booking clients to track what the Salon owes you.</div>';return;}
   $('monthRows').innerHTML=sorted.map(([ym,mo])=>{
+    var stmt=findStmtMonth(_stmtReport, ym);
+    var toward=stmt?stmt.appliedCents:0;
+    var left=stmt?stmt.stillOwedCents:(mo.meC+mo.tipC);
     var got=YS.sumPaymentCents(pays,{from:ym+'-01',to:ym+'-31'});
-    return`<div class="month-item unpaid">
-      <div>
+    var note=(got>0&&got!==toward)?'<div class="glance-paidfrom">Received in this month is the day the money arrived. Paid toward this month is what covered these jobs. The rest went to other months.</div>':'';
+    return`<div class="month-item">
+      <div style="flex:1;min-width:0">
         <div class="mi-month">${fmtMonth(ym)}</div>
-        <div class="mi-appts">${mo.appts} done &nbsp;·&nbsp; Commission $${(mo.meC/100).toFixed(2)} &nbsp;·&nbsp; Tips $${(mo.tipC/100).toFixed(2)}</div>
-        <div class="mi-date-lbl su">Earned ${moneyLabel(mo.meC+mo.tipC)} · Received ${moneyLabel(got)}</div>
-      </div>
-      <div style="text-align:right">
-        <div class="mi-amt ua">${moneyLabel(mo.meC+mo.tipC)}</div>
-        <div class="mi-actions" style="justify-content:flex-end">
+        <div class="glance-range">${monthSpanText(ym)}</div>
+        <div class="glance-row"><span>Earned from Done work</span><b>${moneyLabel(mo.meC+mo.tipC)}</b></div>
+        <div class="glance-row"><span>Paid toward this month</span><b>${moneyLabel(toward)}</b></div>
+        <div class="glance-row"><span>Received in this month</span><b>${moneyLabel(got)}</b></div>
+        <div class="glance-row still"><span>Still owed this month</span><b>${moneyLabel(left)}</b></div>
+        ${note}
+        <div class="mi-actions" style="margin-top:8px">
           <button class="btn-invoice" onclick="openExport('${ym}')"><i class="ti ti-file-invoice" style="font-size:12px;vertical-align:-1px;margin-right:4px"></i>Invoice</button>
         </div>
       </div>
@@ -2887,24 +2922,35 @@ function renderOwedSplit(pays, due, bal){
   }
   if(single)single.style.display='none';
   if(splitBox)splitBox.style.display='';
-  if(prev)prev.style.display='flex';
-  if(rows)rows.style.display='flex';
   if(line)line.style.display='none';
   if(total)total.style.display='';
+  var latest=YS.latestLivePayment(pays);
+  var payWhen=latest&&latest.date?spokenDay(latest.date):'the last payment';
+  var noNew=split.newOwedCents===0&&split.newCents===0;
+  if($('splitNote'))$('splitNote').textContent='Jobs finished before '+payWhen+'. Not a calendar month.';
+  if($('mgmBeforeLbl'))$('mgmBeforeLbl').textContent='Still owed from before '+payWhen;
+  if($('mgmNewLbl')){$('mgmNewLbl').textContent='New work since '+payWhen;$('mgmNewLbl').style.display=noNew?'none':'';}
+  if($('mgmSplitNew'))$('mgmSplitNew').style.display=noNew?'none':'';
+  if($('mgmSplitTotal'))$('mgmSplitTotal').style.display=noNew?'none':'';
+  if(prev)prev.style.display=noNew?'none':'flex';
+  if(rows)rows.style.display=noNew?'none':'flex';
   var beforeLabel=moneyLabel(split.beforeCents);
   var newLabel=split.newCents<0?('Credit '+moneyLabel(Math.abs(split.newCents))):moneyLabel(split.newCents);
-  var totalLabel=(due<0?'Total credit ':'Total ')+moneyLabel(Math.abs(due));
+  var totalLabel=(due<0?'Total credit ':'Total still owed ')+moneyLabel(Math.abs(due));
   if($('mgmSplitBefore'))$('mgmSplitBefore').textContent=beforeLabel;
   if($('mgmSplitNew'))$('mgmSplitNew').textContent=newLabel;
   if($('mgmSplitTotal'))$('mgmSplitTotal').textContent=totalLabel;
+  if($('mgmBeforeTxt'))$('mgmBeforeTxt').textContent='Unpaid from before '+payWhen;
   if($('mgmBefore'))$('mgmBefore').textContent=beforeLabel;
   var spilled=Math.max(0, split.paidCents-split.beforeOwedCents);
+  if($('rowOwedLbl'))$('rowOwedLbl').textContent='New work since '+payWhen;
+  if($('rowPaidLbl'))$('rowPaidLbl').textContent='Paid toward that new work';
   if($('rowOwed'))$('rowOwed').textContent=moneyLabel(split.newOwedCents);
   if($('rowPaid'))$('rowPaid').textContent=moneyLabel(spilled);
-  if($('rowDueLbl'))$('rowDueLbl').textContent=split.newCents<0?'Credit':'Still due';
+  if($('rowDueLbl'))$('rowDueLbl').textContent=split.newCents<0?'Credit on that new work':'Still due on that new work';
   if($('rowDue'))$('rowDue').textContent=moneyLabel(Math.abs(split.newCents));
-  if(total)total.innerHTML=(due<0?'Total credit ':'Total due ')+'<b>'+moneyLabel(Math.abs(due))+'</b>';
-  if($('mgmRule'))$('mgmRule').textContent='Owed, paid, and still due are the new work since the last payment. Previous unpaid is what was already owed then. If a visit has no time recorded, the same calendar day counts as before.';
+  if(total)total.innerHTML=(due<0?'Total credit ':'Total still owed ')+'<b>'+moneyLabel(Math.abs(due))+'</b>';
+  if($('mgmRule'))$('mgmRule').textContent='';
   return true;
 }
 function renderSettlements(pays){
@@ -2987,7 +3033,10 @@ function renderPayPeriod(pays){
     earned+=YS.centsOf(a.me)+YS.centsOf(a.tip);
   });
   var got=YS.sumPaymentCents(pays,{from:b.from,to:b.to});
-  line.textContent=b.label+' · Earned '+moneyLabel(earned)+' · Received '+moneyLabel(got);
+  var when;
+  if(b.from&&b.to)when=b.from===b.to?(b.label+' · '+spokenDay(b.from)):(b.label+' · '+spokenDay(b.from)+' – '+spokenDay(b.to));
+  else when='All finished work · '+allDoneSpan();
+  line.textContent=when+' · Earned from Done work '+moneyLabel(earned)+' · Received in these dates '+moneyLabel(got);
 }
 function payMethodLabel(m){return {cash:'Cash',check:'Check',transfer:'Transfer',other:'Other'}[m]||'Other';}
 function renderPayList(pays){
@@ -3127,6 +3176,63 @@ function stmtReport(){
   return YS.monthlyStatements(data,loadPayments(),{events:events,settlements:loadSettlements(),today:localToday(),stylist:meta.stylist,salon:meta.salon});
 }
 var _stmtReport=null,_stmtPlain='';
+var _MOS=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+function monthSpanText(ym){
+  if(!/^\d{4}-\d{2}$/.test(String(ym||'')))return '';
+  var p=String(ym).split('-');
+  var last=new Date(+p[0], +p[1], 0).getDate();
+  var name=_MOS[+p[1]-1];
+  return name+' 1 – '+name+' '+last+', '+p[0];
+}
+function spokenDay(ymd){
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(String(ymd||'')))return '';
+  var p=String(ymd).split('-');
+  return _MOS[+p[1]-1]+' '+(+p[2])+', '+p[0];
+}
+function shiftYM(ym, n){
+  var p=String(ym||'').split('-');
+  var d=new Date(+p[0], (+p[1]-1)+n, 1);
+  var mo=d.getMonth()+1;
+  return d.getFullYear()+'-'+(mo<10?'0':'')+mo;
+}
+function allDoneSpan(){
+  var dates=owedOnly(data).map(function(a){return String(a.date||'');}).filter(function(d){return /^\d{4}-\d{2}-\d{2}$/.test(d);}).sort();
+  if(!dates.length)return 'No finished jobs yet';
+  if(dates[0]===dates[dates.length-1])return spokenDay(dates[0]);
+  return spokenDay(dates[0])+' – '+spokenDay(dates[dates.length-1]);
+}
+function findStmtMonth(report, ym){
+  var list=report&&report.months||[];
+  for(var i=0;i<list.length;i++)if(list[i].ym===ym)return list[i];
+  return null;
+}
+function paidFromLine(month){
+  if(!month||!month.applied||!month.applied.length)return 'No payment applied to this month yet';
+  return 'Paid from '+month.applied.map(function(p){return spokenDay(p.date)+' · '+moneyLabel(p.appliedCents);}).join('; ');
+}
+function glanceCard(month, ym, role){
+  var owed=month?month.owedCents:0;
+  var paid=month?month.appliedCents:0;
+  var left=month?month.stillOwedCents:0;
+  var status=month?month.status:'none';
+  var statusLabel=month?month.statusLabel:'No confirmed work';
+  var title=month&&month.title?month.title:fmtMonth(ym);
+  return '<section class="glance-card '+role+'"><div class="glance-kicker">'+(role==='now'?'This month':'Previous month')+'</div><div class="glance-title">'+esc(title)+'</div><div class="glance-range">'+esc(monthSpanText(ym))+'</div><div class="glance-row"><span>Earned from Done work</span><b>'+moneyLabel(owed)+'</b></div><div class="glance-paidfrom">'+esc(paidFromLine(month))+'</div><div class="glance-row"><span>Paid</span><b>'+moneyLabel(paid)+'</b></div><div class="glance-row still"><span>Still owed</span><b>'+moneyLabel(left)+'</b></div><div class="glance-status '+status+'">'+esc(statusLabel)+'</div></section>';
+}
+function renderMonthGlance(report, earnedC, bal){
+  var box=$('monthGlance');if(!box)return;
+  var nowKey=String(localToday()).slice(0,7);
+  var prevKey=shiftYM(nowKey,-1);
+  var span=allDoneSpan();
+  var due=bal?bal.dueCents:0;
+  var paidAll=bal?bal.paidCents:0;
+  box.innerHTML=glanceCard(findStmtMonth(report, prevKey), prevKey, 'prev')
+    +glanceCard(findStmtMonth(report, nowKey), nowKey, 'now')
+    +'<section class="glance-card all"><div class="glance-kicker">All Done work</div><div class="glance-title">Everything finished</div><div class="glance-range">'+esc(span)+'</div><div class="glance-row"><span>Earned from Done work</span><b>'+moneyLabel(earnedC||0)+'</b></div><div class="glance-row"><span>Paid</span><b>'+moneyLabel(paidAll)+'</b></div><div class="glance-row still"><span>'+(due<0?'Credit':'Still owed')+'</span><b>'+moneyLabel(Math.abs(due))+'</b></div></section>';
+  if($('mgmRange'))$('mgmRange').textContent=span;
+  if($('mgmSideRange'))$('mgmSideRange').textContent=span;
+  if($('earnedRange'))$('earnedRange').textContent=span;
+}
 function renderMonthStatements(){
   var box=$('stmtList');if(!box||!window.YS||!YS.monthlyStatements)return;
   var report=stmtReport();
@@ -3135,7 +3241,7 @@ function renderMonthStatements(){
   if(!months.length){box.innerHTML='<div class="mgm-rule">No months yet. Finished jobs show up here by the date of the job.</div>';return;}
   box.innerHTML=months.map(function(m){
     var through=m.carriedOutCents<0?('Credit '+moneyLabel(-m.carriedOutCents)):('Through this month '+moneyLabel(m.carriedOutCents));
-    return '<div class="pay-row"><div><div>'+esc(m.title)+' · '+esc(m.statusLabel)+'</div><div class="pay-meta">Owed '+moneyLabel(m.owedCents)+' · still '+moneyLabel(m.stillOwedCents)+' · brought forward '+moneyLabel(m.broughtForwardCents)+' · '+esc(through)+'</div></div><button type="button" class="btn-invoice" data-stmt="'+esc(m.ym)+'">Proof</button></div>';
+    return '<div class="pay-row"><div><div>'+esc(m.title)+' · '+esc(m.statusLabel)+'</div><div class="glance-range">'+esc(monthSpanText(m.ym))+'</div><div class="pay-meta">Earned '+moneyLabel(m.owedCents)+' · Paid '+moneyLabel(m.appliedCents)+' · Still owed '+moneyLabel(m.stillOwedCents)+' · '+esc(through)+'</div></div><button type="button" class="btn-invoice" data-stmt="'+esc(m.ym)+'">Proof</button></div>';
   }).join('');
 }
 function bindStmtList(){
@@ -5002,7 +5108,7 @@ try{ maybeShowTradePicker(); }catch(e){ console.error('tradePicker failed:',e); 
 try{ applyName();var _cn=document.getElementById('cfgName');if(_cn)_cn.value=getName(); }catch(e){ console.error('applyName failed:',e); }
 
 /* live-session update check — version poll that rides the network-first SW (no swipe-kill needed) */
-var VERSION='app v2.73 · monthly statements';
+var VERSION='app v2.74 · month dates on what is owed';
 /* ===== In-app confirm (native confirm() silently fails in iOS PWA / WKWebView) ===== */
 var _cpCfFn=null,_cpCfNo=null;
 function askConfirm(msg,onYes,opts){
