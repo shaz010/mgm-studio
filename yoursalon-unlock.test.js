@@ -63,7 +63,8 @@ assert.strictEqual(sessionGift.payShown, 0);
 assert.ok(app.indexOf('buy.stripe.com') < 0, 'the paywall no longer links to Stripe Checkout');
 assert.ok(app.indexOf('stripeUrl') < 0, 'the unused Stripe URL is gone');
 assert.ok(app.indexOf('function payBuy()') >= 0, 'App Store purchase path is still there');
-assert.ok(app.indexOf("productId:'com.yoursalon.pro.monthly'") >= 0, 'iOS still buys the StoreKit product');
+assert.ok(app.indexOf("var YS_MONTHLY='com.yoursalon.pro.monthly'") >= 0, 'iOS still buys the StoreKit monthly product');
+assert.ok(app.indexOf('productId:(ysPlan===\'yearly\'&&ysYearlyOK())?YS_YEARLY:YS_MONTHLY') >= 0, 'purchase posts that monthly product unless yearly is chosen');
 
 var book = fs.readFileSync(__dirname + '/book.html', 'utf8');
 assert.ok(book.indexOf('js.stripe.com') < 0, 'booking page does not load Stripe.js');

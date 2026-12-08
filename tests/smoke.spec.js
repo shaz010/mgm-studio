@@ -608,3 +608,66 @@ test('the confirmation text opens once per booking and does not come back', asyn
   expect(next.text).toContain('is confirmed');
   expect(errors).toEqual([]);
 });
+
+test('a monthly statement totals one month and a later payment is counted once', async ({ page }) => {
+  const errors = watchErrors(page);
+  await page.addInitScript(function () {
+    localStorage.setItem('ap_prefs', JSON.stringify({ svcMode: 'hair', splitPct: 100 }));
+    localStorage.setItem('cp_unlocked', '1');
+    localStorage.setItem('cp_prefs', JSON.stringify({ trade: 'hair', tourDone: true, name: 'Shahbaz', salon: 'The Salon', rate: 100 }));
+    localStorage.setItem('ap_appts', JSON.stringify([
+      { id: 'kori', name: 'Kori', service: 'Cut', date: '2026-10-02', time: '10:00', price: 40, tip: 0, status: 'done', splitPct: 100, splitFrozen: true },
+      { id: 'june', name: 'June', service: 'Cut', date: '2026-11-03', time: '10:00', price: 200, tip: 12, status: 'done', splitPct: 100, splitFrozen: true },
+      { id: 'nia', name: 'Nia', service: 'Color', date: '2026-11-20', time: '11:00', price: 40, tip: 0, status: 'cancelled', splitPct: 100 },
+      { id: 'omar', name: 'Omar', service: 'Cut', date: '2026-11-21', time: '12:00', price: 30, tip: 0, status: 'confirmed', splitPct: 100 },
+      { id: 'dana', name: 'Dana', service: 'Cut', date: '2026-12-02', time: '09:00', price: 10, tip: 0, status: 'done', splitPct: 100, splitFrozen: true }
+    ]));
+    localStorage.setItem('cp_payments', JSON.stringify([
+      { id: 'oct', amountCents: 4000, date: '2026-10-05', method: 'cash', createdAt: 1, voided: false },
+      { id: 'dec', amountCents: 21200, date: '2026-12-04', method: 'check', note: 'November', createdAt: 2, voided: false }
+    ]));
+  });
+  await page.goto('/app.html');
+  await page.evaluate(function () { showTab('mgm'); });
+  const list = await page.locator('#stmtList').innerText();
+  expect(list).toContain('November 2026');
+  expect(list).toContain('Fully paid');
+  expect(list).toContain('$212.00');
+  expect(list).toContain('December 2026');
+  expect(list).toContain('Unpaid');
+  await page.evaluate(function () { if (window.closeCPPicker) closeCPPicker(); });
+  await page.locator('#stmtList button[data-stmt="2026-11"]').click();
+  await expect(page.locator('#statementModal')).toHaveClass(/open/);
+  const paper = await page.locator('#stmtPaper').innerText();
+  const plain = await page.locator('#stmtPlain').inputValue();
+  expect(paper).toContain('June');
+  expect(paper).toContain('$200.00');
+  expect(paper).toContain('$12.00');
+  expect(paper).toContain('Nia');
+  expect(paper).toContain('not counted');
+  expect(paper).not.toContain('Dana');
+  expect(plain).toContain('Owed for this month: $212.00');
+  expect(plain).toContain('Tips through the salon: $12.00');
+  expect(plain).toContain('This month: Fully paid');
+  expect(plain).toContain('$212.00 of $212.00 applied here');
+  expect(plain).toContain('Brought forward');
+  expect(plain).not.toContain('Dana');
+  await page.locator('#statementModal .modal-close').click();
+  await page.evaluate(function () { if (window.closeCPPicker) closeCPPicker(); });
+  await page.locator('#stmtList button[data-stmt="2026-12"]').click();
+  const decPlain = await page.locator('#stmtPlain').inputValue();
+  const decPaper = await page.locator('#stmtPaper').innerText();
+  expect(decPlain).toContain('Dana');
+  expect(decPlain).toContain('This month: Unpaid');
+  expect(decPlain).toContain('already counted');
+  expect(decPlain).toContain('November 2026');
+  expect(decPlain).not.toContain('$212.00 of $212.00 applied here');
+  expect(decPaper).toContain('Not added again');
+  await page.evaluate(function () { showTab('hist'); });
+  const hist = (await page.locator('#tableView').innerText()).toLowerCase();
+  expect(hist).toContain('paid / settled');
+  expect(hist).toContain('salon still owes me');
+  expect(hist).toContain('kori');
+  expect(hist).toContain('dana');
+  expect(errors).toEqual([]);
+});

@@ -864,6 +864,126 @@ check('an edited self-booking price beats the service preset', function () {
   assert.notStrictEqual(YS.splitCharge(55, 60).me, 21);
 });
 
+check('a payment on the 4th covers the previous month once', function () {
+  function done(id, name, date, me, tip, time) {
+    return { id: id, name: name, date: date, time: time || '10:00', status: 'done', _src: 'appt', service: 'Cut', me: me, tip: tip || 0, charge: me };
+  }
+  var rows = [
+    done('kori', 'Kori', '2026-10-02', 40, 0),
+    done('june', 'June', '2026-11-03', 200, 12),
+    { id: 'skip', name: 'Nia', date: '2026-11-20', time: '11:00', status: 'cancelled', _src: 'appt', service: 'Color', me: 40, tip: 0, charge: 40 },
+    { id: 'booked', name: 'Omar', date: '2026-11-21', time: '12:00', status: 'confirmed', _src: 'appt', service: 'Cut', me: 30, tip: 0, charge: 30 },
+    { id: 'miss', name: 'Leila', date: '2026-11-22', time: '13:00', status: 'noshow', _src: 'appt', service: 'Cut', me: 25, tip: 0, charge: 25 },
+    done('dana', 'Dana', '2026-12-02', 10, 0, '09:00')
+  ];
+  var pays = [
+    { id: 'oct', amountCents: 4000, date: '2026-10-05', method: 'cash', createdAt: 1, voided: false },
+    { id: 'dec', amountCents: 21200, date: '2026-12-04', method: 'check', note: 'November', createdAt: 2, voided: false }
+  ];
+  var report = YS.monthlyStatements(rows, pays, { today: '2026-12-08', stylist: 'Shahbaz', salon: 'The Salon' });
+  function mo(ym) { return report.months.filter(function (m) { return m.ym === ym; })[0]; }
+  var oct = mo('2026-10'), nov = mo('2026-11'), dec = mo('2026-12');
+  assert.strictEqual(oct.status, 'paid');
+  assert.strictEqual(oct.applied[0].id, 'oct');
+  assert.strictEqual(oct.appliedCents, 4000);
+  assert.strictEqual(oct.stillOwedCents, 0);
+  assert.strictEqual(nov.servicesCents, 20000);
+  assert.strictEqual(nov.tipsCents, 1200);
+  assert.strictEqual(nov.owedCents, 21200);
+  assert.strictEqual(nov.applied.length, 1);
+  assert.strictEqual(nov.applied[0].id, 'dec');
+  assert.strictEqual(nov.applied[0].appliedCents, 21200);
+  assert.strictEqual(nov.stillOwedCents, 0);
+  assert.strictEqual(nov.statusLabel, 'Fully paid');
+  assert.strictEqual(nov.broughtForwardCents, 0);
+  assert.strictEqual(nov.reference.map(function (r) { return r.statusLabel; }).sort().join(','), 'Cancelled,No-show,Not done');
+  var text = YS.statementText(nov, { stylist: report.stylist, salon: report.salon });
+  assert.ok(text.indexOf('June') >= 0);
+  assert.ok(text.indexOf('Tips through the salon: $12.00') >= 0);
+  assert.ok(text.indexOf('Owed for this month: $212.00') >= 0);
+  assert.ok(text.indexOf('This month: Fully paid') >= 0);
+  assert.ok(text.indexOf('November') >= 0);
+  assert.ok(text.indexOf('Nia') >= 0 && text.indexOf('not counted') >= 0);
+  assert.ok(text.indexOf('Dana') < 0);
+  assert.strictEqual(dec.owedCents, 1000);
+  assert.strictEqual(dec.appliedCents, 0);
+  assert.strictEqual(dec.statusLabel, 'Unpaid');
+  assert.strictEqual(dec.receivedNote.length, 1);
+  assert.strictEqual(dec.receivedNote[0].amountCents, 21200);
+  assert.strictEqual(dec.carriedOutCents, 1000);
+  assert.strictEqual(report.dueCents, 1000);
+  var appliedSum = 0;
+  report.months.forEach(function (m) { appliedSum += m.appliedCents; });
+  assert.strictEqual(appliedSum, 25200);
+  pays.push({ id: 'void', amountCents: 99900, date: '2026-12-04', voided: true, createdAt: 3 });
+  assert.strictEqual(YS.monthlyStatements(rows, pays, { today: '2026-12-08' }).dueCents, 1000);
+});
+
+check('a later check fills the older month before it spills into the next', function () {
+  var early = new Date(2026, 10, 1).getTime();
+  function job(id, name, date, me) {
+    return { id: id, name: name, date: date, time: '10:00', status: 'done', _src: 'appt', service: 'Cut', me: me, tip: 0, charge: me, doneAt: early };
+  }
+  var rows = [job('oct', 'Oct Client', '2026-10-30', 100), job('nov', 'Nov Client', '2026-11-03', 50)];
+  var pays = [{ id: 'dec4', amountCents: 12000, date: '2026-12-04', method: 'transfer', createdAt: early + 86400000 * 40, voided: false }];
+  var report = YS.monthlyStatements(rows, pays, { today: '2026-12-04' });
+  function mo(ym) { return report.months.filter(function (m) { return m.ym === ym; })[0]; }
+  assert.strictEqual(mo('2026-10').status, 'paid');
+  assert.strictEqual(mo('2026-10').applied[0].appliedCents, 10000);
+  assert.strictEqual(mo('2026-11').status, 'partial');
+  assert.strictEqual(mo('2026-11').statusLabel, 'Partly paid');
+  assert.strictEqual(mo('2026-11').applied[0].appliedCents, 2000);
+  assert.strictEqual(mo('2026-11').stillOwedCents, 3000);
+  assert.strictEqual(mo('2026-11').applied[0].earlierCents, 10000);
+  assert.strictEqual(mo('2026-11').broughtForwardCents, 0);
+  assert.strictEqual(mo('2026-11').carriedOutCents, 3000);
+  var text = YS.statementText(mo('2026-11'), {});
+  assert.ok(text.indexOf('$20.00 of $120.00') >= 0);
+  assert.ok(text.indexOf('earlier months') >= 0);
+  var sum = 0;
+  report.months.forEach(function (m) { sum += m.appliedCents; });
+  assert.strictEqual(sum, 12000);
+  assert.strictEqual(report.dueCents, 3000);
+  assert.strictEqual(report.months[report.months.length - 1].carriedOutCents, report.dueCents);
+});
+
+check('monthly slices follow the existing before-then-oldest-date order', function () {
+  var payAt = new Date(2026, 10, 10, 12).getTime();
+  var early = new Date(2026, 10, 1, 9).getTime();
+  var late = new Date(2026, 10, 12, 18).getTime();
+  var rows = [
+    { id: 'ronak', name: 'Ronak', date: '2026-10-30', time: '11:00', status: 'done', _src: 'appt', me: 21, tip: 0, charge: 21, doneAt: late },
+    { id: 'nick', name: 'Nick', date: '2026-11-03', time: '10:00', status: 'done', _src: 'appt', me: 15, tip: 0, charge: 15, doneAt: early }
+  ];
+  var pays = [{ id: 'p', amountCents: 1500, date: '2026-11-10', createdAt: payAt, voided: false }];
+  var jobs = YS.allocateJobs(rows, pays);
+  var report = YS.monthlyStatements(rows, pays, { today: '2026-11-10' });
+  function mo(ym) { return report.months.filter(function (m) { return m.ym === ym; })[0]; }
+  assert.strictEqual(jobs.byId.nick.state, 'paid');
+  assert.strictEqual(jobs.byId.nick.bucket, 'before');
+  assert.strictEqual(jobs.byId.ronak.state, 'unpaid');
+  assert.strictEqual(jobs.byId.ronak.bucket, 'new');
+  assert.strictEqual(mo('2026-11').appliedCents, 1500);
+  assert.strictEqual(mo('2026-10').appliedCents, 0);
+  assert.strictEqual(mo('2026-10').stillOwedCents, 2100);
+  assert.strictEqual(mo('2026-11').broughtForwardCents, 2100);
+  assert.strictEqual(mo('2026-11').carriedOutCents, jobs.unpaidCents);
+});
+
+check('money past the last job is credit on the month it was received', function () {
+  var rows = [{ id: 'a', name: 'A', date: '2026-09-02', status: 'done', me: 50, tip: 0, charge: 50, doneAt: 1 }];
+  var pays = [{ id: 'p', amountCents: 8000, date: '2026-10-04', method: 'cash', createdAt: 2, voided: false }];
+  var report = YS.monthlyStatements(rows, pays, { today: '2026-10-04' });
+  function mo(ym) { return report.months.filter(function (m) { return m.ym === ym; })[0]; }
+  assert.strictEqual(mo('2026-09').status, 'paid');
+  assert.strictEqual(mo('2026-09').carriedOutCents, 0);
+  assert.strictEqual(mo('2026-10').creditCents, 3000);
+  assert.strictEqual(mo('2026-10').carriedOutCents, -3000);
+  assert.strictEqual(report.dueCents, -3000);
+  assert.strictEqual(report.months[report.months.length - 1].carriedOutCents, report.dueCents);
+  assert.ok(YS.statementText(mo('2026-10'), {}).indexOf('Credit through this month: $30.00') >= 0);
+});
+
 if (failed) {
   console.error('\n' + failed + ' failed');
   process.exit(1);

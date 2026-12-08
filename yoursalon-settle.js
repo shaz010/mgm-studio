@@ -465,13 +465,9 @@
     };
   }
 
-  /* Payments cover finished visits oldest job date first, inside each group:
-     work from before the last payment, then work from after it. Inside a
-     group the order is job date, then start time, then when it was marked
-     Done, then id. Which group a visit is in still follows when it was marked
-     Done, not the job date. A visit the payment only partly covers stays
-     unpaid, with the remainder on that visit. Nothing is stored. */
-  function allocateJobs(rows, payments, opts) {
+  /* Same order allocateJobs pays in. Before the last payment, then after it.
+     Inside a group: job date, start time, Done time, id. */
+  function owedJobsInPayOrder(rows, payments, opts) {
     opts = opts || {};
     var doneMap = doneMillisFromEvents(opts.events);
     var latest = latestLivePayment(payments);
@@ -485,6 +481,7 @@
         id: String(a.id),
         owedCents: centsOf(a.me) + centsOf(a.tip),
         isNew: isNewSinceLastPayment(a, latest, doneMs, inSettlement),
+        inSettlement: inSettlement,
         doneMs: doneMs,
         date: String(a.date || ''),
         time: String(a.time || '')
@@ -501,6 +498,17 @@
       if (a.doneMs == null && b.doneMs != null) return 1;
       return a.id.localeCompare(b.id);
     });
+    return jobs;
+  }
+
+  /* Payments cover finished visits oldest job date first, inside each group:
+     work from before the last payment, then work from after it. Inside a
+     group the order is job date, then start time, then when it was marked
+     Done, then id. Which group a visit is in still follows when it was marked
+     Done, not the job date. A visit the payment only partly covers stays
+     unpaid, with the remainder on that visit. Nothing is stored. */
+  function allocateJobs(rows, payments, opts) {
+    var jobs = owedJobsInPayOrder(rows, payments, opts);
     var pool = sumPaymentCents(payments);
     var byId = {};
     var unpaidBefore = 0;
@@ -529,6 +537,404 @@
       unpaidNewCents: unpaidNew,
       unpaidCents: unpaidBefore + unpaidNew
     };
+  }
+
+  var MONTH_NAMES = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+
+  function monthKeyOf(dateStr) {
+    var s = String(dateStr || '');
+    return /^\d{4}-\d{2}/.test(s) ? s.slice(0, 7) : '';
+  }
+
+  function monthTitle(ym) {
+    if (ym === 'undated') return 'Undated';
+    if (!/^\d{4}-\d{2}$/.test(String(ym || ''))) return String(ym || '');
+    var p = String(ym).split('-');
+    return MONTH_NAMES[+p[1] - 1] + ' ' + p[0];
+  }
+
+  function shiftMonth(ym, n) {
+    var p = String(ym || '').split('-');
+    if (p.length < 2) return '';
+    var d = new Date(+p[0], (+p[1] - 1) + n, 1);
+    if (!isFinite(d.getTime())) return '';
+    return d.getFullYear() + '-' + pad2(d.getMonth() + 1);
+  }
+
+  function methodName(m) {
+    var key = String(m || '').toLowerCase();
+    if (key === 'cash') return 'Cash';
+    if (key === 'check') return 'Check';
+    if (key === 'transfer') return 'Transfer';
+    if (key === 'other') return 'Other';
+    return m ? String(m) : 'Payment';
+  }
+
+  function refStatusLabel(rec) {
+    var st = String(rec && rec.status || '').toLowerCase();
+    if (st === 'cancelled') return 'Cancelled';
+    if (st === 'noshow' || st === 'no-show') return 'No-show';
+    return 'Not done';
+  }
+
+  function monthPayStatus(owed, applied, left) {
+    if (owed <= 0) return 'none';
+    if (left <= 0) return 'paid';
+    if (applied > 0) return 'partial';
+    return 'unpaid';
+  }
+
+  function monthStatusLabel(status) {
+    if (status === 'paid') return 'Fully paid';
+    if (status === 'partial') return 'Partly paid';
+    if (status === 'unpaid') return 'Unpaid';
+    return 'No confirmed work';
+  }
+
+  function moneyPlain(cents) {
+    var n = Math.round(+cents || 0);
+    var sign = n < 0 ? '-' : '';
+    var abs = Math.abs(n);
+    return sign + '$' + (Math.floor(abs / 100)) + '.' + pad2(abs % 100);
+  }
+
+  /* Read-only month sheets. A job belongs to the calendar month of its date
+     (the stored local day, which is Pacific time on Shahbaz's phone).
+     Payments are not retagged. They pour in the same order as allocateJobs,
+     oldest received payment first, so a check dated the 4th lands on the
+     jobs that order already covers. Each dollar is on one job, or it is
+     credit. Nothing is written back. */
+  function monthlyStatements(rows, payments, opts) {
+    opts = opts || {};
+    var alloc = allocateJobs(rows, payments, opts);
+    var ordered = owedJobsInPayOrder(rows, payments, opts);
+    var live = (payments || []).filter(function (p) {
+      if (!p || p.voided) return false;
+      var n = Math.round(+p.amountCents);
+      return isFinite(n) && n > 0;
+    }).slice().sort(function (a, b) {
+      var d = String(a.date || '9999-99-99').localeCompare(String(b.date || '9999-99-99'));
+      if (d) return d;
+      var c = (+a.createdAt || 0) - (+b.createdAt || 0);
+      if (c) return c;
+      return String(a.id || '').localeCompare(String(b.id || ''));
+    });
+    var poolLeft = Math.max(sumPaymentCents(payments), 0);
+    var cursor = 0;
+    var remain = live.length ? Math.round(+live[0].amountCents) : 0;
+    function pull(need) {
+      var out = [];
+      var left = Math.min(Math.max(need, 0), poolLeft);
+      while (left > 0 && cursor < live.length) {
+        if (remain <= 0) {
+          cursor++;
+          remain = cursor < live.length ? Math.round(+live[cursor].amountCents) : 0;
+          continue;
+        }
+        var use = Math.min(left, remain);
+        out.push({ pay: live[cursor], cents: use });
+        left -= use;
+        remain -= use;
+        poolLeft -= use;
+      }
+      return out;
+    }
+    var slicesById = {};
+    var seenJob = {};
+    ordered.forEach(function (job) {
+      if (seenJob[job.id]) return;
+      seenJob[job.id] = 1;
+      var info = alloc.byId[job.id];
+      slicesById[job.id] = pull(info ? info.paidCents : 0);
+    });
+    var creditParts = [];
+    while (cursor < live.length) {
+      if (remain > 0 && poolLeft > 0) {
+        var useCredit = Math.min(remain, poolLeft);
+        creditParts.push({ pay: live[cursor], cents: useCredit });
+        poolLeft -= useCredit;
+        remain -= useCredit;
+      }
+      if (remain <= 0) {
+        cursor++;
+        remain = cursor < live.length ? Math.round(+live[cursor].amountCents) : 0;
+      } else break;
+    }
+    var rowById = {};
+    (rows || []).forEach(function (a) {
+      if (!a || a.id == null || a.id === '') return;
+      var id = String(a.id);
+      if (!rowById[id]) rowById[id] = a;
+    });
+    var buckets = {};
+    function bucket(ym) {
+      var key = ym || 'undated';
+      if (!buckets[key]) {
+        buckets[key] = {
+          ym: key,
+          title: monthTitle(key),
+          confirmed: [],
+          reference: [],
+          servicesCents: 0,
+          tipsCents: 0,
+          owedCents: 0,
+          appliedCents: 0,
+          stillOwedCents: 0,
+          creditCents: 0
+        };
+      }
+      return buckets[key];
+    }
+    function visitSort(a, b) {
+      var d = String(a.date || '').localeCompare(String(b.date || ''));
+      if (d) return d;
+      var t = String(a.time || '').localeCompare(String(b.time || ''));
+      if (t) return t;
+      return String(a.id || '').localeCompare(String(b.id || ''));
+    }
+    (rows || []).forEach(function (a) {
+      if (!a) return;
+      var ym = monthKeyOf(a.date) || 'undated';
+      if (countsTowardOwed(a)) {
+        var id = a.id == null || a.id === '' ? '' : String(a.id);
+        var info = id && alloc.byId[id] ? alloc.byId[id] : null;
+        var share = centsOf(a.me);
+        var tip = centsOf(a.tip);
+        var owed = info ? info.owedCents : (share + tip);
+        var paid = info ? info.paidCents : 0;
+        var left = info ? info.leftCents : owed;
+        var line = {
+          id: id,
+          date: String(a.date || ''),
+          time: String(a.time || ''),
+          name: a.name || '',
+          service: a.service || a.cat || '',
+          chargeCents: centsOf(a.charge != null ? a.charge : a.price),
+          shareCents: share,
+          tipCents: tip,
+          owedCents: owed,
+          paidCents: paid,
+          leftCents: left,
+          state: info ? info.state : (owed > 0 ? 'unpaid' : 'paid'),
+          inSettlement: !!(id && ordered.some(function (j) { return j.id === id && j.inSettlement; }))
+        };
+        var box = bucket(ym === 'undated' ? '' : ym);
+        if (id && box.confirmed.some(function (x) { return x.id === id; })) return;
+        box.confirmed.push(line);
+        box.servicesCents += share;
+        box.tipsCents += tip;
+        box.owedCents += owed;
+        box.appliedCents += paid;
+        box.stillOwedCents += left;
+        return;
+      }
+      if (!a.name && !a.date && !a.service && !a.cat) return;
+      bucket(ym === 'undated' ? '' : ym).reference.push({
+        id: a.id == null ? '' : String(a.id),
+        date: String(a.date || ''),
+        time: String(a.time || ''),
+        name: a.name || '',
+        service: a.service || a.cat || '',
+        status: String(a.status || ''),
+        statusLabel: refStatusLabel(a),
+        chargeCents: centsOf(a.charge != null ? a.charge : a.price)
+      });
+    });
+    var payUse = {};
+    function noteUse(pay, ym, cents, kind) {
+      var id = String(pay.id || '');
+      if (!payUse[id]) {
+        payUse[id] = {
+          id: id,
+          date: String(pay.date || ''),
+          method: pay.method || '',
+          note: pay.note || '',
+          amountCents: Math.round(+pay.amountCents) || 0,
+          byMonth: {},
+          creditCents: 0
+        };
+      }
+      if (kind === 'credit') payUse[id].creditCents += cents;
+      else payUse[id].byMonth[ym] = (payUse[id].byMonth[ym] || 0) + cents;
+    }
+    Object.keys(slicesById).forEach(function (id) {
+      var row = rowById[id];
+      var ym = monthKeyOf(row && row.date) || 'undated';
+      (slicesById[id] || []).forEach(function (slice) { noteUse(slice.pay, ym, slice.cents, 'job'); });
+    });
+    creditParts.forEach(function (slice) { noteUse(slice.pay, '', slice.cents, 'credit'); });
+    Object.keys(payUse).forEach(function (id) {
+      var use = payUse[id];
+      var dated = monthKeyOf(use.date);
+      if (dated) bucket(dated);
+      if (use.creditCents > 0) bucket(dated).creditCents += use.creditCents;
+    });
+    var keys = Object.keys(buckets);
+    var datedKeys = keys.filter(function (k) { return k !== 'undated'; }).sort();
+    var todayKey = monthKeyOf(opts.today);
+    if (datedKeys.length && todayKey && todayKey >= datedKeys[0]) {
+      var end = datedKeys[datedKeys.length - 1];
+      if (todayKey > end) end = todayKey;
+      var span = 0;
+      var walk = datedKeys[0];
+      while (walk && walk <= end && span < 36) {
+        bucket(walk);
+        walk = shiftMonth(walk, 1);
+        span++;
+      }
+    } else if (!datedKeys.length && todayKey) {
+      bucket(todayKey);
+    }
+    keys = Object.keys(buckets);
+    datedKeys = keys.filter(function (k) { return k !== 'undated'; }).sort();
+    if (keys.indexOf('undated') >= 0) datedKeys.push('undated');
+    var unpaidBefore = 0;
+    var creditBefore = 0;
+    var months = datedKeys.map(function (key) {
+      var m = buckets[key];
+      m.confirmed.sort(visitSort);
+      m.reference.sort(visitSort);
+      m.status = monthPayStatus(m.owedCents, m.appliedCents, m.stillOwedCents);
+      m.statusLabel = monthStatusLabel(m.status);
+      m.broughtForwardCents = unpaidBefore - creditBefore;
+      m.carriedOutCents = m.broughtForwardCents + m.stillOwedCents - m.creditCents;
+      m.applied = [];
+      m.receivedNote = [];
+      Object.keys(payUse).forEach(function (id) {
+        var use = payUse[id];
+        var here = use.byMonth[key] || 0;
+        var earlier = 0;
+        var later = 0;
+        Object.keys(use.byMonth).forEach(function (ym) {
+          if (ym === key) return;
+          if (key !== 'undated' && ym !== 'undated' && ym < key) earlier += use.byMonth[ym];
+          else if (key !== 'undated' && ym !== 'undated' && ym > key) later += use.byMonth[ym];
+          else if (ym !== key) later += use.byMonth[ym];
+        });
+        if (here > 0) {
+          m.applied.push({
+            id: use.id,
+            date: use.date,
+            method: use.method,
+            note: use.note,
+            amountCents: use.amountCents,
+            appliedCents: here,
+            earlierCents: earlier,
+            laterCents: later,
+            creditCents: use.creditCents
+          });
+        }
+        var payMonth = monthKeyOf(use.date) || 'undated';
+        if (payMonth === key) {
+          var other = earlier + later + use.creditCents;
+          var onlyHere = here > 0 && other === 0;
+          if (!onlyHere && (here > 0 || other > 0)) {
+            var parts = [];
+            Object.keys(use.byMonth).sort().forEach(function (ym) {
+              parts.push({ ym: ym, title: monthTitle(ym), cents: use.byMonth[ym] });
+            });
+            m.receivedNote.push({
+              id: use.id,
+              date: use.date,
+              method: use.method,
+              note: use.note,
+              amountCents: use.amountCents,
+              parts: parts,
+              creditCents: use.creditCents
+            });
+          }
+        }
+      });
+      m.applied.sort(function (a, b) {
+        var d = String(a.date || '').localeCompare(String(b.date || ''));
+        return d || String(a.id).localeCompare(String(b.id));
+      });
+      unpaidBefore += m.stillOwedCents;
+      creditBefore += m.creditCents;
+      return m;
+    });
+    var owedAll = owedCentsForRows(rows);
+    var bal = runningBalance(owedAll, payments);
+    return {
+      months: months,
+      stylist: opts.stylist || '',
+      salon: opts.salon || '',
+      owedCents: bal.owedCents,
+      paidCents: bal.paidCents,
+      dueCents: bal.dueCents,
+      creditCents: Math.max(0, -bal.dueCents)
+    };
+  }
+
+  function statementText(month, meta) {
+    if (!month) return '';
+    meta = meta || {};
+    var lines = [];
+    lines.push(String(month.title || 'Statement').toUpperCase());
+    lines.push('Your Salon Pro · monthly statement');
+    if (meta.stylist) lines.push('Stylist: ' + meta.stylist);
+    if (meta.salon) lines.push('Salon: ' + meta.salon);
+    lines.push('Month of the job date. Payments cover the oldest unpaid job first.');
+    lines.push('');
+    lines.push('Brought forward (still unpaid from earlier months): ' + moneyPlain(month.broughtForwardCents));
+    lines.push('');
+    lines.push('Confirmed work');
+    if (!month.confirmed.length) lines.push('No finished jobs this month.');
+    month.confirmed.forEach(function (job) {
+      var when = dateSpoken(job.date, true) || job.date || 'No date';
+      var bit = when + ' · ' + (job.name || 'Client') + ' · ' + (job.service || 'Service');
+      bit += ' · share ' + moneyPlain(job.shareCents) + ' · tip ' + moneyPlain(job.tipCents) + ' · owed ' + moneyPlain(job.owedCents);
+      if (job.state === 'partial') bit += ' · paid ' + moneyPlain(job.paidCents) + ' · left ' + moneyPlain(job.leftCents);
+      if (job.inSettlement) bit += ' · in a closed settlement';
+      lines.push(bit);
+    });
+    lines.push('');
+    lines.push('Service total (your share): ' + moneyPlain(month.servicesCents));
+    lines.push('Tips through the salon: ' + moneyPlain(month.tipsCents));
+    lines.push('Owed for this month: ' + moneyPlain(month.owedCents));
+    lines.push('');
+    lines.push('Payments applied to this month');
+    if (!month.applied.length) lines.push('None.');
+    month.applied.forEach(function (p) {
+      var when = dateSpoken(p.date, true) || p.date || 'No date';
+      var bit = when + ' · ' + methodName(p.method) + ' · ' + moneyPlain(p.appliedCents) + ' of ' + moneyPlain(p.amountCents) + ' applied here';
+      if (p.note) bit += ' · ' + p.note;
+      if (p.earlierCents > 0) bit += '. ' + moneyPlain(p.earlierCents) + ' of this payment covered earlier months';
+      if (p.laterCents > 0) bit += '. ' + moneyPlain(p.laterCents) + ' of this payment covered later months';
+      if (p.creditCents > 0) bit += '. ' + moneyPlain(p.creditCents) + ' is credit, not tied to a job';
+      lines.push(bit);
+    });
+    lines.push('Applied: ' + moneyPlain(month.appliedCents));
+    lines.push('Still owed for this month: ' + moneyPlain(month.stillOwedCents));
+    lines.push('This month: ' + (month.statusLabel || monthStatusLabel(month.status)));
+    if (month.creditCents > 0) lines.push('Credit from money received this month: ' + moneyPlain(month.creditCents));
+    lines.push('');
+    if (month.carriedOutCents < 0) lines.push('Credit through this month: ' + moneyPlain(-month.carriedOutCents));
+    else lines.push('Balance through this month: ' + moneyPlain(month.carriedOutCents));
+    if (month.receivedNote && month.receivedNote.length) {
+      lines.push('');
+      lines.push('Received this month (already counted on the months it covered, not added again)');
+      month.receivedNote.forEach(function (p) {
+        var when = dateSpoken(p.date, true) || p.date || 'No date';
+        var bit = when + ' · ' + methodName(p.method) + ' · ' + moneyPlain(p.amountCents) + ' received';
+        if (p.note) bit += ' · ' + p.note;
+        (p.parts || []).forEach(function (part) {
+          bit += '. ' + moneyPlain(part.cents) + ' counted on ' + part.title;
+        });
+        if (p.creditCents > 0) bit += '. ' + moneyPlain(p.creditCents) + ' is credit';
+        lines.push(bit);
+      });
+    }
+    lines.push('');
+    lines.push('Not counted — not finished, cancelled, or no-show');
+    if (!month.reference.length) lines.push('None.');
+    month.reference.forEach(function (job) {
+      var when = dateSpoken(job.date, true) || job.date || 'No date';
+      lines.push(when + ' · ' + (job.name || 'Client') + ' · ' + (job.service || 'Service') + ' · ' + job.statusLabel + ' · not counted');
+    });
+    lines.push('');
+    lines.push('These reference rows are not in the totals.');
+    return lines.join('\n');
   }
 
   function migratedPaymentId(ym) { return 'mig-cp_paid-' + ym; }
@@ -1343,6 +1749,8 @@
     doneMillisFromEvents: doneMillisFromEvents,
     splitAtLastPayment: splitAtLastPayment,
     allocateJobs: allocateJobs,
+    monthlyStatements: monthlyStatements,
+    statementText: statementText,
     migratedPaymentId: migratedPaymentId,
     migratePaidMonths: migratePaidMonths,
     mergePaymentLists: mergePaymentLists,

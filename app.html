@@ -827,6 +827,12 @@ body.theme-light .mgm-rule{color:#4a6288}
 .inv-footer{margin-top:14px;text-align:center;font-size:10px;color:#bbb;padding-top:10px;border-top:0.5px solid #eee}
 .btn-print{width:100%;padding:13px;background:var(--gold);border:none;border-radius:9px;color:#000;font-size:14px;font-weight:700;cursor:pointer;margin-top:16px;display:flex;align-items:center;justify-content:center;gap:8px}
 .btn-print:hover{opacity:.88}
+.stmt-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.stmt-actions .btn-print{width:auto;flex:1;margin-top:0;min-width:120px}
+.stmt-plain{width:100%;min-height:120px;margin-top:10px;font-size:12px;line-height:1.45;font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+.stmt-ref{margin-top:14px;padding-top:10px;border-top:1px solid #eee;font-size:11px;color:#777}
+.stmt-ref div{margin-top:3px}
+.stmt-status{min-height:18px;margin-top:8px;font-size:12px;color:#9ad}
 
 /* SPINNER */
 .spinner{display:inline-block;width:12px;height:12px;border:2px solid #333;border-top-color:var(--gold);border-radius:50%;animation:spin .7s linear infinite}
@@ -1680,6 +1686,25 @@ body.wit-on #witBanner{display:inline-flex;align-items:center;justify-content:ce
     </div>
   </div>
 
+  <div class="modal-overlay" id="statementModal">
+    <div class="modal">
+      <div class="modal-bar">
+        <span class="modal-title" id="stmtTitle"><i class="ti ti-file-text" style="font-size:14px;vertical-align:-2px;margin-right:7px"></i>Monthly statement</span>
+        <button class="modal-close" type="button" onclick="closeStatement()"><i class="ti ti-x"></i></button>
+      </div>
+      <div class="modal-body">
+        <div class="invoice-preview" id="stmtPaper"></div>
+        <div class="stmt-actions">
+          <button class="btn-print" type="button" onclick="shareStatement()"><i class="ti ti-send" style="font-size:16px"></i>Share</button>
+          <button class="btn-print" type="button" onclick="copyStatement()"><i class="ti ti-copy" style="font-size:16px"></i>Copy</button>
+          <button class="btn-print" type="button" onclick="printStatement()"><i class="ti ti-printer" style="font-size:16px"></i>Print / PDF</button>
+        </div>
+        <textarea class="stmt-plain" id="stmtPlain" readonly aria-label="Statement text to send"></textarea>
+        <div class="stmt-status" id="stmtStatus"></div>
+      </div>
+    </div>
+  </div>
+
   <!-- PRICE BOOK MODAL -->
   <div class="modal-overlay" id="priceModal">
     <div class="modal">
@@ -1929,6 +1954,11 @@ body.wit-on #witBanner{display:inline-flex;align-items:center;justify-content:ce
           </div>
         </div>
         <div class="mgm-rule" id="settleNote"></div>
+      </div>
+      <div class="card" id="stmtCard" style="margin-bottom:14px">
+        <div class="ctitle"><i class="ti ti-file-text"></i>Monthly statements</div>
+        <div class="mgm-rule">Each month is the job’s date. A payment covers the oldest unpaid job first, so money received on the 4th can belong to the previous month. Each dollar is counted once. Jobs that are not finished, cancelled, or no-show are listed and left out of the totals.</div>
+        <div id="stmtList"></div>
       </div>
       <div class="card" id="payCard" style="margin-bottom:14px">
         <div class="ctitle"><i class="ti ti-cash"></i>Payments from the salon</div>
@@ -2795,6 +2825,7 @@ function renderMgm(){
   var cardLbl=document.querySelector('#owedCard .total-rb .box-lbl');
   if(cardLbl)cardLbl.textContent='Earned from Done work';
   renderNeedsClose();
+  renderMonthStatements();
   var openPast=(data||[]).some(function(a){return YS.needsClosing(a);});
   if(!splitOn){
     if(due<0){
@@ -3083,6 +3114,139 @@ function voidPayment(id,reason){
   logAudit({type:'payment.void',entityType:'payment',entityId:id,summary:'Voided payment'+(gone?' '+moneyLabel(gone.amountCents):'')+(reason?' · '+reason:''),before:{voided:false},after:{voided:true,voidReason:reason||'Voided',amountCents:gone&&gone.amountCents}});
   setSyncBadge('ok','Saved');
   renderMgm();
+}
+function stmtMeta(){
+  var salon='';
+  try{salon=(JSON.parse(localStorage.getItem('cp_prefs')||'{}').salon)||'';}catch(e){}
+  return {stylist:getName()||'',salon:salon};
+}
+function stmtReport(){
+  var events=[];
+  try{events=YS.readAudit(function(k){return localStorage.getItem(k);},'','');}catch(e){}
+  var meta=stmtMeta();
+  return YS.monthlyStatements(data,loadPayments(),{events:events,settlements:loadSettlements(),today:localToday(),stylist:meta.stylist,salon:meta.salon});
+}
+var _stmtReport=null,_stmtPlain='';
+function renderMonthStatements(){
+  var box=$('stmtList');if(!box||!window.YS||!YS.monthlyStatements)return;
+  var report=stmtReport();
+  _stmtReport=report;
+  var months=(report.months||[]).slice().reverse();
+  if(!months.length){box.innerHTML='<div class="mgm-rule">No months yet. Finished jobs show up here by the date of the job.</div>';return;}
+  box.innerHTML=months.map(function(m){
+    var through=m.carriedOutCents<0?('Credit '+moneyLabel(-m.carriedOutCents)):('Through this month '+moneyLabel(m.carriedOutCents));
+    return '<div class="pay-row"><div><div>'+esc(m.title)+' · '+esc(m.statusLabel)+'</div><div class="pay-meta">Owed '+moneyLabel(m.owedCents)+' · still '+moneyLabel(m.stillOwedCents)+' · brought forward '+moneyLabel(m.broughtForwardCents)+' · '+esc(through)+'</div></div><button type="button" class="btn-invoice" data-stmt="'+esc(m.ym)+'">Proof</button></div>';
+  }).join('');
+}
+function bindStmtList(){
+  var box=$('stmtList');if(!box||box._bound)return;
+  box._bound=1;
+  box.addEventListener('click',function(e){
+    var t=e.target;
+    while(t&&t!==box){if(t.getAttribute&&t.getAttribute('data-stmt'))break;t=t.parentNode;}
+    if(!t||t===box)return;
+    openStatement(t.getAttribute('data-stmt'));
+  });
+}
+function stmtSay(t){if($('stmtStatus'))$('stmtStatus').textContent=t||'';}
+function statementPaper(month, meta){
+  function when(d){return YS.dateSpoken(d,true)||d||'No date';}
+  var rows=(month.confirmed||[]).map(function(job){
+    var extra=job.state==='partial'?(' <span style="color:#854d0e">paid '+moneyLabel(job.paidCents)+' · left '+moneyLabel(job.leftCents)+'</span>'):'';
+    var settle=job.inSettlement?' <span style="color:#888">· in a closed settlement</span>':'';
+    return '<tr><td>'+esc(when(job.date))+'</td><td style="font-weight:600">'+esc(job.name||'Client')+'</td><td style="color:#555">'+esc(job.service||'—')+'</td><td class="r">'+moneyLabel(job.shareCents)+'</td><td class="r">'+moneyLabel(job.tipCents)+'</td><td class="r" style="font-weight:700">'+moneyLabel(job.owedCents)+extra+settle+'</td></tr>';
+  }).join('');
+  if(!rows)rows='<tr><td colspan="6" style="color:#888">No finished jobs this month.</td></tr>';
+  var payHtml=(month.applied||[]).map(function(p){
+    var bit=esc(when(p.date))+' · '+esc(({cash:'Cash',check:'Check',transfer:'Transfer',other:'Other'}[String(p.method||'').toLowerCase()]||p.method||'Payment'))+' · '+moneyLabel(p.appliedCents)+' of '+moneyLabel(p.amountCents)+' applied here';
+    if(p.note)bit+=' · '+esc(p.note);
+    if(p.earlierCents>0)bit+='. '+moneyLabel(p.earlierCents)+' of this payment covered earlier months';
+    if(p.laterCents>0)bit+='. '+moneyLabel(p.laterCents)+' of this payment covered later months';
+    if(p.creditCents>0)bit+='. '+moneyLabel(p.creditCents)+' is credit, not tied to a job';
+    return '<div class="inv-total-row"><span>'+bit+'</span><span>'+moneyLabel(p.appliedCents)+'</span></div>';
+  }).join('');
+  if(!payHtml)payHtml='<div class="inv-total-row"><span>None</span><span>'+moneyLabel(0)+'</span></div>';
+  var received=(month.receivedNote||[]).map(function(p){
+    var bit=esc(when(p.date))+' · '+moneyLabel(p.amountCents)+' received';
+    (p.parts||[]).forEach(function(part){bit+='. '+moneyLabel(part.cents)+' counted on '+esc(part.title);});
+    if(p.creditCents>0)bit+='. '+moneyLabel(p.creditCents)+' is credit';
+    bit+='. Already counted. Not added again.';
+    return '<div>'+bit+'</div>';
+  }).join('');
+  var refs=(month.reference||[]).map(function(job){
+    return '<div>'+esc(when(job.date))+' · '+esc(job.name||'Client')+' · '+esc(job.service||'Service')+' · '+esc(job.statusLabel)+' · not counted</div>';
+  }).join('')||'<div>None.</div>';
+  var through=month.carriedOutCents<0?('Credit through this month'):('Balance through this month');
+  var throughAmt=month.carriedOutCents<0?moneyLabel(-month.carriedOutCents):moneyLabel(month.carriedOutCents);
+  return '<div class="inv-header"><div><div class="inv-from-name">'+esc(meta.stylist||'Your Salon Pro')+'</div><div class="inv-from-detail">Monthly statement<br>'+esc(month.title)+'<br>Job date, local calendar</div></div><div class="inv-to"><div class="inv-to-label">For</div><div class="inv-to-salon">'+esc(meta.salon||'Salon')+'</div><div style="margin-top:6px;font-weight:700;color:#111">'+esc(month.statusLabel)+'</div></div></div>'
+    +'<div class="inv-meta"><div class="inv-meta-item"><div class="inv-meta-lbl">Brought forward</div><div class="inv-meta-val">'+moneyLabel(month.broughtForwardCents)+'</div></div><div class="inv-meta-item"><div class="inv-meta-lbl">This month</div><div class="inv-meta-val">'+moneyLabel(month.owedCents)+'</div></div><div class="inv-meta-item"><div class="inv-meta-lbl">Still owed</div><div class="inv-meta-val">'+moneyLabel(month.stillOwedCents)+'</div></div><div class="inv-meta-item"><div class="inv-meta-lbl">Through this month</div><div class="inv-meta-val">'+throughAmt+'</div></div></div>'
+    +'<table class="inv-tbl"><thead><tr><th>Date</th><th>Client</th><th>Service</th><th class="r">Share</th><th class="r">Tip</th><th class="r">Owed</th></tr></thead><tbody>'+rows+'</tbody></table>'
+    +'<div class="inv-totals"><div class="inv-total-row"><span>Service total (your share)</span><span>'+moneyLabel(month.servicesCents)+'</span></div><div class="inv-total-row"><span>Tips through the salon</span><span>'+moneyLabel(month.tipsCents)+'</span></div><div class="inv-total-row"><span>Owed for this month</span><span>'+moneyLabel(month.owedCents)+'</span></div>'+payHtml+'<div class="inv-total-row"><span>Applied to this month</span><span>'+moneyLabel(month.appliedCents)+'</span></div><div class="inv-total-row final"><span>'+esc(month.statusLabel)+' · still owed this month</span><span>'+moneyLabel(month.stillOwedCents)+'</span></div><div class="inv-total-row final"><span>'+through+'</span><span>'+throughAmt+'</span></div></div>'
+    +(received?'<div class="inv-note"><strong>Received this month.</strong> These payments are already counted on the months they covered. '+received+'</div>':'')
+    +'<div class="stmt-ref"><b>Not counted — not finished, cancelled, or no-show</b>'+refs+'<div>These rows are not in the totals.</div></div>'
+    +'<div class="inv-footer">'+esc(month.title)+' · one month, plus what was still unpaid before it</div>';
+}
+function openStatement(ym){
+  if(!_stmtReport)renderMonthStatements();
+  var month=(_stmtReport&&_stmtReport.months||[]).filter(function(m){return m.ym===ym;})[0];
+  if(!month)return;
+  var meta=stmtMeta();
+  _stmtPlain=YS.statementText(month, meta);
+  if($('stmtPaper'))$('stmtPaper').innerHTML=statementPaper(month, meta);
+  if($('stmtPlain'))$('stmtPlain').value=_stmtPlain;
+  if($('stmtTitle'))$('stmtTitle').textContent=month.title+' statement';
+  stmtSay('');
+  var modal=$('statementModal');
+  if(modal){modal.style.display='';modal.classList.add('open');}
+}
+function closeStatement(){
+  var modal=$('statementModal');
+  if(modal){modal.classList.remove('open');modal.style.display='';}
+}
+function shareStatement(){
+  var text=($('stmtPlain')&&$('stmtPlain').value)||_stmtPlain||'';
+  if(!text){stmtSay('Nothing to share yet.');return;}
+  if(navigator.share){
+    navigator.share({title:'Monthly statement',text:text}).then(function(){stmtSay('Shared.');}).catch(function(err){
+      if(err&&err.name==='AbortError'){stmtSay('');return;}
+      copyStatement();
+    });
+    return;
+  }
+  copyStatement();
+}
+function copyStatement(){
+  var text=($('stmtPlain')&&$('stmtPlain').value)||_stmtPlain||'';
+  if(!text){stmtSay('Nothing to copy yet.');return;}
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(function(){stmtSay('Copied. Paste it into Messages.');},function(){stmtSay('Select the text below and copy it.');});
+    return;
+  }
+  try{
+    var ta=$('stmtPlain');
+    if(ta){ta.focus();ta.select();}
+  }catch(e){}
+  stmtSay('Select the text below and copy it.');
+}
+function printStatement(){
+  var content=$('stmtPaper')&&$('stmtPaper').innerHTML;
+  if(!content){stmtSay('Nothing to print yet.');return;}
+  var w=null;
+  try{w=window.open('','_blank');}catch(e){w=null;}
+  if(!w){stmtSay('This view blocked the print window. Use Share or Copy.');return;}
+  w.document.write('<!DOCTYPE html><html><head><title>Monthly statement</title><style>'
+    +'*{box-sizing:border-box;margin:0;padding:0}body{font-family:-apple-system,BlinkMacSystemFont,Segoe UI,sans-serif;padding:28px;color:#1a1a1a;max-width:720px;margin:0 auto}'
+    +'.inv-header{display:flex;justify-content:space-between;margin-bottom:16px;padding-bottom:12px;border-bottom:2px solid #111}'
+    +'.inv-from-name{font-size:20px;font-weight:700}.inv-from-detail{font-size:12px;color:#555;line-height:1.6}'
+    +'.inv-to{text-align:right}.inv-to-label{font-size:10px;color:#999;text-transform:uppercase}.inv-to-salon{font-size:16px;font-weight:700}'
+    +'.inv-meta{display:flex;justify-content:space-between;gap:8px;margin:12px 0;padding:10px;background:#f5f5f5;border-radius:8px}'
+    +'.inv-meta-lbl{font-size:10px;color:#888;text-transform:uppercase}.inv-meta-val{font-size:14px;font-weight:700}'
+    +'.inv-tbl{width:100%;border-collapse:collapse;font-size:12px;margin:8px 0 14px}.inv-tbl th{text-align:left;background:#111;color:#fff;padding:7px}.inv-tbl td{padding:7px;border-bottom:1px solid #eee}.r{text-align:right}'
+    +'.inv-total-row{display:flex;justify-content:space-between;gap:12px;font-size:12px;margin:4px 0}.inv-total-row.final{font-weight:700;font-size:15px;border-top:1px solid #ddd;padding-top:8px;margin-top:8px}'
+    +'.inv-note,.stmt-ref{margin-top:12px;font-size:11px;color:#555}.inv-footer{margin-top:14px;font-size:10px;color:#999}'
+    +'</style></head><body>'+content+'</body></html>');
+  w.document.close();
+  setTimeout(function(){try{w.print();}catch(e){}},400);
 }
 function openExport(ym){
   const sel=$('exportMonth');sel.innerHTML='';
@@ -4048,7 +4212,7 @@ function deleteClientConfirm(){
 applyFx(getFx());
 buildServiceChips();
 initFavDrag();
-calc();loadAll();try{bindNeedsClose();bindPayList();}catch(e){}try{applyBigText();}catch(e){}try{maybeShowBackupNudge();}catch(e){}if(document.documentElement.classList.contains('in-shell')){try{showTab('hist');}catch(e){}}
+calc();loadAll();try{bindNeedsClose();bindPayList();bindStmtList();}catch(e){}try{applyBigText();}catch(e){}try{maybeShowBackupNudge();}catch(e){}if(document.documentElement.classList.contains('in-shell')){try{showTab('hist');}catch(e){}}
 /* shell keeps this room alive in the background — re-read shared data + repaint when shown */
 var _audioCtx=null;
 function _unlockAudio(){try{if(!_audioCtx)_audioCtx=new (window.AudioContext||window.webkitAudioContext)();if(_audioCtx.state==='suspended')_audioCtx.resume();}catch(e){}}
@@ -4838,7 +5002,7 @@ try{ maybeShowTradePicker(); }catch(e){ console.error('tradePicker failed:',e); 
 try{ applyName();var _cn=document.getElementById('cfgName');if(_cn)_cn.value=getName(); }catch(e){ console.error('applyName failed:',e); }
 
 /* live-session update check — version poll that rides the network-first SW (no swipe-kill needed) */
-var VERSION='app v2.72 · yearly plan choice (shown only when the app supports it)';
+var VERSION='app v2.73 · monthly statements';
 /* ===== In-app confirm (native confirm() silently fails in iOS PWA / WKWebView) ===== */
 var _cpCfFn=null,_cpCfNo=null;
 function askConfirm(msg,onYes,opts){
