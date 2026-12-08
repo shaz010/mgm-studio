@@ -1,5 +1,5 @@
 # YOUR SALON PRO — HANDOFF
-**Last updated: Nov 27, 2026**
+**Last updated: Dec 8, 2026**
 Read this first in any new session about Your Salon Pro (the live app and the site).
 
 This file is the canonical handoff. Two older copies were **not** rewritten on Nov 16 and still describe September:
@@ -16,14 +16,14 @@ This file is the canonical handoff. Two older copies were **not** rewritten on N
 
 **Local Xcode: 1.2, build 8, is on the Mac and is not uploaded.** It is not the live App Store build.
 
-**Web is what the installed app loads.** `main` on GitHub deploys to GitHub Pages at getcommissionpro.com. Merging to `main` goes live. Live on `main` (PR #25 squash-merged 2026-11-27 1:10 PM PT, `f73ba17`, Pages deploy succeeded, verified live): Earnings v2.71, Appointments v6.38, salon v0.56, service worker `yoursalon-v96`, booking v3.57.
+**Web is what the installed app loads.** `main` on GitHub deploys to GitHub Pages at getcommissionpro.com. Merging to `main` goes live. Live on `main` (PR #31 squash-merged 2026-12-08 10:39 AM PT, `46b13db`, Pages deploy succeeded, verified live): Earnings v2.73, Appointments v6.39, salon v0.56, service worker `yoursalon-v101`, booking v3.57.
 
 | Room | File | Live version |
 |---|---|---|
-| Earnings | `app.html` | v2.71 (live, PR #17) |
-| Appointments | `appt.html` | v6.38 (live, PR #25) |
+| Earnings | `app.html` | v2.73 (live, PR #31) |
+| Appointments | `appt.html` | v6.39 (live, PR #27) |
 | Shell | `salon.html` | v0.56 (live, PR #20) |
-| Service worker | `sw.js` | `yoursalon-v96` (live, PR #25) |
+| Service worker | `sw.js` | `yoursalon-v101` (live, PR #31) |
 | Booking page | `book.html` | v3.57 |
 
 Shared settlement math: `yoursalon-settle.js`. Check: `yoursalon-settle.test.js`.
@@ -235,7 +235,7 @@ Harmless leftovers on the Mac, delete whenever: `project.pbxproj.bak-*` and `web
 
 ---
 
-## Dec 8, 2026 — monthly statements, not live yet
+## Dec 8, 2026 — monthly statements are live
 
 On Salon owes me, **Monthly statements** is a read-only sheet for each calendar month. The month is the job’s stored date (`YYYY-MM-DD` already saved in local time, which is Pacific on Shahbaz’s phone). It is not the day the money arrived and not `toISOString()`.
 
@@ -247,4 +247,4 @@ Cancelled, no-show, and anything not Done (including a booking that is still onl
 
 Proof opens a page he can share, copy, or print. Share uses the phone share sheet with the statement text, which is what the iOS shell can hand to Messages. Print opens a print view (Save as PDF) when the web view allows a window. Nothing is written to appointments, payments, settlements, or the audit log. The old invoice, What happened, CSV export, and the Paid / Salon-still-owes boxes are unchanged. The invoice still lists a payment on the day it was received; the statement is the place that shows which month’s jobs it covered.
 
-Earnings `app v2.73 · monthly statements` and service worker `yoursalon-v101` are in this pull request. They are not on `main` until Shahbaz says to merge. The five-tap unlock is untouched.
+**Live.** PR #31 squash-merged 2026-12-08 10:39 AM PT with Shahbaz’s OK. Merge commit `46b13dbab6ee2e30980d4bca7070e6df5539edd6`. GitHub Pages deploy of that commit succeeded (run 48132814947). Checked live on getcommissionpro.com: Earnings `app v2.73 · monthly statements`, service worker `yoursalon-v101`, and the Monthly statements section is in Salon owes me (`stmtList`, `monthlyStatements`). The five-tap unlock was not changed. No production data was changed.
