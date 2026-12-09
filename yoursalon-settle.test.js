@@ -1025,6 +1025,52 @@ check('a date span uses the same pay-toward figures as the month statement', fun
   assert.strictEqual(slice.paidTowardCents, 21200);
 });
 
+check('a month shows its own work, the unpaid part from before, and the full check', function () {
+  function done(id, name, date, me, tip) {
+    return { id: id, name: name, date: date, time: '10:00', status: 'done', _src: 'appt', service: 'Cut', me: me, tip: tip || 0, charge: me };
+  }
+  var rows = [
+    done('sep', 'September', '2026-09-10', 461, 0),
+    done('oct', 'October', '2026-10-08', 281, 0),
+    done('nov', 'November', '2026-11-12', 316, 5),
+    done('dec', 'December', '2026-12-02', 27, 0)
+  ];
+  var pays = [
+    { id: 'base', amountCents: 46100, date: '2026-09-19', method: 'check', createdAt: 1, voided: false },
+    { id: 'nov3', amountCents: 26800, date: '2026-11-03', method: 'check', createdAt: 2, voided: false },
+    { id: 'dec4', amountCents: 21200, date: '2026-12-04', method: 'check', createdAt: 3, voided: false }
+  ];
+  var report = YS.monthlyStatements(rows, pays, { today: '2026-12-09' });
+  function mo(ym) { return report.months.filter(function (m) { return m.ym === ym; })[0]; }
+  assert.strictEqual(mo('2026-10').stillOwedCents, 0);
+  assert.strictEqual(mo('2026-11').appliedCents, 19900);
+  assert.strictEqual(mo('2026-11').stillOwedCents, 12200);
+  assert.strictEqual(mo('2026-12').stillOwedCents, 2700);
+  assert.strictEqual(report.dueCents, 14900);
+  var sheet = YS.payCycles(rows, pays, { today: '2026-12-09', report: report });
+  function cy(ym) { return sheet.months.filter(function (m) { return m.ym === ym; })[0]; }
+  var oct = cy('2026-10'), nov = cy('2026-11'), dec = cy('2026-12');
+  assert.strictEqual(oct.workCents, 28100);
+  assert.strictEqual(oct.carryInCents, 0);
+  assert.strictEqual(oct.payments.length, 1);
+  assert.strictEqual(oct.payments[0].amountCents, 26800);
+  assert.strictEqual(oct.payments[0].date, '2026-11-03');
+  assert.strictEqual(oct.stillOwedCents, 0);
+  assert.strictEqual(oct.clearedLaterCents, 1300);
+  assert.strictEqual(nov.workCents, 32100);
+  assert.strictEqual(nov.carryInCents, 1300);
+  assert.strictEqual(nov.carryFrom, 'October 2026');
+  assert.strictEqual(nov.payments.length, 1);
+  assert.strictEqual(nov.payments[0].amountCents, 21200);
+  assert.strictEqual(nov.payments[0].date, '2026-12-04');
+  assert.strictEqual(nov.stillOwedCents, 12200);
+  assert.strictEqual(dec.inProgress, true);
+  assert.strictEqual(dec.workCents, 2700);
+  assert.strictEqual(dec.carryInCents, 0);
+  assert.strictEqual(sheet.dueNowCents, 12200);
+  assert.strictEqual(nov.jobs[0].tipCents, 500);
+});
+
 if (failed) {
   console.error('\n' + failed + ' failed');
   process.exit(1);

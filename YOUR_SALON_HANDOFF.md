@@ -279,10 +279,20 @@ Sheets that now stay on the screen: payment-request invoice, monthly statement p
 
 ---
 
-## Dec 9, 2026 — Show this date keeps the dates he typed, not live yet
+## Dec 9, 2026 — Show this date keeps the dates he typed
 
 Shahbaz set What happened to Nov 1 through Nov 30 and pressed Show this date. The list stayed on this month. Show this date did write those dates, then the first totals render, if the panel had not initialised yet, replaced both From/To pairs with this month and cleared the status line. The list still said December, so the button looked like it did nothing. The panel stays uninitialised when Earnings opens on the Appointments tab, when an earlier part of Salon owes me throws before the totals render, or when a cached copy of the shared math is missing the date-span function. Use these dates had the same reset.
 
 Show this date and Use these dates now keep the dates that were typed, even on that first render. The What happened list scrolls into view and says which span is showing, for example “Showing Nov 1, 2026 – Nov 30, 2026”. If both dates are empty, it says to pick a date instead of leaving the list alone. The five-tap unlock is unchanged.
 
-Earnings `app v2.77 · show the dates you picked` and service worker `yoursalon-v106` are in this pull request. They are not on `main` until Shahbaz says to merge.
+**Merged.** PR #36 squash-merged by Shahbaz. Merge commit `40dcf26`. Earnings `app v2.77 · show the dates you picked` and service worker `yoursalon-v106` are on `main`.
+
+---
+
+## Dec 9, 2026 — each month on its own, not live yet
+
+Shahbaz did not want the salon to see a November payment of $199 when the check was $212. Thirteen dollars of that Dec 4 check covered October. He also did not want All Done work to mix this month, which is not finished, into the amount due now.
+
+Tapping a month — the previous-month card, this month, a month chip, or a month row — opens that month in place. It lists each finished job (date, client, share, tip, earned) and each salon payment at the full amount paid. A finished month shows that month’s own work, any unpaid amount carried from the month before, the full checks, and what is still owed. The check is shown whole. The open month is labeled in progress and paid next month, and it is not part of Due now. Due now is the finished months only. For his books that is November work $321, unpaid from October $13, the Dec 4 check $212, and $122 still owed. December so far is $27 and is coming, not due now. The oldest-first allocation is unchanged, and nothing stored was edited. The five-tap unlock is unchanged.
+
+Earnings `app v2.78 · each month on its own` and service worker `yoursalon-v107` are in this pull request, on top of the Show this date fix. They are not on `main` until Shahbaz says to merge.
