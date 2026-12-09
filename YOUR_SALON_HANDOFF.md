@@ -16,14 +16,14 @@ This file is the canonical handoff. Two older copies were **not** rewritten on N
 
 **Local Xcode: 1.2, build 8, is on the Mac and is not uploaded.** It is not the live App Store build.
 
-**Web is what the installed app loads.** `main` on GitHub deploys to GitHub Pages at getcommissionpro.com. Merging to `main` goes live. Live on `main` (PR #37 squash-merged 2026-12-09 1:22 PM PT, `695ab23`, Pages deploy succeeded, verified live): Earnings v2.81, Appointments v6.40, salon v0.57, service worker `yoursalon-v110`, booking v3.57.
+**Web is what the installed app loads.** `main` on GitHub deploys to GitHub Pages at getcommissionpro.com. Merging to `main` goes live. Live on `main` (PR #38 squash-merged 2026-12-09 1:49 PM PT, `52e4227`, Pages deploy succeeded, verified live): Earnings v2.82, Appointments v6.40, salon v0.57, service worker `yoursalon-v111`, booking v3.57.
 
 | Room | File | Live version |
 |---|---|---|
-| Earnings | `app.html` | v2.81 (live, PR #37) |
+| Earnings | `app.html` | v2.82 (live, PR #38) |
 | Appointments | `appt.html` | v6.40 (live, PR #33) |
 | Shell | `salon.html` | v0.57 (live, PR #33) |
-| Service worker | `sw.js` | `yoursalon-v110` (live, PR #37) |
+| Service worker | `sw.js` | `yoursalon-v111` (live, PR #38) |
 | Booking page | `book.html` | v3.57 |
 
 Shared settlement math: `yoursalon-settle.js`. Check: `yoursalon-settle.test.js`.
@@ -305,4 +305,4 @@ The split lines stay off the month card. Tapping Previous month lists that month
 
 After that went live, October’s row said Fully paid. The Dec 4 check of $212 was being split so $13 of it closed October, and November’s remainder showed as $117. He reads it the other way: the Nov 3 check of $268 was $13 short of October’s $281, so October still owes $13. The Dec 4 check of $212 pays November in full, so November still owes $104. Those two leftovers are the $117. A check now counts on the latest earlier month that still has unfinished work, and what is left of that check does not reach back and mark an older month paid. Salon owes me through November stays $117 on the no-tip sample. If Ronak’s $5 tip is stored, that total is $122 and November’s own remainder is $109. Nothing stored is edited. Settlements still use the older job-by-job order.
 
-Earnings `app v2.82 · October still owes the 13` and service worker `yoursalon-v111` are in this pull request. They are not on `main` until Shahbaz says to merge.
+**Live.** PR #38 squash-merged 2026-12-09 1:49 PM PT with Shahbaz’s OK (“go”). The merged head was `a85e090`. Merge commit `52e4227dbf68c08baa083f79abdb7fd6f87fc780`. GitHub Pages deploy of that commit succeeded (run 48413390365). Checked live on getcommissionpro.com: Earnings `app v2.82 · October still owes the 13`, service worker `yoursalon-v111`. On the no-tip sample, October is Partly paid and still owes $13, November is paid $212 and still owes $104, and Salon owes me is $117. His stored jobs, tips, and payments were not changed.
