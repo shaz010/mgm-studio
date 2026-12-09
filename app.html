@@ -849,25 +849,39 @@ body.theme-light .mgm-rule{color:#4a6288}
 .invoice-preview img,.modal img,#qrOverlay img,.in-body img,.msg-box img,.settings-sheet img{max-width:100%;height:auto}
 .inv-tbl,.invoice-preview table,.modal table,.ty-body table{min-width:0!important;width:100%;max-width:100%}
 .inv-tbl th,.inv-tbl td,.invoice-preview th,.invoice-preview td,.ty-body th,.ty-body td,.modal th,.modal td{white-space:normal;overflow-wrap:break-word}
-.inv-tbl td.r{white-space:nowrap;overflow-wrap:normal}
+.invoice-preview .inv-tbl th{word-break:normal;overflow-wrap:normal;hyphens:manual}
+.invoice-preview .inv-tbl td{word-break:normal;overflow-wrap:break-word;hyphens:manual}
+.invoice-preview .inv-tbl th.r,.invoice-preview .inv-tbl td.r{white-space:normal}
+.inv-amt,.inv-day{white-space:nowrap}
+.inv-year{display:block;white-space:normal}
+.inv-more td,.inv-left{white-space:normal;color:#f0d48a;font-size:9px;text-align:left}
 #qrOverlay,#inOv,.erase-modal,#cpConfirm,#payGate,.ty-body,.srch-ov,.msg-ov,.tour-screen,.trade-screen,.settings-panel,.settings-sheet,.in-body,.srch-box,.msg-box,.tour-card,#qrBox{overflow-x:hidden;overscroll-behavior-x:none;max-width:100%;min-width:0;box-sizing:border-box}
 @media(max-width:520px){
   .modal-overlay{padding:12px 8px}
   .modal-body{padding:12px}
   .invoice-preview{padding:12px}
+  .invoice-preview{padding:8px}
   .inv-tbl{table-layout:fixed}
-  .inv-tbl th,.inv-tbl td{padding:5px 2px;font-size:10px;overflow-wrap:break-word}
-  .inv-tbl td.r{font-size:9px;white-space:nowrap}
-  #invoicePreview .inv-tbl th:nth-child(1),#invoicePreview .inv-tbl td:nth-child(1){width:6%}
-  #invoicePreview .inv-tbl th:nth-child(2),#invoicePreview .inv-tbl td:nth-child(2){width:18%}
-  #invoicePreview .inv-tbl th:nth-child(3),#invoicePreview .inv-tbl td:nth-child(3){width:12%}
-  #invoicePreview .inv-tbl th:nth-child(4),#invoicePreview .inv-tbl td:nth-child(4){width:22%}
-  #invoicePreview .inv-tbl th:nth-child(n+5),#invoicePreview .inv-tbl td:nth-child(n+5){width:14%}
-  #stmtPaper .inv-tbl th:nth-child(1),#stmtPaper .inv-tbl td:nth-child(1){width:16%}
-  #stmtPaper .inv-tbl th:nth-child(2),#stmtPaper .inv-tbl td:nth-child(2){width:18%}
-  #stmtPaper .inv-tbl th:nth-child(3),#stmtPaper .inv-tbl td:nth-child(3){width:26%}
-  #stmtPaper .inv-tbl th:nth-child(n+4),#stmtPaper .inv-tbl td:nth-child(n+4){width:13%}
+  .invoice-preview .inv-tbl th{padding:4px 1px;font-size:8px;letter-spacing:0;line-height:1.15;white-space:normal}
+  .invoice-preview .inv-tbl td{padding:4px 2px;font-size:9px;line-height:1.25}
+  .inv-tbl .inv-amt{font-size:8px}
+  #invoicePreview .inv-tbl th:nth-child(1),#invoicePreview .inv-tbl td:nth-child(1){width:5%}
+  #invoicePreview .inv-tbl th:nth-child(2),#invoicePreview .inv-tbl td:nth-child(2){width:24%}
+  #invoicePreview .inv-tbl th:nth-child(3),#invoicePreview .inv-tbl td:nth-child(3){width:16%}
+  #invoicePreview .inv-tbl th:nth-child(4),#invoicePreview .inv-tbl td:nth-child(4){width:18%}
+  #invoicePreview .inv-tbl th:nth-child(5),#invoicePreview .inv-tbl td:nth-child(5){width:15%}
+  #invoicePreview .inv-tbl th:nth-child(6),#invoicePreview .inv-tbl td:nth-child(6){width:11%}
+  #invoicePreview .inv-tbl th:nth-child(7),#invoicePreview .inv-tbl td:nth-child(7){width:11%}
+  #stmtPaper .inv-tbl th:nth-child(1),#stmtPaper .inv-tbl td:nth-child(1){width:26%}
+  #stmtPaper .inv-tbl th:nth-child(2),#stmtPaper .inv-tbl td:nth-child(2){width:22%}
+  #stmtPaper .inv-tbl th:nth-child(3),#stmtPaper .inv-tbl td:nth-child(3){width:16%}
+  #stmtPaper .inv-tbl th:nth-child(4),#stmtPaper .inv-tbl td:nth-child(4){width:13%}
+  #stmtPaper .inv-tbl th:nth-child(5),#stmtPaper .inv-tbl td:nth-child(5){width:10%}
+  #stmtPaper .inv-tbl th:nth-child(6),#stmtPaper .inv-tbl td:nth-child(6){width:13%}
   .stmt-actions .btn-print{min-width:0}
+}
+@media(max-width:360px){
+  .invoice-preview .inv-tbl .inv-amt{font-size:7px}
 }
 .inv-header{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:18px;padding-bottom:16px;border-bottom:2px solid #67e8f9}
 .inv-from-name{font-size:19px;font-weight:700;color:#ffd24a;margin-bottom:4px;text-shadow:0 0 8px rgba(255,210,74,.28)}
@@ -2485,7 +2499,7 @@ function taxExportCSV(){
   if(spend>0)lines.push('','Supply expenses (deductible — from inventory),,,,'+spend.toFixed(2));
   _dlFile(lines.join('\r\n'),(nm?nm.replace(/\s+/g,'_')+'_':'')+'income_by_year.csv','text/csv');
 }
-function fitPrintCss(){return 'html,body{max-width:100%;overflow-x:hidden}img{max-width:100%;height:auto}table{min-width:0;max-width:100%;width:100%}th,td{overflow-wrap:anywhere;word-break:break-word}';}
+function fitPrintCss(){return 'html,body{max-width:100%;overflow-x:hidden}img{max-width:100%;height:auto}table{min-width:0;max-width:100%;width:100%;table-layout:fixed}th,td{word-break:normal;overflow-wrap:break-word;hyphens:manual}';}
 function taxExportPDF(){
   var rows=_tyData(); if(!rows.length){alert('No income recorded yet.');return;}
   var nm=(typeof getName==='function'?getName():'')||'Your name';
@@ -3566,10 +3580,17 @@ function bindStmtList(){
 function stmtSay(t){if($('stmtStatus'))$('stmtStatus').textContent=t||'';}
 function statementPaper(month, meta){
   function when(d){return YS.dateSpoken(d,true)||d||'No date';}
+  function sheetDay(d){
+    var day=YS.dateSpoken(d,false);
+    var year=/^\d{4}/.test(String(d||''))?String(d).slice(0,4):'';
+    if(!day)return esc(d||'No date');
+    return '<span class="inv-day">'+esc(day)+'</span>'+(year?'<span class="inv-year">'+year+'</span>':'');
+  }
   var rows=(month.confirmed||[]).map(function(job){
     var extra=job.state==='partial'?(' <span class="inv-left">paid '+moneyLabel(job.paidCents)+' · left '+moneyLabel(job.leftCents)+'</span>'):'';
     var settle=job.inSettlement?' <span class="inv-left">· in a closed settlement</span>':'';
-    return '<tr><td>'+esc(when(job.date))+'</td><td style="font-weight:600">'+esc(job.name||'Client')+'</td><td>'+esc(job.service||'—')+'</td><td class="r">'+moneyLabel(job.shareCents)+'</td><td class="r">'+moneyLabel(job.tipCents)+'</td><td class="r" style="font-weight:700">'+moneyLabel(job.owedCents)+extra+settle+'</td></tr>';
+    var more=(extra||settle)?'<tr class="inv-more"><td colspan="6">'+extra+settle+'</td></tr>':'';
+    return '<tr><td class="inv-date">'+sheetDay(job.date)+'</td><td style="font-weight:600">'+esc(job.name||'Client')+'</td><td>'+esc(job.service||'—')+'</td><td class="r"><span class="inv-amt">'+moneyLabel(job.shareCents)+'</span></td><td class="r"><span class="inv-amt">'+moneyLabel(job.tipCents)+'</span></td><td class="r"><span class="inv-amt">'+moneyLabel(job.owedCents)+'</span></td></tr>'+more;
   }).join('');
   if(!rows)rows='<tr><td colspan="6">No finished jobs this month.</td></tr>';
   var payHtml=(month.applied||[]).map(function(p){
@@ -3703,9 +3724,9 @@ function renderInvoice(){
     const ds=new Date(a.date+'T12:00:00').toLocaleDateString('en-US',{month:'short',day:'numeric'});
     return`<tr><td>${i+1}</td><td style="font-weight:600">${a.name}</td>
       <td>${ds}</td><td>${a.cat||'—'}</td>
-      <td class="r" style="font-weight:600">$${a.charge.toFixed(2)}</td>
-      <td class="r inv-salon" style="font-weight:600">$${a.salon.toFixed(2)}</td>
-      <td class="r inv-mine" style="font-weight:700">$${a.me.toFixed(2)}</td></tr>`;
+      <td class="r"><span class="inv-amt">$${a.charge.toFixed(2)}</span></td>
+      <td class="r inv-salon"><span class="inv-amt">$${a.salon.toFixed(2)}</span></td>
+      <td class="r inv-mine"><span class="inv-amt">$${a.me.toFixed(2)}</span></td></tr>`;
   }).join('');
   $('invoicePreview').innerHTML=`
     <div class="inv-header">
@@ -3722,7 +3743,7 @@ function renderInvoice(){
       <div class="inv-meta-item"><div class="inv-meta-lbl">Amount owed</div><div class="inv-meta-val inv-mine">$${totOwed.toFixed(2)}</div></div>
     </div>
     <table class="inv-tbl">
-      <thead><tr><th>#</th><th>Client</th><th>Date</th><th>Service</th><th class="r">Charged</th><th class="r">Salon ${_sp()}%</th><th class="r">My ${_mp()}%</th></tr></thead>
+      <thead><tr><th>#</th><th>Client</th><th>Date</th><th>Service</th><th class="r">Charge</th><th class="r">Salon ${_sp()}%</th><th class="r">My ${_mp()}%</th></tr></thead>
       <tbody>${rows}</tbody>
     </table>
     <div class="inv-totals">
@@ -5418,7 +5439,7 @@ try{ maybeShowTradePicker(); }catch(e){ console.error('tradePicker failed:',e); 
 try{ applyName();var _cn=document.getElementById('cfgName');if(_cn)_cn.value=getName(); }catch(e){ console.error('applyName failed:',e); }
 
 /* live-session update check — version poll that rides the network-first SW (no swipe-kill needed) */
-var VERSION='app v2.84 · dark proof and invoice';
+var VERSION='app v2.85 · columns keep whole words';
 /* ===== In-app confirm (native confirm() silently fails in iOS PWA / WKWebView) ===== */
 var _cpCfFn=null,_cpCfNo=null;
 function askConfirm(msg,onYes,opts){

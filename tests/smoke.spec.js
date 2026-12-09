@@ -759,6 +759,17 @@ test('a monthly statement totals one month and a later payment is counted once',
   expect(sheetInk.color).toBe('rgb(242, 243, 248)');
   expect(sheetInk.thBg).toBe('rgb(18, 18, 28)');
   expect(sheetInk.thColor).toBe('rgb(143, 227, 255)');
+  const heads = await page.locator('#stmtPaper .inv-tbl th').evaluateAll(function (els) {
+    return els.map(function (el) {
+      var range = document.createRange();
+      range.selectNodeContents(el);
+      return { text: el.innerText, lines: range.getClientRects().length, over: el.scrollWidth > el.clientWidth + 1 };
+    });
+  });
+  heads.slice(0, 3).forEach(function (head) {
+    expect(head.lines, head.text).toBe(1);
+    expect(head.over, head.text).toBe(false);
+  });
   await page.locator('#statementModal .modal-close').click();
   await page.evaluate(function () { if (window.closeCPPicker) closeCPPicker(); });
   await page.locator('#stmtList button[data-stmt="2026-12"]').click();

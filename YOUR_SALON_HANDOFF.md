@@ -309,4 +309,6 @@ After that went live, October’s row said Fully paid. The Dec 4 check of $212 w
 
 The proof and the invoice on screen now use the same near-black as the rest of the app. Titles are gold, labels and the table header are the light cyan already used on Salon owes me, and the job rows are light text on the dark table. A printed or saved PDF is a separate light page, dark text on white, so it still reads on paper. The money is unchanged.
 
-Earnings `app v2.84 · dark proof and invoice` and service worker `yoursalon-v113` are in this pull request. They are not on `main` until Shahbaz says to merge.
+On a phone, Date, Client, and Service were breaking in the middle of a word because the columns were too narrow. Those columns are wider now. A word stays whole. A header wraps only at a space, such as “Salon” and then “0%”. A proof date is the weekday and month on one line, and the year on the next. The sheet stays dark. The page still does not slide sideways.
+
+Earnings `app v2.85 · columns keep whole words` and service worker `yoursalon-v114` are in this pull request. They are not on `main` until Shahbaz says to merge.
