@@ -598,16 +598,43 @@
     return sign + '$' + (Math.floor(abs / 100)) + '.' + pad2(abs % 100);
   }
 
-  /* Read-only month sheets. A job belongs to the calendar month of its date
-     (the stored local day, which is Pacific time on Shahbaz's phone).
-     Payments are not retagged. They pour in the same order as allocateJobs,
-     oldest received payment first, so a check dated the 4th lands on the
-     jobs that order already covers. Each dollar is on one job, or it is
-     credit. Nothing is written back. */
-  function monthlyStatements(rows, payments, opts) {
-    opts = opts || {};
-    var alloc = allocateJobs(rows, payments, opts);
-    var ordered = owedJobsInPayOrder(rows, payments, opts);
+  /* A check pays one month: the latest month that still has unfinished work
+     and is earlier than the check's own month. What is left of that check
+     does not reach back and close an older month. A check dated in the same
+     month as the only open work pays that month. Anything past that month
+     is credit. Settlements still use allocateJobs. Nothing is written. */
+  function payLatestMonth(rows, payments) {
+    var jobs = [];
+    (rows || []).forEach(function (a) {
+      if (!countsTowardOwed(a)) return;
+      var id = a.id == null || a.id === '' ? '' : String(a.id);
+      if (!id || jobs.some(function (j) { return j.id === id; })) return;
+      jobs.push({
+        id: id,
+        date: String(a.date || ''),
+        time: String(a.time || ''),
+        ym: monthKeyOf(a.date) || 'undated',
+        owed: centsOf(a.me) + centsOf(a.tip),
+        paid: 0
+      });
+    });
+    jobs.sort(function (a, b) {
+      var d = a.date.localeCompare(b.date);
+      if (d) return d;
+      var t = a.time.localeCompare(b.time);
+      if (t) return t;
+      return a.id.localeCompare(b.id);
+    });
+    var byMonth = {};
+    jobs.forEach(function (j) {
+      if (!byMonth[j.ym]) byMonth[j.ym] = [];
+      byMonth[j.ym].push(j);
+    });
+    function openLeft(ym) {
+      var n = 0;
+      (byMonth[ym] || []).forEach(function (j) { n += j.owed - j.paid; });
+      return n;
+    }
     var live = (payments || []).filter(function (p) {
       if (!p || p.voided) return false;
       var n = Math.round(+p.amountCents);
@@ -619,47 +646,60 @@
       if (c) return c;
       return String(a.id || '').localeCompare(String(b.id || ''));
     });
-    var poolLeft = Math.max(sumPaymentCents(payments), 0);
-    var cursor = 0;
-    var remain = live.length ? Math.round(+live[0].amountCents) : 0;
-    function pull(need) {
-      var out = [];
-      var left = Math.min(Math.max(need, 0), poolLeft);
-      while (left > 0 && cursor < live.length) {
-        if (remain <= 0) {
-          cursor++;
-          remain = cursor < live.length ? Math.round(+live[cursor].amountCents) : 0;
-          continue;
-        }
-        var use = Math.min(left, remain);
-        out.push({ pay: live[cursor], cents: use });
-        left -= use;
-        remain -= use;
-        poolLeft -= use;
+    var slices = [];
+    var credits = [];
+    live.forEach(function (pay) {
+      var amount = Math.round(+pay.amountCents) || 0;
+      var payMonth = monthKeyOf(pay.date) || 'undated';
+      var target = '';
+      if (payMonth !== 'undated') {
+        Object.keys(byMonth).forEach(function (ym) {
+          if (ym === 'undated' || !(ym < payMonth) || openLeft(ym) <= 0) return;
+          if (!target || ym > target) target = ym;
+        });
       }
-      return out;
-    }
-    var slicesById = {};
-    var seenJob = {};
-    ordered.forEach(function (job) {
-      if (seenJob[job.id]) return;
-      seenJob[job.id] = 1;
-      var info = alloc.byId[job.id];
-      slicesById[job.id] = pull(info ? info.paidCents : 0);
+      if (!target && openLeft(payMonth) > 0) target = payMonth;
+      var remain = amount;
+      if (target) {
+        (byMonth[target] || []).forEach(function (j) {
+          if (remain <= 0) return;
+          var room = j.owed - j.paid;
+          if (room <= 0) return;
+          var use = Math.min(room, remain);
+          j.paid += use;
+          remain -= use;
+          slices.push({ pay: pay, ym: target, cents: use, jobId: j.id });
+        });
+      }
+      if (remain > 0) credits.push({ pay: pay, cents: remain });
     });
-    var creditParts = [];
-    while (cursor < live.length) {
-      if (remain > 0 && poolLeft > 0) {
-        var useCredit = Math.min(remain, poolLeft);
-        creditParts.push({ pay: live[cursor], cents: useCredit });
-        poolLeft -= useCredit;
-        remain -= useCredit;
-      }
-      if (remain <= 0) {
-        cursor++;
-        remain = cursor < live.length ? Math.round(+live[cursor].amountCents) : 0;
-      } else break;
-    }
+    var byId = {};
+    jobs.forEach(function (j) {
+      var left = j.owed - j.paid;
+      byId[j.id] = {
+        owedCents: j.owed,
+        paidCents: j.paid,
+        leftCents: left,
+        state: left <= 0 ? 'paid' : (j.paid > 0 ? 'partial' : 'unpaid')
+      };
+    });
+    return { byId: byId, slices: slices, credits: credits };
+  }
+
+  /* Read-only month sheets. A job belongs to the calendar month of its date.
+     A check is counted on the latest earlier month that still has unfinished
+     work, at the full amount that fits there. It does not close an older
+     month on the way. Nothing is written back. */
+  function monthlyStatements(rows, payments, opts) {
+    opts = opts || {};
+    var covered = payLatestMonth(rows, payments);
+    var ordered = owedJobsInPayOrder(rows, payments, opts);
+    var slicesById = {};
+    covered.slices.forEach(function (slice) {
+      if (!slicesById[slice.jobId]) slicesById[slice.jobId] = [];
+      slicesById[slice.jobId].push({ pay: slice.pay, cents: slice.cents });
+    });
+    var creditParts = covered.credits.map(function (c) { return { pay: c.pay, cents: c.cents }; });
     var rowById = {};
     (rows || []).forEach(function (a) {
       if (!a || a.id == null || a.id === '') return;
@@ -697,7 +737,7 @@
       var ym = monthKeyOf(a.date) || 'undated';
       if (countsTowardOwed(a)) {
         var id = a.id == null || a.id === '' ? '' : String(a.id);
-        var info = id && alloc.byId[id] ? alloc.byId[id] : null;
+        var info = id && covered.byId[id] ? covered.byId[id] : null;
         var share = centsOf(a.me);
         var tip = centsOf(a.tip);
         var owed = info ? info.owedCents : (share + tip);
@@ -1080,16 +1120,16 @@
     return { from: from, to: to };
   }
 
-  /* One set of figures for any date span. Still owed is what the existing
-     oldest-job pour left on jobs dated in the span. Received is money whose
-     own date falls in the span. A full calendar month matches that month's
+  /* One set of figures for any date span. Still owed uses the same
+     one-month check rule as the month sheet. Received is money whose own
+     date falls in the span. A full calendar month matches that month's
      statement. Nothing is written. */
   function periodTotals(rows, payments, from, to, opts) {
     opts = opts || {};
     var span = orderedSpan(from, to);
     from = span.from;
     to = span.to;
-    var alloc = opts.alloc || allocateJobs(rows, payments, opts);
+    var alloc = payLatestMonth(rows, payments);
     var seen = {};
     var jobs = 0, charge = 0, share = 0, salon = 0, tips = 0, toward = 0, left = 0, skipped = 0;
     (rows || []).forEach(function (a) {

@@ -919,7 +919,7 @@ check('a payment on the 4th covers the previous month once', function () {
   assert.strictEqual(YS.monthlyStatements(rows, pays, { today: '2026-12-08' }).dueCents, 1000);
 });
 
-check('a later check fills the older month before it spills into the next', function () {
+check('a later check pays the latest open month and does not finish an older one', function () {
   var early = new Date(2026, 10, 1).getTime();
   function job(id, name, date, me) {
     return { id: id, name: name, date: date, time: '10:00', status: 'done', _src: 'appt', service: 'Cut', me: me, tip: 0, charge: me, doneAt: early };
@@ -928,21 +928,18 @@ check('a later check fills the older month before it spills into the next', func
   var pays = [{ id: 'dec4', amountCents: 12000, date: '2026-12-04', method: 'transfer', createdAt: early + 86400000 * 40, voided: false }];
   var report = YS.monthlyStatements(rows, pays, { today: '2026-12-04' });
   function mo(ym) { return report.months.filter(function (m) { return m.ym === ym; })[0]; }
-  assert.strictEqual(mo('2026-10').status, 'paid');
-  assert.strictEqual(mo('2026-10').applied[0].appliedCents, 10000);
-  assert.strictEqual(mo('2026-11').status, 'partial');
-  assert.strictEqual(mo('2026-11').statusLabel, 'Partly paid');
-  assert.strictEqual(mo('2026-11').applied[0].appliedCents, 2000);
-  assert.strictEqual(mo('2026-11').stillOwedCents, 3000);
-  assert.strictEqual(mo('2026-11').applied[0].earlierCents, 10000);
-  assert.strictEqual(mo('2026-11').broughtForwardCents, 0);
-  assert.strictEqual(mo('2026-11').carriedOutCents, 3000);
+  assert.strictEqual(mo('2026-10').status, 'unpaid');
+  assert.strictEqual(mo('2026-10').stillOwedCents, 10000);
+  assert.strictEqual(mo('2026-11').status, 'paid');
+  assert.strictEqual(mo('2026-11').statusLabel, 'Fully paid');
+  assert.strictEqual(mo('2026-11').applied[0].amountCents, 12000);
+  assert.strictEqual(mo('2026-11').applied[0].appliedCents, 5000);
+  assert.strictEqual(mo('2026-11').applied[0].earlierCents, 0);
+  assert.strictEqual(mo('2026-11').stillOwedCents, 0);
+  assert.strictEqual(mo('2026-12').creditCents, 7000);
   var text = YS.statementText(mo('2026-11'), {});
-  assert.ok(text.indexOf('$20.00 of $120.00') >= 0);
-  assert.ok(text.indexOf('earlier months') >= 0);
-  var sum = 0;
-  report.months.forEach(function (m) { sum += m.appliedCents; });
-  assert.strictEqual(sum, 12000);
+  assert.ok(text.indexOf('$50.00 of $120.00') >= 0);
+  assert.ok(text.indexOf('of this payment covered earlier months') < 0);
   assert.strictEqual(report.dueCents, 3000);
   assert.strictEqual(report.months[report.months.length - 1].carriedOutCents, report.dueCents);
 });
@@ -963,10 +960,10 @@ check('monthly slices follow the existing before-then-oldest-date order', functi
   assert.strictEqual(jobs.byId.nick.bucket, 'before');
   assert.strictEqual(jobs.byId.ronak.state, 'unpaid');
   assert.strictEqual(jobs.byId.ronak.bucket, 'new');
-  assert.strictEqual(mo('2026-11').appliedCents, 1500);
-  assert.strictEqual(mo('2026-10').appliedCents, 0);
-  assert.strictEqual(mo('2026-10').stillOwedCents, 2100);
-  assert.strictEqual(mo('2026-11').broughtForwardCents, 2100);
+  assert.strictEqual(mo('2026-11').appliedCents, 0);
+  assert.strictEqual(mo('2026-10').appliedCents, 1500);
+  assert.strictEqual(mo('2026-10').stillOwedCents, 600);
+  assert.strictEqual(mo('2026-11').broughtForwardCents, 600);
   assert.strictEqual(mo('2026-11').carriedOutCents, jobs.unpaidCents);
 });
 
@@ -1042,9 +1039,14 @@ check('a month shows its own work, the unpaid part from before, and the full che
   ];
   var report = YS.monthlyStatements(rows, pays, { today: '2026-12-09' });
   function mo(ym) { return report.months.filter(function (m) { return m.ym === ym; })[0]; }
-  assert.strictEqual(mo('2026-10').stillOwedCents, 0);
-  assert.strictEqual(mo('2026-11').appliedCents, 19900);
-  assert.strictEqual(mo('2026-11').stillOwedCents, 12200);
+  assert.strictEqual(mo('2026-10').status, 'partial');
+  assert.strictEqual(mo('2026-10').statusLabel, 'Partly paid');
+  assert.strictEqual(mo('2026-10').appliedCents, 26800);
+  assert.strictEqual(mo('2026-10').stillOwedCents, 1300);
+  assert.strictEqual(mo('2026-11').appliedCents, 21200);
+  assert.strictEqual(mo('2026-11').applied[0].amountCents, 21200);
+  assert.strictEqual(mo('2026-11').applied[0].earlierCents, 0);
+  assert.strictEqual(mo('2026-11').stillOwedCents, 10900);
   assert.strictEqual(mo('2026-12').stillOwedCents, 2700);
   assert.strictEqual(report.dueCents, 14900);
   var sheet = YS.payCycles(rows, pays, { today: '2026-12-09', report: report });
@@ -1055,15 +1057,15 @@ check('a month shows its own work, the unpaid part from before, and the full che
   assert.strictEqual(oct.payments.length, 1);
   assert.strictEqual(oct.payments[0].amountCents, 26800);
   assert.strictEqual(oct.payments[0].date, '2026-11-03');
-  assert.strictEqual(oct.stillOwedCents, 0);
-  assert.strictEqual(oct.clearedLaterCents, 1300);
+  assert.strictEqual(oct.stillOwedCents, 1300);
+  assert.strictEqual(oct.clearedLaterCents, 0);
   assert.strictEqual(nov.workCents, 32100);
   assert.strictEqual(nov.carryInCents, 1300);
   assert.strictEqual(nov.carryFrom, 'October 2026');
   assert.strictEqual(nov.payments.length, 1);
   assert.strictEqual(nov.payments[0].amountCents, 21200);
   assert.strictEqual(nov.payments[0].date, '2026-12-04');
-  assert.strictEqual(nov.stillOwedCents, 12200);
+  assert.strictEqual(nov.stillOwedCents, 10900);
   assert.strictEqual(dec.inProgress, true);
   assert.strictEqual(dec.workCents, 2700);
   assert.strictEqual(dec.carryInCents, 0);
@@ -1076,6 +1078,14 @@ check('a month shows its own work, the unpaid part from before, and the full che
   assert.strictEqual(sent.earnedCents, 46100 + 28100 + 31600);
   assert.strictEqual(sent.paidCents, 46100 + 26800 + 21200);
   assert.strictEqual(sent.dueCents, 11700);
+  var plainSheet = YS.monthlyStatements(noTip, pays, { today: '2026-12-09' });
+  function plainMo(ym) { return plainSheet.months.filter(function (m) { return m.ym === ym; })[0]; }
+  assert.strictEqual(plainMo('2026-10').statusLabel, 'Partly paid');
+  assert.strictEqual(plainMo('2026-10').stillOwedCents, 1300);
+  assert.strictEqual(plainMo('2026-11').appliedCents, 21200);
+  assert.strictEqual(plainMo('2026-11').stillOwedCents, 10400);
+  assert.ok(YS.statementText(plainMo('2026-11'), {}).indexOf('$199.00') < 0);
+  assert.strictEqual(plainMo('2026-10').stillOwedCents + plainMo('2026-11').stillOwedCents, sent.dueCents);
 });
 
 if (failed) {
