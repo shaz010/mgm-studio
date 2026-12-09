@@ -31,6 +31,14 @@ test('tapping the previous month lists its jobs and the full check', async ({ pa
   expect(glance).toContain('December work');
   expect(glance).toContain('$27.00');
   expect(await page.locator('#mgmOwed').innerText()).toContain('$117.00');
+  const october = await page.locator('#stmtList .pay-row', { hasText: 'October 2026' }).innerText();
+  expect(october).toContain('Partly paid');
+  expect(october).toContain('Still owed $13.00');
+  expect(october).not.toContain('Fully paid');
+  const novemberRow = await page.locator('#stmtList .pay-row', { hasText: 'November 2026' }).innerText();
+  expect(novemberRow).toContain('Paid $212.00');
+  expect(novemberRow).toContain('Still owed $104.00');
+  expect(novemberRow).not.toContain('$199.00');
   await expect(page.locator('#mgmSplit')).toBeHidden();
   await expect(page.locator('#totMonthList .tot-month')).toHaveCount(0);
   await page.locator('#monthGlance [data-paymonth="2026-11"]').click();
