@@ -250,5 +250,4 @@ test('every viewer stays inside the phone in portrait and landscape', async ({ b
     await assertFits(salon, '#authOv', 'sign-in ' + orient.name);
   }
   await salonContext.close();
-  await browser.close();
 });

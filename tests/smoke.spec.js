@@ -684,8 +684,9 @@ test('a monthly statement totals one month and a later payment is counted once',
   expect(novHero).toContain('$0.00');
   await page.evaluate(function () { setTotPeriod('today'); });
   const todayHero = await page.locator('#totHero').innerText();
+  const todayLabel = await page.evaluate(function () { return spokenDay(localToday()); });
   expect(todayHero).toContain('Today');
-  expect(todayHero).toContain('Dec 8, 2026');
+  expect(todayHero).toContain(todayLabel);
   expect(todayHero).toContain('Done jobs');
   await page.evaluate(function () {
     document.getElementById('totFrom').value = '2026-10-06';
