@@ -2907,13 +2907,6 @@ function renderMgm(){
   try{renderNeedsClose();}catch(e){}
   try{renderMonthStatements();}catch(e){}
   try{renderMonthGlance(_stmtReport, earnedC, bal);}catch(e){}
-  if($('splitNote')&&YS.payCycles){
-    var _sheet=YS.payCycles(data, loadPayments(), {today:localToday(), report:_stmtReport, settlements:loadSettlements()});
-    var _open=(_sheet.months||[]).filter(function(m){return m.inProgress;})[0];
-    if(_open){
-      $('splitNote').textContent+=' Due now, finished months only, is '+moneyLabel(_sheet.dueNowCents)+'. '+_open.title.split(' ')[0]+' so far '+moneyLabel(_open.workCents)+' is paid next month.';
-    }
-  }
   renderPeriodTotals();
   var openPast=(data||[]).some(function(a){return YS.needsClosing(a);});
   if(!splitOn){
@@ -3277,18 +3270,11 @@ function renderPeriodTotals(){
   var breakdown=YS.periodBreakdown(data, loadPayments(), range.from, range.to, totOpts());
   var t=breakdown.totals;
   var title=_totKey==='all'?'All time':(_totKey==='today'?'Today':(_totKey==='week'?'This week':(_totKey==='month'?'This month':(_totKey.indexOf('ym:')===0?fmtMonth(_totKey.slice(3)):'These dates'))));
-  var practical='';
-  if((_totKey==='all'||_totKey==='month')&&YS.payCycles){
-    var sheet=YS.payCycles(data, loadPayments(), {today:localToday(), report:_stmtReport, settlements:loadSettlements()});
-    var open=(sheet.months||[]).filter(function(m){return m.inProgress;})[0];
-    practical='<div class="glance-row still"><span>Due now</span><b>'+moneyLabel(sheet.dueNowCents)+'</b></div>';
-    if(open)practical+='<div class="glance-row"><span>In progress · paid next month</span><b>'+moneyLabel(open.workCents)+'</b></div>';
-    practical+='<div class="glance-paidfrom">Due now is finished months only. This month is not included.</div>';
-  }
-  box.innerHTML='<section class="glance-card now" id="totHero"><div class="glance-kicker">Totals</div><div class="glance-title">'+esc(title)+'</div><div class="glance-range">'+esc(rangeLabel(range.from, range.to))+'</div>'+practical+totRows(t)+totSkipNote(t)+'</section>';
+  box.innerHTML='<section class="glance-card now" id="totHero"><div class="glance-kicker">Totals</div><div class="glance-title">'+esc(title)+'</div><div class="glance-range">'+esc(rangeLabel(range.from, range.to))+'</div>'+totRows(t)+totSkipNote(t)+'</section>';
   var list=$('totMonthList');
+  var parts=breakdown.months||[];
   if(list){
-    list.innerHTML=(breakdown.months||[]).map(function(m, i){
+    list.innerHTML=parts.length<2?'':parts.map(function(m, i){
       return '<section class="tot-month'+(i%2?' alt':'')+'"><div class="glance-title">'+esc(fmtMonth(m.ym))+'</div><div class="glance-range">'+esc(rangeLabel(m.from, m.to))+'</div>'+totRows(m.totals)+'</section>';
     }).join('');
   }
@@ -3514,11 +3500,7 @@ function renderMonthGlance(report, earnedC, bal){
   var sheet=YS.payCycles?YS.payCycles(data, loadPayments(), {today:localToday(), report:report, settlements:loadSettlements()}):{months:[], dueNowCents:0};
   var prev=findCycle(sheet, prevKey);
   var now=findCycle(sheet, nowKey);
-  var due=sheet.dueNowCents||0;
-  var through=prev&&prev.title?prev.title:fmtMonth(prevKey);
-  box.innerHTML=glanceCard(prev, 'prev')
-    +glanceCard(now, 'now')
-    +'<section class="glance-card all"><div class="glance-kicker">Due now</div><div class="glance-title">Through '+esc(through)+'</div><div class="glance-range">Finished months only. This month is paid next time.</div><div class="glance-row still"><span>Still owed</span><b>'+moneyLabel(Math.abs(due))+'</b></div>'+(due<0?'<div class="glance-paidfrom">Credit</div>':'')+'</section>';
+  box.innerHTML=glanceCard(prev, 'prev')+glanceCard(now, 'now');
   if($('mgmRange'))$('mgmRange').textContent=span;
   if($('mgmSideRange'))$('mgmSideRange').textContent=span;
   if($('earnedRange'))$('earnedRange').textContent=span;
@@ -5399,7 +5381,7 @@ try{ maybeShowTradePicker(); }catch(e){ console.error('tradePicker failed:',e); 
 try{ applyName();var _cn=document.getElementById('cfgName');if(_cn)_cn.value=getName(); }catch(e){ console.error('applyName failed:',e); }
 
 /* live-session update check — version poll that rides the network-first SW (no swipe-kill needed) */
-var VERSION='app v2.78 · each month on its own';
+var VERSION='app v2.79 · tap the month';
 /* ===== In-app confirm (native confirm() silently fails in iOS PWA / WKWebView) ===== */
 var _cpCfFn=null,_cpCfNo=null;
 function askConfirm(msg,onYes,opts){

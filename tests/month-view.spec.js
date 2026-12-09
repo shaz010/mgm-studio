@@ -33,8 +33,10 @@ test('tapping the previous month lists its jobs and the full check', async ({ pa
   expect(glance).toContain('In progress');
   expect(glance).toContain('December work');
   expect(glance).toContain('$27.00');
-  expect(glance.toLowerCase()).toContain('due now');
+  expect(glance).not.toContain('Finished months only');
   expect(glance).not.toContain('$199.00');
+  await expect(page.locator('#totMonthList .tot-month')).toHaveCount(0);
+  expect(await page.locator('#totHero').innerText()).not.toContain('Due now');
   await page.locator('#monthGlance [data-paymonth="2026-11"]').click();
   const open = await page.locator('#monthGlance [data-paymonth="2026-11"]').innerText();
   expect(open).toContain('Ronak');

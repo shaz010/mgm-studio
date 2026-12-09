@@ -642,8 +642,7 @@ test('a monthly statement totals one month and a later payment is counted once',
   expect(glance).toContain('Fully paid');
   expect(glance).toContain('In progress');
   expect(glance).toContain('December work');
-  expect(glance.toLowerCase()).toContain('due now');
-  expect(glance).toContain('Finished months only');
+  expect(glance).not.toContain('Finished months only');
   const side = await page.locator('#mgmSideRange').innerText();
   expect(side).toContain('Oct 2, 2026');
   expect(side).not.toContain('Not tied');
@@ -661,6 +660,8 @@ test('a monthly statement totals one month and a later payment is counted once',
   expect(hero).toContain('Tips through the salon');
   expect(hero).toContain('Still owed for this work');
   expect(hero).toContain('$10.00');
+  expect(hero).not.toContain('Due now');
+  await expect(page.locator('#totMonthList .tot-month')).toHaveCount(0);
   await expect(page.locator('#totSeg button[data-tot="all"]')).toHaveCount(1);
   await expect(page.locator('#totSeg button[data-tot="today"]')).toHaveCount(1);
   await expect(page.locator('#totMonthSeg button[data-ym="2026-11"]')).toHaveCount(1);
@@ -669,6 +670,8 @@ test('a monthly statement totals one month and a later payment is counted once',
   expect(all).toContain('All time');
   expect(all).toContain('$262.00');
   expect(all).toContain('$10.00');
+  expect(all).not.toContain('Due now');
+  await expect(page.locator('#totMonthList .tot-month')).toHaveCount(3);
   const grand = await page.locator('#auditGrand').innerText();
   expect(grand).toContain('Earned $262.00');
   expect(grand).toContain('Still owed $10.00');
