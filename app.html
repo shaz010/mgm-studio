@@ -1963,6 +1963,7 @@ body.wit-on #witBanner{display:inline-flex;align-items:center;justify-content:ce
           <div><label>From <input id="totFrom" type="date"></label></div>
           <div><label>To <input id="totTo" type="date"></label></div>
           <div class="pay-wide"><button class="btn-paid-main" type="button" onclick="applyCustomTotals()">Use these dates</button></div>
+          <div class="audit-status" id="totStatus"></div>
         </div>
         <div id="totPanel"></div>
         <div id="totMonthList" class="tot-months"></div>
@@ -2887,7 +2888,8 @@ function renderMgm(){
   var pays=loadPayments();
   var bal=YS.runningBalance(earnedC,pays);
   var due=bal.dueCents;
-  var splitOn=renderOwedSplit(pays, due, bal);
+  var splitOn=false;
+  try{splitOn=renderOwedSplit(pays, due, bal);}catch(e){}
   if(document.getElementById('oTotal')){
     $('oSalon').textContent=moneyLabel(uChargeC-uMeC);
     $('oMe').textContent=moneyLabel(uMeC);
@@ -2897,9 +2899,9 @@ function renderMgm(){
   var osp=$('oSalonPct'),omp=$('oMePct');
   if(osp)osp.textContent='salon share';
   if(omp)omp.textContent='your share';
-  renderNeedsClose();
-  renderMonthStatements();
-  renderMonthGlance(_stmtReport, earnedC, bal);
+  try{renderNeedsClose();}catch(e){}
+  try{renderMonthStatements();}catch(e){}
+  try{renderMonthGlance(_stmtReport, earnedC, bal);}catch(e){}
   renderPeriodTotals();
   var openPast=(data||[]).some(function(a){return YS.needsClosing(a);});
   if(!splitOn){
@@ -3202,29 +3204,50 @@ function setTotPeriod(key, ym){
   setTotDates(from, to);
   renderPeriodTotals();
 }
-function applyCustomTotals(){
-  _totKey='custom';
-  var from=$('totFrom')&&$('totFrom').value||'';
-  var to=$('totTo')&&$('totTo').value||from;
+function typedDatePair(fromId, toId){
+  var from=$(fromId)&&$(fromId).value||'';
+  var to=$(toId)&&$(toId).value||'';
+  if(from&&!to)to=from;
+  if(!from&&to)from=to;
   if(from&&to&&to<from){var s=from;from=to;to=s;}
-  setTotDates(from, to);
-  renderPeriodTotals();
+  return {from:from,to:to};
 }
-function applyAuditRange(){
+function sayRange(text){
+  if($('auditStatus'))$('auditStatus').textContent=text||'';
+  if($('totStatus'))$('totStatus').textContent=text||'';
+}
+function revealEl(id){
+  var el=$(id);if(!el||!el.scrollIntoView)return;
+  try{el.scrollIntoView({block:'start'});}catch(e){try{el.scrollIntoView(true);}catch(e2){}}
+}
+function applyTypedRange(fromId, toId, scrollId){
+  var pair=typedDatePair(fromId, toId);
+  if(!pair.from){
+    sayRange('Pick a From date, a To date, or both.');
+    revealEl(scrollId);
+    return;
+  }
+  _totInit=true;
   _totKey='custom';
-  var from=$('auditFrom')&&$('auditFrom').value||'';
-  var to=$('auditTo')&&$('auditTo').value||from;
-  if(from&&to&&to<from){var s=from;from=to;to=s;}
-  setTotDates(from, to);
+  setTotDates(pair.from, pair.to);
   renderPeriodTotals();
+  sayRange('Showing '+rangeLabel(pair.from, pair.to));
+  revealEl(scrollId);
 }
+function applyCustomTotals(){applyTypedRange('totFrom','totTo','totalsCard');}
+function applyAuditRange(){applyTypedRange('auditFrom','auditTo','auditCard');}
 function renderPeriodTotals(){
   var box=$('totPanel');if(!box||!window.YS||!YS.periodBreakdown)return;
   if(!_totInit){
     _totInit=true;
-    var start=YS.periodBounds('month', new Date());
-    _totKey='month';
-    setTotDates(start.from, start.to);
+    var existing=currentTotRange();
+    if(!existing.from){
+      var start=YS.periodBounds('month', new Date());
+      _totKey='month';
+      setTotDates(start.from, start.to);
+    }else if(_totKey==='month'){
+      _totKey='custom';
+    }
   }
   var seg=$('totSeg');
   if(seg){
@@ -5314,7 +5337,7 @@ try{ maybeShowTradePicker(); }catch(e){ console.error('tradePicker failed:',e); 
 try{ applyName();var _cn=document.getElementById('cfgName');if(_cn)_cn.value=getName(); }catch(e){ console.error('applyName failed:',e); }
 
 /* live-session update check — version poll that rides the network-first SW (no swipe-kill needed) */
-var VERSION='app v2.76 · sheets stay on the screen';
+var VERSION='app v2.77 · show the dates you picked';
 /* ===== In-app confirm (native confirm() silently fails in iOS PWA / WKWebView) ===== */
 var _cpCfFn=null,_cpCfNo=null;
 function askConfirm(msg,onYes,opts){
