@@ -750,6 +750,26 @@ test('a monthly statement totals one month and a later payment is counted once',
   expect(plain).toContain('$212.00 of $212.00 applied here');
   expect(plain).toContain('Brought forward');
   expect(plain).not.toContain('Dana');
+  const sheetInk = await page.locator('#stmtPaper .inv-tbl td').first().evaluate(function (el) {
+    var cell = getComputedStyle(el);
+    var head = getComputedStyle(el.closest('table').querySelector('th'));
+    return { bg: cell.backgroundColor, color: cell.color, thBg: head.backgroundColor, thColor: head.color };
+  });
+  expect(sheetInk.bg).toBe('rgb(10, 10, 14)');
+  expect(sheetInk.color).toBe('rgb(242, 243, 248)');
+  expect(sheetInk.thBg).toBe('rgb(18, 18, 28)');
+  expect(sheetInk.thColor).toBe('rgb(143, 227, 255)');
+  const heads = await page.locator('#stmtPaper .inv-tbl th').evaluateAll(function (els) {
+    return els.map(function (el) {
+      var range = document.createRange();
+      range.selectNodeContents(el);
+      return { text: el.innerText, lines: range.getClientRects().length, over: el.scrollWidth > el.clientWidth + 1 };
+    });
+  });
+  heads.slice(0, 3).forEach(function (head) {
+    expect(head.lines, head.text).toBe(1);
+    expect(head.over, head.text).toBe(false);
+  });
   await page.locator('#statementModal .modal-close').click();
   await page.evaluate(function () { if (window.closeCPPicker) closeCPPicker(); });
   await page.locator('#stmtList button[data-stmt="2026-12"]').click();
@@ -761,7 +781,17 @@ test('a monthly statement totals one month and a later payment is counted once',
   expect(decPlain).toContain('November 2026');
   expect(decPlain).not.toContain('$212.00 of $212.00 applied here');
   expect(decPaper).toContain('Not added again');
-  await page.evaluate(function () { showTab('hist'); });
+  await page.evaluate(function () { closeStatement(); openExport('2026-11'); });
+  const invoiceInk = await page.locator('#invoicePreview .inv-tbl td').nth(1).evaluate(function (el) {
+    var cell = getComputedStyle(el);
+    var head = getComputedStyle(el.closest('table').querySelector('th'));
+    return { bg: cell.backgroundColor, color: cell.color, thBg: head.backgroundColor, thColor: head.color };
+  });
+  expect(invoiceInk.bg).toBe('rgb(10, 10, 14)');
+  expect(invoiceInk.color).toBe('rgb(242, 243, 248)');
+  expect(invoiceInk.thBg).toBe('rgb(18, 18, 28)');
+  expect(invoiceInk.thColor).toBe('rgb(143, 227, 255)');
+  await page.evaluate(function () { closeExport(); showTab('hist'); });
   const hist = (await page.locator('#tableView').innerText()).toLowerCase();
   expect(hist).toContain('paid / settled');
   expect(hist).toContain('salon still owes me');
