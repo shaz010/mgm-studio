@@ -2893,8 +2893,14 @@ function renderMgm(){
   var pays=loadPayments();
   var bal=YS.runningBalance(earnedC,pays);
   var due=bal.dueCents;
-  var splitOn=false;
-  try{splitOn=renderOwedSplit(pays, due, bal);}catch(e){}
+  var finished=YS.finishedMonthsDue?YS.finishedMonthsDue(data, pays, {today:localToday()}):{dueCents:due};
+  var showDue=finished.dueCents;
+  if($('mgmSplit'))$('mgmSplit').style.display='none';
+  if($('mgmPrev'))$('mgmPrev').style.display='none';
+  if($('balRows'))$('balRows').style.display='none';
+  if($('mgmTotalLine'))$('mgmTotalLine').style.display='none';
+  if($('balLine'))$('balLine').style.display='none';
+  if($('mgmSingle'))$('mgmSingle').style.display='';
   if(document.getElementById('oTotal')){
     $('oSalon').textContent=moneyLabel(uChargeC-uMeC);
     $('oMe').textContent=moneyLabel(uMeC);
@@ -2908,22 +2914,15 @@ function renderMgm(){
   try{renderMonthStatements();}catch(e){}
   try{renderMonthGlance(_stmtReport, earnedC, bal);}catch(e){}
   renderPeriodTotals();
-  var openPast=(data||[]).some(function(a){return YS.needsClosing(a);});
-  if(!splitOn){
-    if(due<0){
-      $('mgmSubtext').textContent='Credit — the salon has paid this much ahead';
-      if($('mgmNextDue'))$('mgmNextDue').textContent='Credit';
-    }else if(due===0){
-      $('mgmSubtext').textContent=openPast?'You are square — past appointments still need closing':'You are square';
-      if($('mgmNextDue'))$('mgmNextDue').textContent='Square';
-    }else{
-      $('mgmSubtext').textContent='Still due from Done work';
-      if($('mgmNextDue'))$('mgmNextDue').textContent='Still due';
-    }
-  }else if($('mgmNextDue')){
-    $('mgmNextDue').textContent=due<0?'Credit':moneyLabel(due);
-  }
-  fillPayDefault(due);
+  var throughYm=shiftYM(String(localToday()).slice(0,7),-1);
+  var throughTxt='Through '+fmtMonth(throughYm);
+  if($('mgmOwed'))$('mgmOwed').textContent=moneyLabel(showDue);
+  if($('mgmRange'))$('mgmRange').textContent=throughTxt;
+  if($('mgmSideRange'))$('mgmSideRange').textContent=throughTxt;
+  if($('mgmSubtext'))$('mgmSubtext').textContent=showDue<0?'Credit — the salon has paid this much ahead':'Finished months. This month is not included.';
+  if($('mgmNextDue'))$('mgmNextDue').textContent=showDue<0?'Credit':moneyLabel(showDue);
+  if($('mgmRule'))$('mgmRule').textContent='Finished months, minus each check in full. This month is paid next time.';
+  fillPayDefault(showDue);
   renderPayPeriod(pays);
   renderPayList(pays);
   renderSettlements(pays);
@@ -3458,18 +3457,15 @@ function cycleSummary(c){
   if(!c)return '';
   var short=(c.title||'').split(' ')[0]||c.title;
   var html='<div class="glance-row"><span>'+esc(short)+' work</span><b>'+moneyLabel(c.workCents)+'</b></div>';
-  if(!c.inProgress&&c.carryInCents>0)html+='<div class="glance-row"><span>Unpaid from '+esc((c.carryFrom||'the month before').split(' ')[0])+'</span><b>'+moneyLabel(c.carryInCents)+'</b></div>';
-  (c.payments||[]).forEach(function(p){
-    html+='<div class="glance-paidfrom">Paid from '+esc(spokenDay(p.date))+' · '+moneyLabel(p.amountCents)+'</div>';
-  });
-  if(c.inProgress){
-    html+='<div class="glance-paidfrom">In progress · paid next month. Not in the amount due now.</div>';
-  }else{
-    if(c.clearedLaterCents>0)html+='<div class="glance-paidfrom">Paid later '+moneyLabel(c.clearedLaterCents)+'</div>';
-    html+='<div class="glance-row still"><span>Still owed</span><b>'+moneyLabel(c.stillOwedCents)+'</b></div>';
-    html+='<div class="glance-status '+(c.status||'none')+'">'+esc(c.statusLabel||'')+'</div>';
-  }
+  if(c.inProgress)html+='<div class="glance-paidfrom">In progress · paid next month.</div>';
   return html;
+}
+function paymentsInMonth(ym){
+  return loadPayments().filter(function(p){
+    if(!p||p.voided)return false;
+    var n=Math.round(+p.amountCents);
+    return isFinite(n)&&n>0&&String(p.date||'').slice(0,7)===ym;
+  }).sort(function(a,b){return String(a.date||'').localeCompare(String(b.date||''))||String(a.id||'').localeCompare(String(b.id||''));});
 }
 function cycleDetail(c){
   if(!c||_openYm!==c.ym)return '';
@@ -3479,8 +3475,9 @@ function cycleDetail(c){
   jobs.forEach(function(job){
     html+='<div class="month-job"><b>'+esc(spokenDay(job.date)||job.date||'No date')+'</b> · '+esc(job.name||'Client')+'<div>Share '+moneyLabel(job.shareCents)+' · Tip '+moneyLabel(job.tipCents)+' · Earned '+moneyLabel(job.owedCents)+'</div></div>';
   });
-  if(!(c.payments||[]).length)html+='<div class="month-job">No salon payment for this month.</div>';
-  (c.payments||[]).forEach(function(p){
+  var pays=paymentsInMonth(c.ym);
+  if(!pays.length)html+='<div class="month-job">No salon payment in this month.</div>';
+  pays.forEach(function(p){
     html+='<div class="month-job"><b>'+esc(spokenDay(p.date))+'</b> · Salon payment<div>'+moneyLabel(p.amountCents)+(p.note?(' · '+esc(p.note)):'')+'</div></div>';
   });
   html+='</div>';
@@ -5381,7 +5378,7 @@ try{ maybeShowTradePicker(); }catch(e){ console.error('tradePicker failed:',e); 
 try{ applyName();var _cn=document.getElementById('cfgName');if(_cn)_cn.value=getName(); }catch(e){ console.error('applyName failed:',e); }
 
 /* live-session update check — version poll that rides the network-first SW (no swipe-kill needed) */
-var VERSION='app v2.79 · tap the month';
+var VERSION='app v2.80 · the balance he shows the salon';
 /* ===== In-app confirm (native confirm() silently fails in iOS PWA / WKWebView) ===== */
 var _cpCfFn=null,_cpCfNo=null;
 function askConfirm(msg,onYes,opts){

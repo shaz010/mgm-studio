@@ -974,6 +974,25 @@
     return { months: cycles, dueNowCents: dueNow, openKey: openKey || '' };
   }
 
+  /* What he shows the salon. Finished months only: every Done job before
+     the current calendar month, minus every live payment at its full amount.
+     The open month is paid next time, so its jobs are not in this number.
+     Nothing is written, and a tip that is stored is still counted. */
+  function finishedMonthsDue(rows, payments, opts) {
+    opts = opts || {};
+    var openKey = monthKeyOf(opts.today || '');
+    var earned = 0;
+    (rows || []).forEach(function (a) {
+      if (!countsTowardOwed(a)) return;
+      var ym = monthKeyOf(a.date);
+      if (!ym) return;
+      if (openKey && ym >= openKey) return;
+      earned += centsOf(a.me) + centsOf(a.tip);
+    });
+    var paid = sumPaymentCents(payments);
+    return { earnedCents: earned, paidCents: paid, dueCents: earned - paid, openKey: openKey || '' };
+  }
+
   function statementText(month, meta) {
     if (!month) return '';
     meta = meta || {};
@@ -1957,6 +1976,7 @@
     allocateJobs: allocateJobs,
     monthlyStatements: monthlyStatements,
     payCycles: payCycles,
+    finishedMonthsDue: finishedMonthsDue,
     statementText: statementText,
     periodTotals: periodTotals,
     periodBreakdown: periodBreakdown,

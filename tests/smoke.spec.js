@@ -407,9 +407,8 @@ test('the client repair leaves one of each person and $287 owed', async ({ page 
   await page.waitForTimeout(400);
   const owed = await page.locator('#mgmOwed, #mgmSplitTotal, #rowDue, body').first().innerText();
   const body = await page.locator('body').innerText();
-  expect(body).toContain('$83.00');
-  expect(body).toContain('$204.00');
   expect(body).toContain('$287.00');
+  expect(body).toContain('$268.00');
   expect(errors).toEqual([]);
 });
 
@@ -637,15 +636,16 @@ test('a monthly statement totals one month and a later payment is counted once',
   expect(glance).toContain('December 2026');
   expect(glance).toContain('Dec 1 – Dec 31, 2026');
   expect(glance).toContain('November work');
-  expect(glance).toContain('Paid from Dec 4, 2026');
   expect(glance).toContain('$212.00');
-  expect(glance).toContain('Fully paid');
   expect(glance).toContain('In progress');
   expect(glance).toContain('December work');
-  expect(glance).not.toContain('Finished months only');
+  expect(glance).not.toContain('Unpaid from October');
+  expect(glance).not.toContain('Paid later');
   const side = await page.locator('#mgmSideRange').innerText();
-  expect(side).toContain('Oct 2, 2026');
+  expect(side).toContain('Through November 2026');
   expect(side).not.toContain('Not tied');
+  expect(await page.locator('#mgmOwed').innerText()).toContain('$0.00');
+  await expect(page.locator('#mgmSplit')).toBeHidden();
   const earnedWhen = await page.locator('#earnedRange').innerText();
   expect(earnedWhen).toContain('Oct 2, 2026 – Dec 2, 2026');
   const order = await page.evaluate(function () {
@@ -712,8 +712,8 @@ test('a monthly statement totals one month and a later payment is counted once',
   const november = await page.locator('.month-item', { hasText: 'November 2026' }).innerText();
   expect(november).toContain('Nov 1 – Nov 30, 2026');
   expect(november).toContain('November work');
-  expect(november).toContain('Paid from Dec 4, 2026');
   expect(november).toContain('$212.00');
+  expect(november).not.toContain('Unpaid from');
   const opened = await page.locator('#monthGlance [data-paymonth="2026-11"]').innerText();
   expect(opened).toContain('June');
   expect(opened).toContain('Share');

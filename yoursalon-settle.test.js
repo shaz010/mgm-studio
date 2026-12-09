@@ -1069,6 +1069,13 @@ check('a month shows its own work, the unpaid part from before, and the full che
   assert.strictEqual(dec.carryInCents, 0);
   assert.strictEqual(sheet.dueNowCents, 12200);
   assert.strictEqual(nov.jobs[0].tipCents, 500);
+  var plain = YS.finishedMonthsDue(rows, pays, { today: '2026-12-09' });
+  assert.strictEqual(plain.dueCents, 12200);
+  var noTip = rows.map(function (r) { return r.id === 'nov' ? Object.assign({}, r, { tip: 0 }) : r; });
+  var sent = YS.finishedMonthsDue(noTip, pays, { today: '2026-12-09' });
+  assert.strictEqual(sent.earnedCents, 46100 + 28100 + 31600);
+  assert.strictEqual(sent.paidCents, 46100 + 26800 + 21200);
+  assert.strictEqual(sent.dueCents, 11700);
 });
 
 if (failed) {

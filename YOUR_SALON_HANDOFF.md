@@ -299,4 +299,6 @@ The extra copies on Salon owes me are gone. Totals for a single span, such as Th
 
 Tapping Previous month still opens that month inside the card: each finished job, each salon payment at the full amount, that month’s work, anything unpaid from the month before, and what is still owed. Tap again to close it. This month does the same and stays labeled in progress.
 
-Earnings `app v2.79 · tap the month` and service worker `yoursalon-v108` are in this pull request, on top of the Show this date fix. They are not on `main` until Shahbaz says to merge.
+The split lines are off the month card. Tapping Previous month lists that month’s finished jobs and the checks dated in that month, each at the full amount. It does not say unpaid from the month before, paid later, or that $199 of the $212 landed on November. Salon owes me is the simple balance: finished months’ work, minus every check in full. The month that is still going is not in that number. On the statement he already sent, with no $5 tip, that is $117. If Ronak’s $5 tip is in the saved jobs, the same sum is $122. The tip is not removed from the data. The older “still owed from before Dec 4” card is hidden, because it showed a different number ($149 on the sample, which folded in December). Settlements stay on their own card. The gold Salon owes me box remains, and it shows this simple balance.
+
+Earnings `app v2.80 · the balance he shows the salon` and service worker `yoursalon-v109` are in this pull request, on top of the Show this date fix. They are not on `main` until Shahbaz says to merge.
