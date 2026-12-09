@@ -871,30 +871,30 @@ body.theme-light .mgm-rule{color:#4a6288}
 }
 .inv-header{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:18px;padding-bottom:16px;border-bottom:2.5px solid #111}
 .inv-from-name{font-size:19px;font-weight:700;color:#111;margin-bottom:4px}
-.inv-from-detail{font-size:11px;color:#555;line-height:1.8}
-.inv-to{text-align:right;font-size:12px;color:#444}
-.inv-to-label{font-size:10px;color:#999;text-transform:uppercase;letter-spacing:.5px;margin-bottom:3px}
+.inv-from-detail{font-size:11px;color:#333;line-height:1.8}
+.inv-to{text-align:right;font-size:12px;color:#222}
+.inv-to-label{font-size:10px;color:#333;text-transform:uppercase;letter-spacing:.5px;margin-bottom:3px}
 .inv-to-salon{font-size:15px;font-weight:700;color:#111}
 .inv-meta{display:flex;justify-content:space-between;margin-bottom:18px;padding:11px 16px;background:#f5f5f5;border-radius:8px;flex-wrap:wrap;gap:10px}
 .inv-meta-item{text-align:center}
-.inv-meta-lbl{font-size:10px;color:#999;text-transform:uppercase;letter-spacing:.4px;margin-bottom:3px}
-.inv-meta-val{font-size:13px;font-weight:700;color:#222}
-.inv-tbl{width:100%;border-collapse:collapse;font-size:12px;margin-bottom:16px}
+.inv-meta-lbl{font-size:10px;color:#333;text-transform:uppercase;letter-spacing:.4px;margin-bottom:3px}
+.inv-meta-val{font-size:13px;font-weight:700;color:#111}
+.inv-tbl{width:100%;border-collapse:collapse;font-size:12px;margin-bottom:16px;background:#fff;color:#1a1a1a}
 .inv-tbl th{padding:8px 10px;background:#111;color:#fff;font-weight:600;text-align:left;font-size:11px}
 .inv-tbl th.r,.inv-tbl td.r{text-align:right}
-.inv-tbl td{padding:8px 10px;border-bottom:0.5px solid #ececec}
+.inv-tbl td{padding:8px 10px;border-bottom:0.5px solid #e4e4e4;background:#fff;color:#1a1a1a}
 .inv-totals{border-top:2px solid #111;padding-top:13px}
-.inv-total-row{display:flex;justify-content:space-between;font-size:12px;color:#666;margin-bottom:6px}
+.inv-total-row{display:flex;justify-content:space-between;font-size:12px;color:#222;margin-bottom:6px}
 .inv-total-row.final{font-size:17px;font-weight:700;color:#111;margin-top:8px;padding-top:8px;border-top:0.5px solid #ddd}
-.inv-note{margin-top:14px;padding:10px 13px;background:#fffbeb;border-radius:6px;font-size:11px;color:#854d0e;border:0.5px solid #fde68a}
-.inv-footer{margin-top:14px;text-align:center;font-size:10px;color:#bbb;padding-top:10px;border-top:0.5px solid #eee}
+.inv-note{margin-top:14px;padding:10px 13px;background:#fffbeb;border-radius:6px;font-size:11px;color:#6a3d08;border:0.5px solid #fde68a}
+.inv-footer{margin-top:14px;text-align:center;font-size:10px;color:#333;padding-top:10px;border-top:0.5px solid #ddd}
+.stmt-ref{margin-top:14px;padding-top:10px;border-top:1px solid #ddd;font-size:11px;color:#333}
 .btn-print{width:100%;padding:13px;background:var(--gold);border:none;border-radius:9px;color:#000;font-size:14px;font-weight:700;cursor:pointer;margin-top:16px;display:flex;align-items:center;justify-content:center;gap:8px}
 .btn-print:hover{opacity:.88}
+.stmt-ref div{margin-top:3px}
 .stmt-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
 .stmt-actions .btn-print{width:auto;flex:1;margin-top:0;min-width:120px}
 .stmt-plain{width:100%;min-height:120px;margin-top:10px;font-size:12px;line-height:1.45;font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
-.stmt-ref{margin-top:14px;padding-top:10px;border-top:1px solid #eee;font-size:11px;color:#777}
-.stmt-ref div{margin-top:3px}
 .stmt-status{min-height:18px;margin-top:8px;font-size:12px;color:#9ad}
 
 /* SPINNER */
@@ -1149,6 +1149,15 @@ body.theme-noir .mgm-hero{border:1px solid transparent!important;background:line
 body.theme-noir .mgm-owed-lbl{color:#8fe3ff!important;text-shadow:0 0 8px rgba(103,232,249,.3)}
 body.theme-noir .mgm-owed-val{background:linear-gradient(110deg,#67e8f9,#a78bfa,#f5a8ff,#67e8f9);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent!important;text-shadow:none}
 body.theme-noir .btn-paid-main,body.theme-noir .btn-mark-paid{background:#04140b!important;border:1px solid #2a6a3a!important;color:#7cf0a0!important;box-shadow:0 0 10px rgba(93,219,124,.2)!important}
+/* Proof and invoices are white paper. Noir must not paint their tables black. */
+body.theme-noir .invoice-preview table,
+body.theme-noir .invoice-preview thead,
+body.theme-noir .invoice-preview thead tr,
+body.theme-noir .invoice-preview tbody,
+body.theme-noir .invoice-preview tbody tr,
+body.theme-noir .invoice-preview tbody tr:hover,
+body.theme-noir .invoice-preview td{background:#fff!important;border-color:#e4e4e4!important;color:#1a1a1a}
+body.theme-noir .invoice-preview .inv-tbl th{background:#1a1a1a!important;color:#fff!important;border-color:#1a1a1a!important}
 .svc-trade-label{display:inline-flex;align-items:center;gap:7px;font-size:13px;font-weight:800;letter-spacing:.3px;color:var(--gold);padding:7px 14px;border:1.5px solid var(--gold-border);border-radius:20px;background:var(--gold-dim);min-width:0;max-width:100%;overflow:hidden}
 .svc-trade-label i{font-size:15px}
 .svc-trade-row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;width:100%;max-width:100%}
@@ -3623,12 +3632,12 @@ function printStatement(){
     +fitPrintCss()+'*{box-sizing:border-box;margin:0;padding:0}body{font-family:-apple-system,BlinkMacSystemFont,Segoe UI,sans-serif;padding:28px;color:#1a1a1a;max-width:720px;margin:0 auto}'
     +'.inv-header{display:flex;justify-content:space-between;margin-bottom:16px;padding-bottom:12px;border-bottom:2px solid #111}'
     +'.inv-from-name{font-size:20px;font-weight:700}.inv-from-detail{font-size:12px;color:#555;line-height:1.6}'
-    +'.inv-to{text-align:right}.inv-to-label{font-size:10px;color:#999;text-transform:uppercase}.inv-to-salon{font-size:16px;font-weight:700}'
+    +'.inv-to{text-align:right}.inv-to-label{font-size:10px;color:#333;text-transform:uppercase}.inv-to-salon{font-size:16px;font-weight:700}'
     +'.inv-meta{display:flex;justify-content:space-between;gap:8px;margin:12px 0;padding:10px;background:#f5f5f5;border-radius:8px}'
-    +'.inv-meta-lbl{font-size:10px;color:#888;text-transform:uppercase}.inv-meta-val{font-size:14px;font-weight:700}'
+    +'.inv-meta-lbl{font-size:10px;color:#333;text-transform:uppercase}.inv-meta-val{font-size:14px;font-weight:700}'
     +'.inv-tbl{width:100%;border-collapse:collapse;font-size:12px;margin:8px 0 14px}.inv-tbl th{text-align:left;background:#111;color:#fff;padding:7px}.inv-tbl td{padding:7px;border-bottom:1px solid #eee}.r{text-align:right}'
     +'.inv-total-row{display:flex;justify-content:space-between;gap:12px;font-size:12px;margin:4px 0}.inv-total-row.final{font-weight:700;font-size:15px;border-top:1px solid #ddd;padding-top:8px;margin-top:8px}'
-    +'.inv-note,.stmt-ref{margin-top:12px;font-size:11px;color:#555}.inv-footer{margin-top:14px;font-size:10px;color:#999}'
+    +'.inv-note,.stmt-ref{margin-top:12px;font-size:11px;color:#333}.inv-footer{margin-top:14px;font-size:10px;color:#333}'
     +'</style></head><body>'+content+'</body></html>');
   w.document.close();
   setTimeout(function(){try{w.print();}catch(e){}},400);
@@ -3670,8 +3679,8 @@ function renderInvoice(){
   const invNum='INV-'+ym.replace('-','')+'-'+String(appts.length).padStart(2,'0');
   const rows=appts.map((a,i)=>{
     const ds=new Date(a.date+'T12:00:00').toLocaleDateString('en-US',{month:'short',day:'numeric'});
-    return`<tr><td style="color:#999">${i+1}</td><td style="font-weight:600">${a.name}</td>
-      <td style="color:#777">${ds}</td><td style="color:#777">${a.cat||'—'}</td>
+    return`<tr><td style="color:#333">${i+1}</td><td style="font-weight:600">${a.name}</td>
+      <td style="color:#333">${ds}</td><td style="color:#333">${a.cat||'—'}</td>
       <td class="r" style="color:#333;font-weight:600">$${a.charge.toFixed(2)}</td>
       <td class="r" style="color:#1e40af;font-weight:600">$${a.salon.toFixed(2)}</td>
       <td class="r" style="color:#166534;font-weight:700">$${a.me.toFixed(2)}</td></tr>`;
@@ -3682,7 +3691,7 @@ function renderInvoice(){
         <div class="inv-from-detail">Hair Stylist &nbsp;·&nbsp; Salon<br>${fmtMonth(ym)} &nbsp;·&nbsp; Each visit keeps the split it was saved with<br>Invoice #: ${invNum}</div></div>
       <div class="inv-to"><div class="inv-to-label">Payment request to</div>
         <div class="inv-to-salon">Salon</div>
-        <div style="font-size:11px;color:#888;margin-top:4px;line-height:1.6">Issued: ${issued}<br>Due by: ${dueDate}</div></div>
+        <div style="font-size:11px;color:#333;margin-top:4px;line-height:1.6">Issued: ${issued}<br>Due by: ${dueDate}</div></div>
     </div>
     <div class="inv-meta">
       <div class="inv-meta-item"><div class="inv-meta-lbl">Appointments</div><div class="inv-meta-val">${appts.length}</div></div>
@@ -3721,24 +3730,24 @@ function printInvoice(){
   <style>${fitPrintCss()}*{box-sizing:border-box;margin:0;padding:0}body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;padding:32px;color:#1a1a1a;max-width:720px;margin:0 auto}
   .inv-header{display:flex;justify-content:space-between;margin-bottom:20px;padding-bottom:16px;border-bottom:2.5px solid #111}
   .inv-from-name{font-size:22px;font-weight:700;margin-bottom:5px}.inv-from-detail{font-size:12px;color:#555;line-height:1.8}
-  .inv-to{text-align:right}.inv-to-label{font-size:10px;color:#999;text-transform:uppercase;letter-spacing:.5px;margin-bottom:3px}
+  .inv-to{text-align:right}.inv-to-label{font-size:10px;color:#333;text-transform:uppercase;letter-spacing:.5px;margin-bottom:3px}
   .inv-to-salon{font-size:17px;font-weight:700}
   .inv-meta{display:flex;justify-content:space-between;margin-bottom:20px;padding:13px 18px;background:#f5f5f5;border-radius:8px;flex-wrap:wrap;gap:10px}
-  .inv-meta-item{text-align:center}.inv-meta-lbl{font-size:10px;color:#999;text-transform:uppercase;letter-spacing:.4px;margin-bottom:3px}
+  .inv-meta-item{text-align:center}.inv-meta-lbl{font-size:10px;color:#333;text-transform:uppercase;letter-spacing:.4px;margin-bottom:3px}
   .inv-meta-val{font-size:14px;font-weight:700;color:#222}
   .inv-tbl{width:100%;border-collapse:collapse;font-size:12px;margin-bottom:18px}
   .inv-tbl th{padding:9px 11px;background:#111;color:#fff;font-weight:600;text-align:left;font-size:11px}
   .inv-tbl th.r,.inv-tbl td.r{text-align:right}.inv-tbl td{padding:9px 11px;border-bottom:0.5px solid #ececec}
   .inv-totals{border-top:2px solid #111;padding-top:14px}
-  .inv-total-row{display:flex;justify-content:space-between;font-size:13px;color:#666;margin-bottom:7px}
+  .inv-total-row{display:flex;justify-content:space-between;font-size:13px;color:#222;margin-bottom:7px}
   .inv-total-row.final{font-size:19px;font-weight:700;color:#111;margin-top:10px;padding-top:10px;border-top:0.5px solid #ddd}
   .inv-note{margin-top:18px;padding:11px 15px;background:#fffbeb;border-radius:6px;font-size:11px;color:#854d0e;border:0.5px solid #fde68a}
   .inv-taxbox{margin-top:14px;padding:14px 16px;background:#f0f9f4;border:0.5px solid #bfe3cd;border-radius:8px}
   .inv-taxbox-h{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:#15803d;margin-bottom:9px}
   .inv-tax-row{display:flex;justify-content:space-between;font-size:12px;color:#444;margin-bottom:6px}
   .inv-tax-total{font-weight:700;color:#111;font-size:13px;border-top:0.5px solid #cce8d6;padding-top:7px;margin-top:2px}
-  .inv-tax-note{font-size:10px;color:#777;line-height:1.6;margin-top:9px}
-  .inv-footer{margin-top:16px;text-align:center;font-size:10px;color:#bbb;padding-top:12px;border-top:0.5px solid #eee}
+  .inv-tax-note{font-size:10px;color:#333;line-height:1.6;margin-top:9px}
+  .inv-footer{margin-top:16px;text-align:center;font-size:10px;color:#333;padding-top:12px;border-top:0.5px solid #ddd}
   @media print{body{padding:18px}}</style>
   </head><body>${content}</body></html>`);
   w.document.close();setTimeout(()=>w.print(),500);
@@ -5387,7 +5396,7 @@ try{ maybeShowTradePicker(); }catch(e){ console.error('tradePicker failed:',e); 
 try{ applyName();var _cn=document.getElementById('cfgName');if(_cn)_cn.value=getName(); }catch(e){ console.error('applyName failed:',e); }
 
 /* live-session update check — version poll that rides the network-first SW (no swipe-kill needed) */
-var VERSION='app v2.82 · October still owes the 13';
+var VERSION='app v2.83 · readable proof and invoice';
 /* ===== In-app confirm (native confirm() silently fails in iOS PWA / WKWebView) ===== */
 var _cpCfFn=null,_cpCfNo=null;
 function askConfirm(msg,onYes,opts){
