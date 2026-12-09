@@ -311,4 +311,6 @@ The proof and the invoice on screen now use the same near-black as the rest of t
 
 On a phone, Date, Client, and Service were breaking in the middle of a word because the columns were too narrow. Those columns are wider now. A word stays whole. A header wraps only at a space, such as “Salon” and then “0%”. A proof date is the weekday and month on one line, and the year on the next. The sheet stays dark. The page still does not slide sideways.
 
-Earnings `app v2.85 · columns keep whole words` and service worker `yoursalon-v114` are in this pull request. They are not on `main` until Shahbaz says to merge.
+Portrait is unchanged: the year stays on its own line, and the columns stay sized for a narrow phone. In landscape the proof and the invoice widen to the screen, with a small margin. The date and the year sit on one line, and Service, the client, and the amounts stay whole. A very long service still wraps at a space, so the sheet does not slide sideways.
+
+Earnings `app v2.86 · landscape sheets use the width` and service worker `yoursalon-v115` are in this pull request. They are not on `main` until Shahbaz says to merge.

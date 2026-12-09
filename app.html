@@ -883,6 +883,23 @@ body.theme-light .mgm-rule{color:#4a6288}
 @media(max-width:360px){
   .invoice-preview .inv-tbl .inv-amt{font-size:7px}
 }
+/* Landscape only. Portrait keeps the narrow columns and the year on its own line. */
+@media (orientation:landscape) and (min-width:640px){
+  #statementModal.modal-overlay,#exportModal.modal-overlay{padding:10px 14px}
+  #statementModal .modal,#exportModal .modal{width:100%;max-width:100%}
+  #statementModal .invoice-preview,#exportModal .invoice-preview{padding:16px 18px}
+  #statementModal .inv-year,#exportModal .inv-year{display:inline;white-space:nowrap}
+  #statementModal .inv-year::before,#exportModal .inv-year::before{content:" "}
+  #statementModal .invoice-preview .inv-tbl,#exportModal .invoice-preview .inv-tbl{table-layout:auto;width:100%}
+  #statementModal .invoice-preview .inv-tbl th,#exportModal .invoice-preview .inv-tbl th,
+  #statementModal .invoice-preview .inv-tbl td,#exportModal .invoice-preview .inv-tbl td{font-size:13px;padding:8px 10px}
+  #statementModal .inv-day,#statementModal .inv-year,
+  #statementModal .invoice-preview .inv-tbl td:nth-child(2),
+  #exportModal .invoice-preview .inv-tbl td:nth-child(2),
+  #exportModal .invoice-preview .inv-tbl td:nth-child(3),
+  #statementModal .inv-amt,#exportModal .inv-amt{white-space:nowrap}
+  #stmtPaper .inv-tbl td:nth-child(3),#invoicePreview .inv-tbl td:nth-child(4){white-space:normal;word-break:normal;overflow-wrap:break-word}
+}
 .inv-header{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:18px;padding-bottom:16px;border-bottom:2px solid #67e8f9}
 .inv-from-name{font-size:19px;font-weight:700;color:#ffd24a;margin-bottom:4px;text-shadow:0 0 8px rgba(255,210,74,.28)}
 .inv-from-detail{font-size:11px;color:#d5deee;line-height:1.8}
@@ -5439,7 +5456,7 @@ try{ maybeShowTradePicker(); }catch(e){ console.error('tradePicker failed:',e); 
 try{ applyName();var _cn=document.getElementById('cfgName');if(_cn)_cn.value=getName(); }catch(e){ console.error('applyName failed:',e); }
 
 /* live-session update check — version poll that rides the network-first SW (no swipe-kill needed) */
-var VERSION='app v2.85 · columns keep whole words';
+var VERSION='app v2.86 · landscape sheets use the width';
 /* ===== In-app confirm (native confirm() silently fails in iOS PWA / WKWebView) ===== */
 var _cpCfFn=null,_cpCfNo=null;
 function askConfirm(msg,onYes,opts){
