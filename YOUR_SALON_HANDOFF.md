@@ -1,5 +1,5 @@
 # YOUR SALON PRO — HANDOFF
-**Last updated: Dec 8, 2026**
+**Last updated: Dec 9, 2026**
 Read this first in any new session about Your Salon Pro (the live app and the site).
 
 This file is the canonical handoff. Two older copies were **not** rewritten on Nov 16 and still describe September:
@@ -16,14 +16,14 @@ This file is the canonical handoff. Two older copies were **not** rewritten on N
 
 **Local Xcode: 1.2, build 8, is on the Mac and is not uploaded.** It is not the live App Store build.
 
-**Web is what the installed app loads.** `main` on GitHub deploys to GitHub Pages at getcommissionpro.com. Merging to `main` goes live. Live on `main` (PR #32 squash-merged 2026-12-08 11:34 AM PT, `a02de9b`, Pages deploy succeeded, verified live): Earnings v2.74, Appointments v6.39, salon v0.56, service worker `yoursalon-v102`, booking v3.57.
+**Web is what the installed app loads.** `main` on GitHub deploys to GitHub Pages at getcommissionpro.com. Merging to `main` goes live. Live on `main` (PR #37 squash-merged 2026-12-09 1:22 PM PT, `695ab23`, Pages deploy succeeded, verified live): Earnings v2.81, Appointments v6.40, salon v0.57, service worker `yoursalon-v110`, booking v3.57.
 
 | Room | File | Live version |
 |---|---|---|
-| Earnings | `app.html` | v2.74 (live, PR #32) |
-| Appointments | `appt.html` | v6.39 (live, PR #27) |
-| Shell | `salon.html` | v0.56 (live, PR #20) |
-| Service worker | `sw.js` | `yoursalon-v102` (live, PR #32) |
+| Earnings | `app.html` | v2.81 (live, PR #37) |
+| Appointments | `appt.html` | v6.40 (live, PR #33) |
+| Shell | `salon.html` | v0.57 (live, PR #33) |
+| Service worker | `sw.js` | `yoursalon-v110` (live, PR #37) |
 | Booking page | `book.html` | v3.57 |
 
 Shared settlement math: `yoursalon-settle.js`. Check: `yoursalon-settle.test.js`.
@@ -289,7 +289,7 @@ Show this date and Use these dates now keep the dates that were typed, even on t
 
 ---
 
-## Dec 9, 2026 — each month on its own, not live yet
+## Dec 9, 2026 — the balance he shows the salon
 
 Shahbaz did not want the salon to see a November payment of $199 when the check was $212. Thirteen dollars of that Dec 4 check covered October. He also did not want All Done work to mix this month, which is not finished, into the amount due now.
 
@@ -301,4 +301,4 @@ Tapping Previous month still opens that month inside the card: each finished job
 
 The split lines stay off the month card. Tapping Previous month lists that month’s finished jobs, the checks dated in that month, and the check that paid for that month even when it arrived the next month. Each check is the full amount. November lists the Nov 3 check of $268 and the Dec 4 check of $212. It does not say unpaid from the month before, paid later, or that $199 of the $212 landed on November. Salon owes me is one number: finished months’ work, minus every check in full. The month that is still going is not in that number. On the statement he already sent, with no $5 tip, that is $117. The second $117 that sat on the right of that box, beside Record a payment, is gone. The button stays. If Ronak’s $5 tip is in the saved jobs, the same sum is $122. The tip is not removed from the data. The older “still owed from before Dec 4” card stays hidden. Settlements stay on their own card.
 
-Earnings `app v2.81 · the check inside the month` and service worker `yoursalon-v110` are in this pull request, on top of the Show this date fix. They are not on `main` until Shahbaz says to merge.
+**Live.** PR #37 squash-merged 2026-12-09 1:22 PM PT with Shahbaz’s OK (“Go”). The merged head was `b3fbea0`. Merge commit `695ab2349cbcbf3bb55df1d936215b563ed9fd47`. GitHub Pages deploy of that commit succeeded (run 48408322918). Checked live on getcommissionpro.com: Earnings `app v2.81 · the check inside the month`, service worker `yoursalon-v110`. On the no-tip sample, Salon owes me reads $117 once, and tapping Previous month lists Ronak plus the Nov 3 check of $268 and the Dec 4 check of $212. His stored jobs, tips, and payments were not changed.
