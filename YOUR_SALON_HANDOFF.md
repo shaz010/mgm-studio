@@ -307,6 +307,6 @@ After that went live, October’s row said Fully paid. The Dec 4 check of $212 w
 
 **Live.** PR #38 squash-merged 2026-12-09 1:49 PM PT with Shahbaz’s OK (“go”). The merged head was `a85e090`. Merge commit `52e4227dbf68c08baa083f79abdb7fd6f87fc780`. GitHub Pages deploy of that commit succeeded (run 48413390365). Checked live on getcommissionpro.com: Earnings `app v2.82 · October still owes the 13`, service worker `yoursalon-v111`. On the no-tip sample, October is Partly paid and still owes $13, November is paid $212 and still owes $104, and Salon owes me is $117. His stored jobs, tips, and payments were not changed.
 
-The proof and the invoice are white pages. On the dark theme the table behind the words was black, so the dark type was too faint to read. Those sheets now keep a white table, white words on the dark header, and darker labels. The money is unchanged. The tax-year print page was already a white sheet with a dark header, so it was left as it is.
+The proof and the invoice on screen now use the same near-black as the rest of the app. Titles are gold, labels and the table header are the light cyan already used on Salon owes me, and the job rows are light text on the dark table. A printed or saved PDF is a separate light page, dark text on white, so it still reads on paper. The money is unchanged.
 
-Earnings `app v2.83 · readable proof and invoice` and service worker `yoursalon-v112` are in this pull request. They are not on `main` until Shahbaz says to merge.
+Earnings `app v2.84 · dark proof and invoice` and service worker `yoursalon-v113` are in this pull request. They are not on `main` until Shahbaz says to merge.

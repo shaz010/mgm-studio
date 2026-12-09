@@ -844,8 +844,8 @@ body.theme-light .mgm-rule{color:#4a6288}
 .export-sel-row label{margin:0;font-size:13px;color:#bbb;white-space:nowrap;font-weight:600}
 .export-sel-row select{flex:1;max-width:240px}
 
-/* INVOICE */
-.invoice-preview{background:#fff;border-radius:10px;padding:22px;color:#1a1a1a;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;max-width:100%;min-width:0;box-sizing:border-box;overflow-x:hidden;touch-action:pan-y pinch-zoom}
+/* INVOICE — on screen this matches the dark neon app. Print uses its own light page. */
+.invoice-preview{background:#050507;border-radius:10px;padding:22px;color:#f2f3f8;border:1px solid #2a2a36;box-shadow:0 0 18px rgba(103,232,249,.14);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;max-width:100%;min-width:0;box-sizing:border-box;overflow-x:hidden;touch-action:pan-y pinch-zoom}
 .invoice-preview img,.modal img,#qrOverlay img,.in-body img,.msg-box img,.settings-sheet img{max-width:100%;height:auto}
 .inv-tbl,.invoice-preview table,.modal table,.ty-body table{min-width:0!important;width:100%;max-width:100%}
 .inv-tbl th,.inv-tbl td,.invoice-preview th,.invoice-preview td,.ty-body th,.ty-body td,.modal th,.modal td{white-space:normal;overflow-wrap:break-word}
@@ -869,26 +869,34 @@ body.theme-light .mgm-rule{color:#4a6288}
   #stmtPaper .inv-tbl th:nth-child(n+4),#stmtPaper .inv-tbl td:nth-child(n+4){width:13%}
   .stmt-actions .btn-print{min-width:0}
 }
-.inv-header{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:18px;padding-bottom:16px;border-bottom:2.5px solid #111}
-.inv-from-name{font-size:19px;font-weight:700;color:#111;margin-bottom:4px}
-.inv-from-detail{font-size:11px;color:#333;line-height:1.8}
-.inv-to{text-align:right;font-size:12px;color:#222}
-.inv-to-label{font-size:10px;color:#333;text-transform:uppercase;letter-spacing:.5px;margin-bottom:3px}
-.inv-to-salon{font-size:15px;font-weight:700;color:#111}
-.inv-meta{display:flex;justify-content:space-between;margin-bottom:18px;padding:11px 16px;background:#f5f5f5;border-radius:8px;flex-wrap:wrap;gap:10px}
+.inv-header{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:18px;padding-bottom:16px;border-bottom:2px solid #67e8f9}
+.inv-from-name{font-size:19px;font-weight:700;color:#ffd24a;margin-bottom:4px;text-shadow:0 0 8px rgba(255,210,74,.28)}
+.inv-from-detail{font-size:11px;color:#d5deee;line-height:1.8}
+.inv-to{text-align:right;font-size:12px;color:#f2f3f8}
+.inv-to-label{font-size:10px;color:#8fe3ff;text-transform:uppercase;letter-spacing:.5px;margin-bottom:3px}
+.inv-to-salon{font-size:15px;font-weight:700;color:#ffd24a}
+.inv-status{margin-top:6px;font-weight:700;color:#f0d48a}
+.inv-meta{display:flex;justify-content:space-between;margin-bottom:18px;padding:11px 16px;background:#101018;border:1px solid #2a2a36;border-radius:8px;flex-wrap:wrap;gap:10px}
 .inv-meta-item{text-align:center}
-.inv-meta-lbl{font-size:10px;color:#333;text-transform:uppercase;letter-spacing:.4px;margin-bottom:3px}
-.inv-meta-val{font-size:13px;font-weight:700;color:#111}
-.inv-tbl{width:100%;border-collapse:collapse;font-size:12px;margin-bottom:16px;background:#fff;color:#1a1a1a}
-.inv-tbl th{padding:8px 10px;background:#111;color:#fff;font-weight:600;text-align:left;font-size:11px}
+.inv-meta-lbl{font-size:10px;color:#b7c9e4;text-transform:uppercase;letter-spacing:.4px;margin-bottom:3px}
+.inv-meta-val{font-size:13px;font-weight:700;color:#f5f7fb}
+.inv-tbl{width:100%;border-collapse:collapse;font-size:12px;margin-bottom:16px;background:#0a0a0e;color:#f2f3f8}
+.inv-tbl th{padding:8px 10px;background:#12121c;color:#8fe3ff;font-weight:700;text-align:left;font-size:11px}
 .inv-tbl th.r,.inv-tbl td.r{text-align:right}
-.inv-tbl td{padding:8px 10px;border-bottom:0.5px solid #e4e4e4;background:#fff;color:#1a1a1a}
-.inv-totals{border-top:2px solid #111;padding-top:13px}
-.inv-total-row{display:flex;justify-content:space-between;font-size:12px;color:#222;margin-bottom:6px}
-.inv-total-row.final{font-size:17px;font-weight:700;color:#111;margin-top:8px;padding-top:8px;border-top:0.5px solid #ddd}
-.inv-note{margin-top:14px;padding:10px 13px;background:#fffbeb;border-radius:6px;font-size:11px;color:#6a3d08;border:0.5px solid #fde68a}
-.inv-footer{margin-top:14px;text-align:center;font-size:10px;color:#333;padding-top:10px;border-top:0.5px solid #ddd}
-.stmt-ref{margin-top:14px;padding-top:10px;border-top:1px solid #ddd;font-size:11px;color:#333}
+.inv-tbl td{padding:8px 10px;border-bottom:0.5px solid #2a2a36;background:#0a0a0e;color:#f2f3f8}
+.inv-totals{border-top:2px solid #67e8f9;padding-top:13px}
+.inv-total-row{display:flex;justify-content:space-between;font-size:12px;color:#e4eaf6;margin-bottom:6px}
+.inv-total-row.final{font-size:17px;font-weight:700;color:#fff;margin-top:8px;padding-top:8px;border-top:0.5px solid #2a2a36}
+.inv-salon{color:#7eb8ff}
+.inv-mine{color:#7cf0a0}
+.inv-note{margin-top:14px;padding:10px 13px;background:rgba(255,184,0,.1);border-radius:6px;font-size:11px;color:#f0d48a;border:0.5px solid rgba(255,184,0,.4)}
+.inv-footer{margin-top:14px;text-align:center;font-size:10px;color:#c5d2e6;padding-top:10px;border-top:0.5px solid #2a2a36}
+.stmt-ref{margin-top:14px;padding-top:10px;border-top:1px solid #2a2a36;font-size:11px;color:#d5deee}
+.inv-taxbox{margin-top:14px;padding:14px 16px;background:#07140c;border:0.5px solid #1a4a2a;border-radius:8px}
+.inv-taxbox-h{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:#7cf0a0;margin-bottom:9px}
+.inv-tax-row{display:flex;justify-content:space-between;font-size:12px;color:#e4eaf6;margin-bottom:6px}
+.inv-tax-total{font-weight:700;color:#fff;font-size:13px;border-top:0.5px solid #1a4a2a;padding-top:7px;margin-top:2px}
+.inv-tax-note{font-size:10px;color:#c5d2e6;line-height:1.6;margin-top:9px}
 .btn-print{width:100%;padding:13px;background:var(--gold);border:none;border-radius:9px;color:#000;font-size:14px;font-weight:700;cursor:pointer;margin-top:16px;display:flex;align-items:center;justify-content:center;gap:8px}
 .btn-print:hover{opacity:.88}
 .stmt-ref div{margin-top:3px}
@@ -1149,15 +1157,29 @@ body.theme-noir .mgm-hero{border:1px solid transparent!important;background:line
 body.theme-noir .mgm-owed-lbl{color:#8fe3ff!important;text-shadow:0 0 8px rgba(103,232,249,.3)}
 body.theme-noir .mgm-owed-val{background:linear-gradient(110deg,#67e8f9,#a78bfa,#f5a8ff,#67e8f9);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent!important;text-shadow:none}
 body.theme-noir .btn-paid-main,body.theme-noir .btn-mark-paid{background:#04140b!important;border:1px solid #2a6a3a!important;color:#7cf0a0!important;box-shadow:0 0 10px rgba(93,219,124,.2)!important}
-/* Proof and invoices are white paper. Noir must not paint their tables black. */
+/* The dark theme paints every table black. Keep the proof and invoice on that same black, with light type. */
+body.theme-noir .invoice-preview{background:#050507!important;color:#f2f3f8!important;border-color:#2a2a36!important}
 body.theme-noir .invoice-preview table,
 body.theme-noir .invoice-preview thead,
 body.theme-noir .invoice-preview thead tr,
 body.theme-noir .invoice-preview tbody,
 body.theme-noir .invoice-preview tbody tr,
 body.theme-noir .invoice-preview tbody tr:hover,
-body.theme-noir .invoice-preview td{background:#fff!important;border-color:#e4e4e4!important;color:#1a1a1a}
-body.theme-noir .invoice-preview .inv-tbl th{background:#1a1a1a!important;color:#fff!important;border-color:#1a1a1a!important}
+body.theme-noir .invoice-preview td{background:#0a0a0e!important;border-color:#2a2a36!important;color:#f2f3f8!important}
+body.theme-noir .invoice-preview .inv-tbl th{background:#12121c!important;color:#8fe3ff!important;border-color:#12121c!important}
+body.theme-noir .invoice-preview .inv-from-name,
+body.theme-noir .invoice-preview .inv-to-salon{color:#ffd24a!important}
+body.theme-noir .invoice-preview .inv-to-label,
+body.theme-noir .invoice-preview .inv-meta-lbl{color:#8fe3ff!important}
+body.theme-noir .invoice-preview .inv-from-detail,
+body.theme-noir .invoice-preview .inv-total-row,
+body.theme-noir .invoice-preview .inv-footer,
+body.theme-noir .invoice-preview .stmt-ref,
+body.theme-noir .invoice-preview .inv-meta-val{color:#f2f3f8!important}
+body.theme-noir .invoice-preview .inv-salon{color:#7eb8ff!important}
+body.theme-noir .invoice-preview .inv-mine{color:#7cf0a0!important}
+body.theme-noir .invoice-preview .inv-status,
+body.theme-noir .invoice-preview .inv-left{color:#f0d48a!important}
 .svc-trade-label{display:inline-flex;align-items:center;gap:7px;font-size:13px;font-weight:800;letter-spacing:.3px;color:var(--gold);padding:7px 14px;border:1.5px solid var(--gold-border);border-radius:20px;background:var(--gold-dim);min-width:0;max-width:100%;overflow:hidden}
 .svc-trade-label i{font-size:15px}
 .svc-trade-row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;width:100%;max-width:100%}
@@ -3545,11 +3567,11 @@ function stmtSay(t){if($('stmtStatus'))$('stmtStatus').textContent=t||'';}
 function statementPaper(month, meta){
   function when(d){return YS.dateSpoken(d,true)||d||'No date';}
   var rows=(month.confirmed||[]).map(function(job){
-    var extra=job.state==='partial'?(' <span style="color:#854d0e">paid '+moneyLabel(job.paidCents)+' · left '+moneyLabel(job.leftCents)+'</span>'):'';
-    var settle=job.inSettlement?' <span style="color:#888">· in a closed settlement</span>':'';
-    return '<tr><td>'+esc(when(job.date))+'</td><td style="font-weight:600">'+esc(job.name||'Client')+'</td><td style="color:#555">'+esc(job.service||'—')+'</td><td class="r">'+moneyLabel(job.shareCents)+'</td><td class="r">'+moneyLabel(job.tipCents)+'</td><td class="r" style="font-weight:700">'+moneyLabel(job.owedCents)+extra+settle+'</td></tr>';
+    var extra=job.state==='partial'?(' <span class="inv-left">paid '+moneyLabel(job.paidCents)+' · left '+moneyLabel(job.leftCents)+'</span>'):'';
+    var settle=job.inSettlement?' <span class="inv-left">· in a closed settlement</span>':'';
+    return '<tr><td>'+esc(when(job.date))+'</td><td style="font-weight:600">'+esc(job.name||'Client')+'</td><td>'+esc(job.service||'—')+'</td><td class="r">'+moneyLabel(job.shareCents)+'</td><td class="r">'+moneyLabel(job.tipCents)+'</td><td class="r" style="font-weight:700">'+moneyLabel(job.owedCents)+extra+settle+'</td></tr>';
   }).join('');
-  if(!rows)rows='<tr><td colspan="6" style="color:#888">No finished jobs this month.</td></tr>';
+  if(!rows)rows='<tr><td colspan="6">No finished jobs this month.</td></tr>';
   var payHtml=(month.applied||[]).map(function(p){
     var full='<div class="inv-total-row"><span>Payment received '+esc(when(p.date))+'</span><span>'+moneyLabel(p.amountCents)+'</span></div>';
     var bit=esc(when(p.date))+' · '+esc(({cash:'Cash',check:'Check',transfer:'Transfer',other:'Other'}[String(p.method||'').toLowerCase()]||p.method||'Payment'))+' · '+moneyLabel(p.appliedCents)+' of '+moneyLabel(p.amountCents)+' applied here';
@@ -3572,7 +3594,7 @@ function statementPaper(month, meta){
   }).join('')||'<div>None.</div>';
   var through=month.carriedOutCents<0?('Credit through this month'):('Balance through this month');
   var throughAmt=month.carriedOutCents<0?moneyLabel(-month.carriedOutCents):moneyLabel(month.carriedOutCents);
-  return '<div class="inv-header"><div><div class="inv-from-name">'+esc(meta.stylist||'Your Salon Pro')+'</div><div class="inv-from-detail">Monthly statement<br>'+esc(month.title)+'<br>Job date, local calendar</div></div><div class="inv-to"><div class="inv-to-label">For</div><div class="inv-to-salon">'+esc(meta.salon||'Salon')+'</div><div style="margin-top:6px;font-weight:700;color:#111">'+esc(month.statusLabel)+'</div></div></div>'
+  return '<div class="inv-header"><div><div class="inv-from-name">'+esc(meta.stylist||'Your Salon Pro')+'</div><div class="inv-from-detail">Monthly statement<br>'+esc(month.title)+'<br>Job date, local calendar</div></div><div class="inv-to"><div class="inv-to-label">For</div><div class="inv-to-salon">'+esc(meta.salon||'Salon')+'</div><div class="inv-status">'+esc(month.statusLabel)+'</div></div></div>'
     +'<div class="inv-meta"><div class="inv-meta-item"><div class="inv-meta-lbl">Brought forward</div><div class="inv-meta-val">'+moneyLabel(month.broughtForwardCents)+'</div></div><div class="inv-meta-item"><div class="inv-meta-lbl">This month</div><div class="inv-meta-val">'+moneyLabel(month.owedCents)+'</div></div><div class="inv-meta-item"><div class="inv-meta-lbl">Still owed</div><div class="inv-meta-val">'+moneyLabel(month.stillOwedCents)+'</div></div><div class="inv-meta-item"><div class="inv-meta-lbl">Through this month</div><div class="inv-meta-val">'+throughAmt+'</div></div></div>'
     +'<table class="inv-tbl"><thead><tr><th>Date</th><th>Client</th><th>Service</th><th class="r">Share</th><th class="r">Tip</th><th class="r">Owed</th></tr></thead><tbody>'+rows+'</tbody></table>'
     +'<div class="inv-totals"><div class="inv-total-row"><span>Service total (your share)</span><span>'+moneyLabel(month.servicesCents)+'</span></div><div class="inv-total-row"><span>Tips through the salon</span><span>'+moneyLabel(month.tipsCents)+'</span></div><div class="inv-total-row"><span>Owed for this month</span><span>'+moneyLabel(month.owedCents)+'</span></div>'+payHtml+'<div class="inv-total-row"><span>Applied to this month</span><span>'+moneyLabel(month.appliedCents)+'</span></div><div class="inv-total-row final"><span>'+esc(month.statusLabel)+' · still owed this month</span><span>'+moneyLabel(month.stillOwedCents)+'</span></div><div class="inv-total-row final"><span>'+through+'</span><span>'+throughAmt+'</span></div></div>'
@@ -3679,11 +3701,11 @@ function renderInvoice(){
   const invNum='INV-'+ym.replace('-','')+'-'+String(appts.length).padStart(2,'0');
   const rows=appts.map((a,i)=>{
     const ds=new Date(a.date+'T12:00:00').toLocaleDateString('en-US',{month:'short',day:'numeric'});
-    return`<tr><td style="color:#333">${i+1}</td><td style="font-weight:600">${a.name}</td>
-      <td style="color:#333">${ds}</td><td style="color:#333">${a.cat||'—'}</td>
-      <td class="r" style="color:#333;font-weight:600">$${a.charge.toFixed(2)}</td>
-      <td class="r" style="color:#1e40af;font-weight:600">$${a.salon.toFixed(2)}</td>
-      <td class="r" style="color:#166534;font-weight:700">$${a.me.toFixed(2)}</td></tr>`;
+    return`<tr><td>${i+1}</td><td style="font-weight:600">${a.name}</td>
+      <td>${ds}</td><td>${a.cat||'—'}</td>
+      <td class="r" style="font-weight:600">$${a.charge.toFixed(2)}</td>
+      <td class="r inv-salon" style="font-weight:600">$${a.salon.toFixed(2)}</td>
+      <td class="r inv-mine" style="font-weight:700">$${a.me.toFixed(2)}</td></tr>`;
   }).join('');
   $('invoicePreview').innerHTML=`
     <div class="inv-header">
@@ -3691,13 +3713,13 @@ function renderInvoice(){
         <div class="inv-from-detail">Hair Stylist &nbsp;·&nbsp; Salon<br>${fmtMonth(ym)} &nbsp;·&nbsp; Each visit keeps the split it was saved with<br>Invoice #: ${invNum}</div></div>
       <div class="inv-to"><div class="inv-to-label">Payment request to</div>
         <div class="inv-to-salon">Salon</div>
-        <div style="font-size:11px;color:#333;margin-top:4px;line-height:1.6">Issued: ${issued}<br>Due by: ${dueDate}</div></div>
+        <div class="inv-from-detail" style="margin-top:4px">Issued: ${issued}<br>Due by: ${dueDate}</div></div>
     </div>
     <div class="inv-meta">
       <div class="inv-meta-item"><div class="inv-meta-lbl">Appointments</div><div class="inv-meta-val">${appts.length}</div></div>
       <div class="inv-meta-item"><div class="inv-meta-lbl">Revenue generated</div><div class="inv-meta-val">$${totCharge.toFixed(2)}</div></div>
-      <div class="inv-meta-item"><div class="inv-meta-lbl">Salon share (${_sp()}%)</div><div class="inv-meta-val" style="color:#1e40af">$${totSalon.toFixed(2)}</div></div>
-      <div class="inv-meta-item"><div class="inv-meta-lbl">Amount owed</div><div class="inv-meta-val" style="color:#166534">$${totOwed.toFixed(2)}</div></div>
+      <div class="inv-meta-item"><div class="inv-meta-lbl">Salon share (${_sp()}%)</div><div class="inv-meta-val inv-salon">$${totSalon.toFixed(2)}</div></div>
+      <div class="inv-meta-item"><div class="inv-meta-lbl">Amount owed</div><div class="inv-meta-val inv-mine">$${totOwed.toFixed(2)}</div></div>
     </div>
     <table class="inv-tbl">
       <thead><tr><th>#</th><th>Client</th><th>Date</th><th>Service</th><th class="r">Charged</th><th class="r">Salon ${_sp()}%</th><th class="r">My ${_mp()}%</th></tr></thead>
@@ -3705,13 +3727,13 @@ function renderInvoice(){
     </table>
     <div class="inv-totals">
       <div class="inv-total-row"><span>Total revenue generated</span><span>$${totCharge.toFixed(2)}</span></div>
-      <div class="inv-total-row"><span>Salon share (${_sp()}%)</span><span style="color:#1e40af">– $${totSalon.toFixed(2)}</span></div>
-      <div class="inv-total-row"><span>Your commission (${_mp()}%)</span><span style="color:#166534">$${totMe.toFixed(2)}</span></div>
-      <div class="inv-total-row"><span>Tips collected by salon</span><span style="color:#166534">+ $${totTip.toFixed(2)}</span></div>
-      <div class="inv-total-row"><span>Earned this month</span><span style="color:#166534">$${totOwed.toFixed(2)}</span></div>
+      <div class="inv-total-row"><span>Salon share (${_sp()}%)</span><span class="inv-salon">– $${totSalon.toFixed(2)}</span></div>
+      <div class="inv-total-row"><span>Your commission (${_mp()}%)</span><span class="inv-mine">$${totMe.toFixed(2)}</span></div>
+      <div class="inv-total-row"><span>Tips collected by salon</span><span class="inv-mine">+ $${totTip.toFixed(2)}</span></div>
+      <div class="inv-total-row"><span>Earned this month</span><span class="inv-mine">$${totOwed.toFixed(2)}</span></div>
       ${payRows}
       <div class="inv-total-row"><span>Payments received this month</span><span>− $${(payC/100).toFixed(2)}</span></div>
-      <div class="inv-total-row final"><span>${overall.dueCents<0?'Credit — salon is ahead':'Balance still due (all dates)'}</span><span style="color:#166534">${overall.dueCents<0?('− $'+((-overall.dueCents)/100).toFixed(2)):('$'+(overall.dueCents/100).toFixed(2))}</span></div>
+      <div class="inv-total-row final"><span>${overall.dueCents<0?'Credit — salon is ahead':'Balance still due (all dates)'}</span><span class="inv-mine">${overall.dueCents<0?('− $'+((-overall.dueCents)/100).toFixed(2)):('$'+(overall.dueCents/100).toFixed(2))}</span></div>
     </div>
     <div class="inv-note"><strong>Note:</strong> Tips totalling $${totTip.toFixed(2)} were collected by the salon and are included in the amount owed above.</div>
     <div class="inv-taxbox">
@@ -5396,7 +5418,7 @@ try{ maybeShowTradePicker(); }catch(e){ console.error('tradePicker failed:',e); 
 try{ applyName();var _cn=document.getElementById('cfgName');if(_cn)_cn.value=getName(); }catch(e){ console.error('applyName failed:',e); }
 
 /* live-session update check — version poll that rides the network-first SW (no swipe-kill needed) */
-var VERSION='app v2.83 · readable proof and invoice';
+var VERSION='app v2.84 · dark proof and invoice';
 /* ===== In-app confirm (native confirm() silently fails in iOS PWA / WKWebView) ===== */
 var _cpCfFn=null,_cpCfNo=null;
 function askConfirm(msg,onYes,opts){
