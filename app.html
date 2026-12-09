@@ -696,6 +696,11 @@ td{padding:12px 10px;vertical-align:middle}
 .glance-row b{font-size:18px;font-weight:800;color:#fff;font-variant-numeric:tabular-nums;white-space:nowrap}
 .glance-row.still b{font-size:22px}
 .glance-paidfrom{font-size:14px;font-weight:700;color:#d5e2f2;line-height:1.35;margin:2px 0 4px}
+.glance-card.tap{cursor:pointer}
+.glance-card.tap .glance-title::after{content:' ›';color:#8aa}
+.month-detail{margin-top:8px;padding-top:8px;border-top:1px solid #2c3a4e}
+.month-job{font-size:13px;line-height:1.35;padding:7px 0;border-bottom:1px solid #243044;color:#d5e2f2}
+.month-job b{color:#fff}
 .glance-status{font-size:15px;font-weight:800;margin:4px 0 6px}
 .glance-status.paid{color:#8dcea0}
 .glance-status.partial{color:#ffb800}
@@ -1998,9 +2003,6 @@ body.wit-on #witBanner{display:inline-flex;align-items:center;justify-content:ce
           <div class="mgm-rule" id="mgmRule">Counts appointments marked Done, plus earnings you logged in this room. Payments can arrive any day.</div>
         </div>
         <div class="mgm-right">
-          <div class="mgm-month-lbl">Still owed</div>
-          <div class="mgm-month-val" id="mgmNextDue">Still due</div>
-          <div class="mgm-range" id="mgmSideRange">All Done work</div>
           <button class="btn-paid-main" type="button" onclick="openPayForm()"><i class="ti ti-cash" style="font-size:13px;vertical-align:-1px;margin-right:5px"></i>Record a payment</button>
         </div>
       </div>
@@ -2888,8 +2890,14 @@ function renderMgm(){
   var pays=loadPayments();
   var bal=YS.runningBalance(earnedC,pays);
   var due=bal.dueCents;
-  var splitOn=false;
-  try{splitOn=renderOwedSplit(pays, due, bal);}catch(e){}
+  var finished=YS.finishedMonthsDue?YS.finishedMonthsDue(data, pays, {today:localToday()}):{dueCents:due};
+  var showDue=finished.dueCents;
+  if($('mgmSplit'))$('mgmSplit').style.display='none';
+  if($('mgmPrev'))$('mgmPrev').style.display='none';
+  if($('balRows'))$('balRows').style.display='none';
+  if($('mgmTotalLine'))$('mgmTotalLine').style.display='none';
+  if($('balLine'))$('balLine').style.display='none';
+  if($('mgmSingle'))$('mgmSingle').style.display='';
   if(document.getElementById('oTotal')){
     $('oSalon').textContent=moneyLabel(uChargeC-uMeC);
     $('oMe').textContent=moneyLabel(uMeC);
@@ -2903,42 +2911,28 @@ function renderMgm(){
   try{renderMonthStatements();}catch(e){}
   try{renderMonthGlance(_stmtReport, earnedC, bal);}catch(e){}
   renderPeriodTotals();
-  var openPast=(data||[]).some(function(a){return YS.needsClosing(a);});
-  if(!splitOn){
-    if(due<0){
-      $('mgmSubtext').textContent='Credit — the salon has paid this much ahead';
-      if($('mgmNextDue'))$('mgmNextDue').textContent='Credit';
-    }else if(due===0){
-      $('mgmSubtext').textContent=openPast?'You are square — past appointments still need closing':'You are square';
-      if($('mgmNextDue'))$('mgmNextDue').textContent='Square';
-    }else{
-      $('mgmSubtext').textContent='Still due from Done work';
-      if($('mgmNextDue'))$('mgmNextDue').textContent='Still due';
-    }
-  }else if($('mgmNextDue')){
-    $('mgmNextDue').textContent=due<0?'Credit':moneyLabel(due);
-  }
-  fillPayDefault(due);
+  var throughYm=shiftYM(String(localToday()).slice(0,7),-1);
+  var throughTxt='Through '+fmtMonth(throughYm);
+  if($('mgmOwed'))$('mgmOwed').textContent=moneyLabel(showDue);
+  if($('mgmRange'))$('mgmRange').textContent=throughTxt;
+  if($('mgmSubtext'))$('mgmSubtext').textContent=showDue<0?'Credit — the salon has paid this much ahead':'Finished months. This month is not included.';
+  if($('mgmRule'))$('mgmRule').textContent='Finished months, minus each check in full. This month is paid next time.';
+  fillPayDefault(showDue);
   renderPayPeriod(pays);
   renderPayList(pays);
   renderSettlements(pays);
   const sorted=Object.entries(byMonth).sort((a,b)=>b[0].localeCompare(a[0]));
   if(!sorted.length){$('monthRows').innerHTML='<div class="empty"><i class="ti ti-building-store"></i>Start booking clients to track what the Salon owes you.</div>';return;}
+  var sheet=YS.payCycles?YS.payCycles(data, pays, {today:localToday(), report:_stmtReport, settlements:loadSettlements()}):null;
   $('monthRows').innerHTML=sorted.map(([ym,mo])=>{
-    var stmt=findStmtMonth(_stmtReport, ym);
-    var toward=stmt?stmt.appliedCents:0;
-    var left=stmt?stmt.stillOwedCents:(mo.meC+mo.tipC);
-    var got=YS.sumPaymentCents(pays,{from:ym+'-01',to:ym+'-31'});
-    var note=(got>0&&got!==toward)?'<div class="glance-paidfrom">Received in this month is the day the money arrived. Paid toward this month is what covered these jobs. The rest went to other months.</div>':'';
-    return`<div class="month-item">
+    var c=sheet?findCycle(sheet, ym):null;
+    var body=c?cycleSummary(c):('<div class="glance-row"><span>'+esc(fmtMonth(ym))+' work</span><b>'+moneyLabel(mo.meC+mo.tipC)+'</b></div>');
+    return`<div class="month-item" data-paymonth="${ym}" onclick="if(event.target.closest&&event.target.closest('button'))return;togglePayMonth('${ym}')">
       <div style="flex:1;min-width:0">
         <div class="mi-month">${fmtMonth(ym)}</div>
         <div class="glance-range">${monthSpanText(ym)}</div>
-        <div class="glance-row"><span>Earned from Done work</span><b>${moneyLabel(mo.meC+mo.tipC)}</b></div>
-        <div class="glance-row"><span>Paid toward this month</span><b>${moneyLabel(toward)}</b></div>
-        <div class="glance-row"><span>Received in this month</span><b>${moneyLabel(got)}</b></div>
-        <div class="glance-row still"><span>Still owed this month</span><b>${moneyLabel(left)}</b></div>
-        ${note}
+        ${body}
+        ${c?cycleDetail(c):''}
         <div class="mi-actions" style="margin-top:8px">
           <button class="btn-invoice" onclick="openExport('${ym}')"><i class="ti ti-file-invoice" style="font-size:12px;vertical-align:-1px;margin-right:4px"></i>Invoice</button>
         </div>
@@ -3200,9 +3194,10 @@ function setTotPeriod(key, ym){
   var from='', to='';
   if(key==='all'){var span=activitySpan();from=span.from;to=span.to;_totKey='all';}
   else if(key==='today'||key==='week'||key==='month'){var b=YS.periodBounds(key,new Date());from=b.from;to=b.to;_totKey=key;}
-  else{from=ym+'-01';to=monthEndYmd(ym);_totKey='ym:'+ym;}
+  else{from=ym+'-01';to=monthEndYmd(ym);_totKey='ym:'+ym;_openYm=ym;}
   setTotDates(from, to);
-  renderPeriodTotals();
+  if(_openYm&&key!=='today'&&key!=='week'&&key!=='month'&&key!=='all')renderMgm();
+  else renderPeriodTotals();
 }
 function typedDatePair(fromId, toId){
   var from=$(fromId)&&$(fromId).value||'';
@@ -3271,8 +3266,9 @@ function renderPeriodTotals(){
   var title=_totKey==='all'?'All time':(_totKey==='today'?'Today':(_totKey==='week'?'This week':(_totKey==='month'?'This month':(_totKey.indexOf('ym:')===0?fmtMonth(_totKey.slice(3)):'These dates'))));
   box.innerHTML='<section class="glance-card now" id="totHero"><div class="glance-kicker">Totals</div><div class="glance-title">'+esc(title)+'</div><div class="glance-range">'+esc(rangeLabel(range.from, range.to))+'</div>'+totRows(t)+totSkipNote(t)+'</section>';
   var list=$('totMonthList');
+  var parts=breakdown.months||[];
   if(list){
-    list.innerHTML=(breakdown.months||[]).map(function(m, i){
+    list.innerHTML=parts.length<2?'':parts.map(function(m, i){
       return '<section class="tot-month'+(i%2?' alt':'')+'"><div class="glance-title">'+esc(fmtMonth(m.ym))+'</div><div class="glance-range">'+esc(rangeLabel(m.from, m.to))+'</div>'+totRows(m.totals)+'</section>';
     }).join('');
   }
@@ -3435,31 +3431,84 @@ function findStmtMonth(report, ym){
   for(var i=0;i<list.length;i++)if(list[i].ym===ym)return list[i];
   return null;
 }
-function paidFromLine(month){
-  if(!month||!month.applied||!month.applied.length)return 'No payment applied to this month yet';
-  return 'Paid from '+month.applied.map(function(p){return spokenDay(p.date)+' · '+moneyLabel(p.appliedCents);}).join('; ');
+var _openYm='';
+function paySheet(){
+  var events=[];
+  try{events=YS.readAudit(function(k){return localStorage.getItem(k);},'','');}catch(e){}
+  return YS.payCycles(data, loadPayments(), {today:localToday(), events:events, settlements:loadSettlements(), report:_stmtReport, stylist:stmtMeta().stylist, salon:stmtMeta().salon});
 }
-function glanceCard(month, ym, role){
-  var owed=month?month.owedCents:0;
-  var paid=month?month.appliedCents:0;
-  var left=month?month.stillOwedCents:0;
-  var status=month?month.status:'none';
-  var statusLabel=month?month.statusLabel:'No confirmed work';
-  var title=month&&month.title?month.title:fmtMonth(ym);
-  return '<section class="glance-card '+role+'"><div class="glance-kicker">'+(role==='now'?'This month':'Previous month')+'</div><div class="glance-title">'+esc(title)+'</div><div class="glance-range">'+esc(monthSpanText(ym))+'</div><div class="glance-row"><span>Earned from Done work</span><b>'+moneyLabel(owed)+'</b></div><div class="glance-paidfrom">'+esc(paidFromLine(month))+'</div><div class="glance-row"><span>Paid</span><b>'+moneyLabel(paid)+'</b></div><div class="glance-row still"><span>Still owed</span><b>'+moneyLabel(left)+'</b></div><div class="glance-status '+status+'">'+esc(statusLabel)+'</div></section>';
+function findCycle(sheet, ym){
+  var list=sheet&&sheet.months||[];
+  for(var i=0;i<list.length;i++)if(list[i].ym===ym)return list[i];
+  return null;
+}
+function togglePayMonth(ym){
+  _openYm=(_openYm===ym)?'':ym;
+  renderMgm();
+  var card=document.querySelector('[data-paymonth="'+ym+'"]');
+  if(card&&_openYm&&card.scrollIntoView){try{card.scrollIntoView({block:'start'});}catch(e){}}
+}
+function cycleSummary(c){
+  if(!c)return '';
+  var short=(c.title||'').split(' ')[0]||c.title;
+  var html='<div class="glance-row"><span>'+esc(short)+' work</span><b>'+moneyLabel(c.workCents)+'</b></div>';
+  if(c.inProgress)html+='<div class="glance-paidfrom">In progress · paid next month.</div>';
+  return html;
+}
+function paymentsInMonth(ym){
+  return loadPayments().filter(function(p){
+    if(!p||p.voided)return false;
+    var n=Math.round(+p.amountCents);
+    return isFinite(n)&&n>0&&String(p.date||'').slice(0,7)===ym;
+  });
+}
+function paymentsForCycle(c){
+  var seen={}, out=[];
+  function add(p){
+    if(!p||p.voided)return;
+    var n=Math.round(+p.amountCents);
+    if(!isFinite(n)||n<=0)return;
+    var id=String(p.id||(p.date+'|'+n));
+    if(seen[id])return;
+    seen[id]=1;
+    out.push({id:id, date:p.date||'', amountCents:n, note:p.note||''});
+  }
+  paymentsInMonth(c.ym).forEach(add);
+  (c.payments||[]).forEach(add);
+  out.sort(function(a,b){return String(a.date).localeCompare(String(b.date))||String(a.id).localeCompare(String(b.id));});
+  return out;
+}
+function cycleDetail(c){
+  if(!c||_openYm!==c.ym)return '';
+  var html='<div class="month-detail">';
+  var jobs=c.jobs||[];
+  if(!jobs.length)html+='<div class="month-job">No finished jobs this month.</div>';
+  jobs.forEach(function(job){
+    html+='<div class="month-job"><b>'+esc(spokenDay(job.date)||job.date||'No date')+'</b> · '+esc(job.name||'Client')+'<div>Share '+moneyLabel(job.shareCents)+' · Tip '+moneyLabel(job.tipCents)+' · Earned '+moneyLabel(job.owedCents)+'</div></div>';
+  });
+  var pays=paymentsForCycle(c);
+  if(!pays.length)html+='<div class="month-job">No salon payment for this month.</div>';
+  pays.forEach(function(p){
+    html+='<div class="month-job"><b>'+esc(spokenDay(p.date))+'</b> · Salon payment<div>'+moneyLabel(p.amountCents)+(p.note?(' · '+esc(p.note)):'')+'</div></div>';
+  });
+  html+='</div>';
+  return html;
+}
+function glanceCard(c, role){
+  if(!c)return '';
+  var kicker=c.inProgress?'This month · in progress':(role==='now'?'This month':'Previous month');
+  var open=_openYm===c.ym?' open':'';
+  return '<section class="glance-card tap '+role+open+'" data-paymonth="'+esc(c.ym)+'" onclick="togglePayMonth(\''+c.ym+'\')"><div class="glance-kicker">'+kicker+'</div><div class="glance-title">'+esc(c.title)+'</div><div class="glance-range">'+esc(monthSpanText(c.ym))+'</div>'+cycleSummary(c)+cycleDetail(c)+'</section>';
 }
 function renderMonthGlance(report, earnedC, bal){
   var box=$('monthGlance');if(!box)return;
   var nowKey=String(localToday()).slice(0,7);
   var prevKey=shiftYM(nowKey,-1);
   var span=allDoneSpan();
-  var due=bal?bal.dueCents:0;
-  var paidAll=bal?bal.paidCents:0;
-  box.innerHTML=glanceCard(findStmtMonth(report, prevKey), prevKey, 'prev')
-    +glanceCard(findStmtMonth(report, nowKey), nowKey, 'now')
-    +'<section class="glance-card all"><div class="glance-kicker">All Done work</div><div class="glance-title">Everything finished</div><div class="glance-range">'+esc(span)+'</div><div class="glance-row"><span>Earned from Done work</span><b>'+moneyLabel(earnedC||0)+'</b></div><div class="glance-row"><span>Paid</span><b>'+moneyLabel(paidAll)+'</b></div><div class="glance-row still"><span>'+(due<0?'Credit':'Still owed')+'</span><b>'+moneyLabel(Math.abs(due))+'</b></div></section>';
-  if($('mgmRange'))$('mgmRange').textContent=span;
-  if($('mgmSideRange'))$('mgmSideRange').textContent=span;
+  var sheet=YS.payCycles?YS.payCycles(data, loadPayments(), {today:localToday(), report:report, settlements:loadSettlements()}):{months:[], dueNowCents:0};
+  var prev=findCycle(sheet, prevKey);
+  var now=findCycle(sheet, nowKey);
+  box.innerHTML=glanceCard(prev, 'prev')+glanceCard(now, 'now');
   if($('earnedRange'))$('earnedRange').textContent=span;
 }
 function renderMonthStatements(){
@@ -3493,12 +3542,13 @@ function statementPaper(month, meta){
   }).join('');
   if(!rows)rows='<tr><td colspan="6" style="color:#888">No finished jobs this month.</td></tr>';
   var payHtml=(month.applied||[]).map(function(p){
+    var full='<div class="inv-total-row"><span>Payment received '+esc(when(p.date))+'</span><span>'+moneyLabel(p.amountCents)+'</span></div>';
     var bit=esc(when(p.date))+' · '+esc(({cash:'Cash',check:'Check',transfer:'Transfer',other:'Other'}[String(p.method||'').toLowerCase()]||p.method||'Payment'))+' · '+moneyLabel(p.appliedCents)+' of '+moneyLabel(p.amountCents)+' applied here';
     if(p.note)bit+=' · '+esc(p.note);
     if(p.earlierCents>0)bit+='. '+moneyLabel(p.earlierCents)+' of this payment covered earlier months';
     if(p.laterCents>0)bit+='. '+moneyLabel(p.laterCents)+' of this payment covered later months';
     if(p.creditCents>0)bit+='. '+moneyLabel(p.creditCents)+' is credit, not tied to a job';
-    return '<div class="inv-total-row"><span>'+bit+'</span><span>'+moneyLabel(p.appliedCents)+'</span></div>';
+    return full+'<div class="inv-total-row"><span>'+bit+'</span><span>'+moneyLabel(p.appliedCents)+'</span></div>';
   }).join('');
   if(!payHtml)payHtml='<div class="inv-total-row"><span>None</span><span>'+moneyLabel(0)+'</span></div>';
   var received=(month.receivedNote||[]).map(function(p){
@@ -5337,7 +5387,7 @@ try{ maybeShowTradePicker(); }catch(e){ console.error('tradePicker failed:',e); 
 try{ applyName();var _cn=document.getElementById('cfgName');if(_cn)_cn.value=getName(); }catch(e){ console.error('applyName failed:',e); }
 
 /* live-session update check — version poll that rides the network-first SW (no swipe-kill needed) */
-var VERSION='app v2.77 · show the dates you picked';
+var VERSION='app v2.81 · the check inside the month';
 /* ===== In-app confirm (native confirm() silently fails in iOS PWA / WKWebView) ===== */
 var _cpCfFn=null,_cpCfNo=null;
 function askConfirm(msg,onYes,opts){

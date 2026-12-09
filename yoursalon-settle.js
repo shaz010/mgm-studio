@@ -866,6 +866,133 @@
     };
   }
 
+  /* Display only. Allocation is unchanged. A check is shown at the full
+     amount the salon paid, on the month it was paying for: the latest job
+     month it touched when that month is earlier than the check's own month.
+     A check that lands in its own month stays on that month. The open
+     calendar month is in progress and is not part of the amount due now. */
+  function payCycles(rows, payments, opts) {
+    opts = opts || {};
+    var report = opts.report || monthlyStatements(rows, payments, opts);
+    var openKey = monthKeyOf(opts.today || '');
+    var live = (payments || []).filter(function (p) {
+      if (!p || p.voided) return false;
+      var n = Math.round(+p.amountCents);
+      return isFinite(n) && n > 0;
+    });
+    var touch = {};
+    (report.months || []).forEach(function (m) {
+      if (!m || !m.ym || m.ym === 'undated') return;
+      (m.applied || []).forEach(function (p) {
+        var id = String(p.id || '');
+        if (!touch[id]) {
+          touch[id] = {
+            id: id,
+            date: String(p.date || ''),
+            method: p.method || '',
+            note: p.note || '',
+            amountCents: Math.round(+p.amountCents) || 0,
+            latest: ''
+          };
+        }
+        if (!touch[id].latest || m.ym > touch[id].latest) touch[id].latest = m.ym;
+      });
+    });
+    live.forEach(function (p) {
+      var id = String(p.id || '');
+      if (touch[id]) return;
+      touch[id] = {
+        id: id,
+        date: String(p.date || ''),
+        method: p.method || '',
+        note: p.note || '',
+        amountCents: Math.round(+p.amountCents) || 0,
+        latest: monthKeyOf(p.date) || ''
+      };
+    });
+    var shown = {};
+    Object.keys(touch).forEach(function (id) {
+      var t = touch[id];
+      var payMonth = monthKeyOf(t.date);
+      var latest = t.latest || '';
+      var display = latest || payMonth || 'undated';
+      if (latest && payMonth && latest < payMonth) display = latest;
+      if (!shown[display]) shown[display] = [];
+      shown[display].push({
+        id: t.id,
+        date: t.date,
+        method: t.method,
+        note: t.note,
+        amountCents: t.amountCents
+      });
+    });
+    Object.keys(shown).forEach(function (ym) {
+      shown[ym].sort(function (a, b) {
+        return String(a.date || '').localeCompare(String(b.date || '')) || String(a.id).localeCompare(String(b.id));
+      });
+    });
+    var carry = 0;
+    var prevTitle = '';
+    var dueNow = 0;
+    var cycles = (report.months || []).filter(function (m) { return m && m.ym && m.ym !== 'undated'; }).map(function (m) {
+      var pays = shown[m.ym] || [];
+      var paidFull = 0;
+      pays.forEach(function (p) { paidFull += p.amountCents; });
+      var inProgress = !!(openKey && m.ym === openKey);
+      var work = m.owedCents || 0;
+      var carryIn = inProgress ? 0 : carry;
+      var leftAfter = carryIn + work - paidFull;
+      var still = m.stillOwedCents || 0;
+      var clearedLater = 0;
+      if (!inProgress) {
+        clearedLater = leftAfter - still;
+        if (clearedLater < 0) clearedLater = 0;
+      }
+      var cycle = {
+        ym: m.ym,
+        title: m.title || monthTitle(m.ym),
+        inProgress: inProgress,
+        workCents: work,
+        carryInCents: carryIn,
+        carryFrom: prevTitle,
+        payments: pays,
+        paidFullCents: paidFull,
+        leftAfterCents: leftAfter,
+        clearedLaterCents: clearedLater,
+        stillOwedCents: still,
+        jobs: m.confirmed || [],
+        status: m.status,
+        statusLabel: m.statusLabel
+      };
+      if (!inProgress) {
+        dueNow += still;
+        carry = leftAfter;
+      }
+      prevTitle = cycle.title;
+      return cycle;
+    });
+    return { months: cycles, dueNowCents: dueNow, openKey: openKey || '' };
+  }
+
+  /* What he shows the salon. Finished months only: every Done job before
+     the current calendar month, minus every live payment at its full amount.
+     The open month is paid next time, so its jobs are not in this number.
+     Nothing is written, and a tip that is stored is still counted. */
+  function finishedMonthsDue(rows, payments, opts) {
+    opts = opts || {};
+    var openKey = monthKeyOf(opts.today || '');
+    var earned = 0;
+    (rows || []).forEach(function (a) {
+      if (!countsTowardOwed(a)) return;
+      var ym = monthKeyOf(a.date);
+      if (!ym) return;
+      if (openKey && ym >= openKey) return;
+      earned += centsOf(a.me) + centsOf(a.tip);
+    });
+    var paid = sumPaymentCents(payments);
+    return { earnedCents: earned, paidCents: paid, dueCents: earned - paid, openKey: openKey || '' };
+  }
+
   function statementText(month, meta) {
     if (!month) return '';
     meta = meta || {};
@@ -897,6 +1024,7 @@
     if (!month.applied.length) lines.push('None.');
     month.applied.forEach(function (p) {
       var when = dateSpoken(p.date, true) || p.date || 'No date';
+      lines.push('Payment received: ' + when + ' · ' + methodName(p.method) + ' · ' + moneyPlain(p.amountCents));
       var bit = when + ' · ' + methodName(p.method) + ' · ' + moneyPlain(p.appliedCents) + ' of ' + moneyPlain(p.amountCents) + ' applied here';
       if (p.note) bit += ' · ' + p.note;
       if (p.earlierCents > 0) bit += '. ' + moneyPlain(p.earlierCents) + ' of this payment covered earlier months';
@@ -1847,6 +1975,8 @@
     splitAtLastPayment: splitAtLastPayment,
     allocateJobs: allocateJobs,
     monthlyStatements: monthlyStatements,
+    payCycles: payCycles,
+    finishedMonthsDue: finishedMonthsDue,
     statementText: statementText,
     periodTotals: periodTotals,
     periodBreakdown: periodBreakdown,
