@@ -43,8 +43,16 @@ test('tapping the previous month lists its jobs and the full check', async ({ pa
   expect(open).toContain('Earned');
   expect(open).toContain('Nov 3, 2026');
   expect(open).toContain('$268.00');
+  expect(open).toContain('Dec 4, 2026');
+  expect(open).toContain('$212.00');
   expect(open).not.toContain('$199.00');
   expect(open).not.toContain('Unpaid from October');
+  expect(open).not.toContain('Paid later');
+  const box = await page.locator('.mgm-hero', { hasText: 'Record a payment' }).innerText();
+  expect(box.match(/\$117\.00/g)).toHaveLength(1);
+  expect(box).toContain('Record a payment');
+  expect(box).not.toContain('Still owed');
+  await expect(page.locator('#mgmNextDue')).toHaveCount(0);
   const top = await page.locator('#monthGlance [data-paymonth="2026-11"]').evaluate(function (el) { return el.getBoundingClientRect().top; });
   expect(top).toBeLessThan(400);
   expect(errors.filter(function (e) { return e.indexOf('audio device') === -1; })).toEqual([]);

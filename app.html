@@ -2003,9 +2003,6 @@ body.wit-on #witBanner{display:inline-flex;align-items:center;justify-content:ce
           <div class="mgm-rule" id="mgmRule">Counts appointments marked Done, plus earnings you logged in this room. Payments can arrive any day.</div>
         </div>
         <div class="mgm-right">
-          <div class="mgm-month-lbl">Still owed</div>
-          <div class="mgm-month-val" id="mgmNextDue">Still due</div>
-          <div class="mgm-range" id="mgmSideRange">All Done work</div>
           <button class="btn-paid-main" type="button" onclick="openPayForm()"><i class="ti ti-cash" style="font-size:13px;vertical-align:-1px;margin-right:5px"></i>Record a payment</button>
         </div>
       </div>
@@ -2918,9 +2915,7 @@ function renderMgm(){
   var throughTxt='Through '+fmtMonth(throughYm);
   if($('mgmOwed'))$('mgmOwed').textContent=moneyLabel(showDue);
   if($('mgmRange'))$('mgmRange').textContent=throughTxt;
-  if($('mgmSideRange'))$('mgmSideRange').textContent=throughTxt;
   if($('mgmSubtext'))$('mgmSubtext').textContent=showDue<0?'Credit — the salon has paid this much ahead':'Finished months. This month is not included.';
-  if($('mgmNextDue'))$('mgmNextDue').textContent=showDue<0?'Credit':moneyLabel(showDue);
   if($('mgmRule'))$('mgmRule').textContent='Finished months, minus each check in full. This month is paid next time.';
   fillPayDefault(showDue);
   renderPayPeriod(pays);
@@ -3465,7 +3460,23 @@ function paymentsInMonth(ym){
     if(!p||p.voided)return false;
     var n=Math.round(+p.amountCents);
     return isFinite(n)&&n>0&&String(p.date||'').slice(0,7)===ym;
-  }).sort(function(a,b){return String(a.date||'').localeCompare(String(b.date||''))||String(a.id||'').localeCompare(String(b.id||''));});
+  });
+}
+function paymentsForCycle(c){
+  var seen={}, out=[];
+  function add(p){
+    if(!p||p.voided)return;
+    var n=Math.round(+p.amountCents);
+    if(!isFinite(n)||n<=0)return;
+    var id=String(p.id||(p.date+'|'+n));
+    if(seen[id])return;
+    seen[id]=1;
+    out.push({id:id, date:p.date||'', amountCents:n, note:p.note||''});
+  }
+  paymentsInMonth(c.ym).forEach(add);
+  (c.payments||[]).forEach(add);
+  out.sort(function(a,b){return String(a.date).localeCompare(String(b.date))||String(a.id).localeCompare(String(b.id));});
+  return out;
 }
 function cycleDetail(c){
   if(!c||_openYm!==c.ym)return '';
@@ -3475,8 +3486,8 @@ function cycleDetail(c){
   jobs.forEach(function(job){
     html+='<div class="month-job"><b>'+esc(spokenDay(job.date)||job.date||'No date')+'</b> · '+esc(job.name||'Client')+'<div>Share '+moneyLabel(job.shareCents)+' · Tip '+moneyLabel(job.tipCents)+' · Earned '+moneyLabel(job.owedCents)+'</div></div>';
   });
-  var pays=paymentsInMonth(c.ym);
-  if(!pays.length)html+='<div class="month-job">No salon payment in this month.</div>';
+  var pays=paymentsForCycle(c);
+  if(!pays.length)html+='<div class="month-job">No salon payment for this month.</div>';
   pays.forEach(function(p){
     html+='<div class="month-job"><b>'+esc(spokenDay(p.date))+'</b> · Salon payment<div>'+moneyLabel(p.amountCents)+(p.note?(' · '+esc(p.note)):'')+'</div></div>';
   });
@@ -3498,8 +3509,6 @@ function renderMonthGlance(report, earnedC, bal){
   var prev=findCycle(sheet, prevKey);
   var now=findCycle(sheet, nowKey);
   box.innerHTML=glanceCard(prev, 'prev')+glanceCard(now, 'now');
-  if($('mgmRange'))$('mgmRange').textContent=span;
-  if($('mgmSideRange'))$('mgmSideRange').textContent=span;
   if($('earnedRange'))$('earnedRange').textContent=span;
 }
 function renderMonthStatements(){
@@ -5378,7 +5387,7 @@ try{ maybeShowTradePicker(); }catch(e){ console.error('tradePicker failed:',e); 
 try{ applyName();var _cn=document.getElementById('cfgName');if(_cn)_cn.value=getName(); }catch(e){ console.error('applyName failed:',e); }
 
 /* live-session update check — version poll that rides the network-first SW (no swipe-kill needed) */
-var VERSION='app v2.80 · the balance he shows the salon';
+var VERSION='app v2.81 · the check inside the month';
 /* ===== In-app confirm (native confirm() silently fails in iOS PWA / WKWebView) ===== */
 var _cpCfFn=null,_cpCfNo=null;
 function askConfirm(msg,onYes,opts){

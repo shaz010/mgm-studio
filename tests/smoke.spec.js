@@ -641,9 +641,11 @@ test('a monthly statement totals one month and a later payment is counted once',
   expect(glance).toContain('December work');
   expect(glance).not.toContain('Unpaid from October');
   expect(glance).not.toContain('Paid later');
-  const side = await page.locator('#mgmSideRange').innerText();
+  const side = await page.locator('#mgmRange').innerText();
   expect(side).toContain('Through November 2026');
   expect(side).not.toContain('Not tied');
+  await expect(page.locator('#mgmNextDue')).toHaveCount(0);
+  await expect(page.locator('#mgmSideRange')).toHaveCount(0);
   expect(await page.locator('#mgmOwed').innerText()).toContain('$0.00');
   await expect(page.locator('#mgmSplit')).toBeHidden();
   const earnedWhen = await page.locator('#earnedRange').innerText();
@@ -719,6 +721,8 @@ test('a monthly statement totals one month and a later payment is counted once',
   expect(opened).toContain('Share');
   expect(opened).toContain('Tip');
   expect(opened).toContain('Earned');
+  expect(opened).toContain('Dec 4, 2026');
+  expect(opened).toContain('Salon payment');
   const payLine = await page.locator('#payPeriodLine').innerText();
   expect(payLine).toContain('All finished work');
   expect(payLine).toContain('Oct 2, 2026');
