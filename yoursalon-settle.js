@@ -70,6 +70,19 @@
     return Math.round(n * 100);
   }
 
+  /* He marks this himself. The tip stays on the visit. It is not part of
+     what the salon owes on a statement, a proof, or an invoice. */
+  function tipLeftOffStatement(rec) {
+    if (!rec) return false;
+    var v = rec.tipLeftOffStatement;
+    return v === true || v === 1 || v === 'yes';
+  }
+
+  function salonOwedTipCents(rec) {
+    if (tipLeftOffStatement(rec)) return 0;
+    return centsOf(rec && rec.tip);
+  }
+
   function addMoney(a, b) {
     return (centsOf(a) + centsOf(b)) / 100;
   }
@@ -174,7 +187,7 @@
     var c = 0;
     (rows || []).forEach(function (a) {
       if (!countsTowardOwed(a)) return;
-      c += centsOf(a.me) + centsOf(a.tip);
+      c += centsOf(a.me) + salonOwedTipCents(a);
     });
     return c;
   }
@@ -444,7 +457,7 @@
     var newOwed = 0;
     (rows || []).forEach(function (a) {
       if (!countsTowardOwed(a)) return;
-      var cents = centsOf(a.me) + centsOf(a.tip);
+      var cents = centsOf(a.me) + salonOwedTipCents(a);
       var inSettlement = a && a.id != null && !!claimed[String(a.id)];
       var doneMs = doneMillisForRow(a, doneMap);
       if (isNewSinceLastPayment(a, latest, doneMs, inSettlement)) newOwed += cents;
@@ -479,7 +492,7 @@
       var doneMs = doneMillisForRow(a, doneMap);
       jobs.push({
         id: String(a.id),
-        owedCents: centsOf(a.me) + centsOf(a.tip),
+        owedCents: centsOf(a.me) + salonOwedTipCents(a),
         isNew: isNewSinceLastPayment(a, latest, doneMs, inSettlement),
         inSettlement: inSettlement,
         doneMs: doneMs,
@@ -598,11 +611,11 @@
     return sign + '$' + (Math.floor(abs / 100)) + '.' + pad2(abs % 100);
   }
 
-  /* A check pays one month: the latest month that still has unfinished work
-     and is earlier than the check's own month. What is left of that check
-     does not reach back and close an older month. A check dated in the same
-     month as the only open work pays that month. Anything past that month
-     is credit. Settlements still use allocateJobs. Nothing is written. */
+  /* A check that fits in the latest earlier month pays only that month, so the
+     Dec 4 check stays on November and does not close October. A later check
+     that is larger than what that latest month still owes is a catch-up: it
+     pays the oldest unfinished work first. A check dated in the same month as
+     the only open work pays that month. Anything still left is credit. */
   function payLatestMonth(rows, payments) {
     var jobs = [];
     (rows || []).forEach(function (a) {
@@ -614,7 +627,7 @@
         date: String(a.date || ''),
         time: String(a.time || ''),
         ym: monthKeyOf(a.date) || 'undated',
-        owed: centsOf(a.me) + centsOf(a.tip),
+        owed: centsOf(a.me) + salonOwedTipCents(a),
         paid: 0
       });
     });
@@ -648,30 +661,36 @@
     });
     var slices = [];
     var credits = [];
+    function pour(ym, pay, remain) {
+      (byMonth[ym] || []).forEach(function (j) {
+        if (remain.left <= 0) return;
+        var room = j.owed - j.paid;
+        if (room <= 0) return;
+        var use = Math.min(room, remain.left);
+        j.paid += use;
+        remain.left -= use;
+        slices.push({ pay: pay, ym: ym, cents: use, jobId: j.id });
+      });
+    }
     live.forEach(function (pay) {
       var amount = Math.round(+pay.amountCents) || 0;
       var payMonth = monthKeyOf(pay.date) || 'undated';
-      var target = '';
+      var earlier = [];
       if (payMonth !== 'undated') {
         Object.keys(byMonth).forEach(function (ym) {
-          if (ym === 'undated' || !(ym < payMonth) || openLeft(ym) <= 0) return;
-          if (!target || ym > target) target = ym;
+          if (ym !== 'undated' && ym < payMonth && openLeft(ym) > 0) earlier.push(ym);
         });
+        earlier.sort();
       }
-      if (!target && openLeft(payMonth) > 0) target = payMonth;
-      var remain = amount;
-      if (target) {
-        (byMonth[target] || []).forEach(function (j) {
-          if (remain <= 0) return;
-          var room = j.owed - j.paid;
-          if (room <= 0) return;
-          var use = Math.min(room, remain);
-          j.paid += use;
-          remain -= use;
-          slices.push({ pay: pay, ym: target, cents: use, jobId: j.id });
-        });
-      }
-      if (remain > 0) credits.push({ pay: pay, cents: remain });
+      var latest = earlier.length ? earlier[earlier.length - 1] : '';
+      var latestLeft = latest ? openLeft(latest) : 0;
+      var order = [];
+      if (latest && amount > latestLeft && earlier.length > 1) order = earlier;
+      else if (latest) order = [latest];
+      var remain = { left: amount };
+      order.forEach(function (ym) { pour(ym, pay, remain); });
+      if (remain.left > 0 && openLeft(payMonth) > 0) pour(payMonth, pay, remain);
+      if (remain.left > 0) credits.push({ pay: pay, cents: remain.left });
     });
     var byId = {};
     jobs.forEach(function (j) {
@@ -739,7 +758,7 @@
         var id = a.id == null || a.id === '' ? '' : String(a.id);
         var info = id && covered.byId[id] ? covered.byId[id] : null;
         var share = centsOf(a.me);
-        var tip = centsOf(a.tip);
+        var tip = salonOwedTipCents(a);
         var owed = info ? info.owedCents : (share + tip);
         var paid = info ? info.paidCents : 0;
         var left = info ? info.leftCents : owed;
@@ -1027,7 +1046,7 @@
       var ym = monthKeyOf(a.date);
       if (!ym) return;
       if (openKey && ym >= openKey) return;
-      earned += centsOf(a.me) + centsOf(a.tip);
+      earned += centsOf(a.me) + salonOwedTipCents(a);
     });
     var paid = sumPaymentCents(payments);
     return { earnedCents: earned, paidCents: paid, dueCents: earned - paid, openKey: openKey || '' };
@@ -1065,12 +1084,13 @@
     month.applied.forEach(function (p) {
       var when = dateSpoken(p.date, true) || p.date || 'No date';
       lines.push('Payment received: ' + when + ' · ' + methodName(p.method) + ' · ' + moneyPlain(p.amountCents));
-      var bit = when + ' · ' + methodName(p.method) + ' · ' + moneyPlain(p.appliedCents) + ' of ' + moneyPlain(p.amountCents) + ' applied here';
-      if (p.note) bit += ' · ' + p.note;
-      if (p.earlierCents > 0) bit += '. ' + moneyPlain(p.earlierCents) + ' of this payment covered earlier months';
-      if (p.laterCents > 0) bit += '. ' + moneyPlain(p.laterCents) + ' of this payment covered later months';
-      if (p.creditCents > 0) bit += '. ' + moneyPlain(p.creditCents) + ' is credit, not tied to a job';
-      lines.push(bit);
+      if (p.appliedCents === p.amountCents) {
+        var bit = when + ' · ' + methodName(p.method) + ' · ' + moneyPlain(p.amountCents) + ' of ' + moneyPlain(p.amountCents) + ' applied here';
+        if (p.note) bit += ' · ' + p.note;
+        lines.push(bit);
+      } else if (p.note) {
+        lines.push(when + ' · ' + methodName(p.method) + ' · ' + p.note);
+      }
     });
     lines.push('Applied: ' + moneyPlain(month.appliedCents));
     lines.push('Still owed for this month: ' + moneyPlain(month.stillOwedCents));
@@ -1086,9 +1106,11 @@
         var when = dateSpoken(p.date, true) || p.date || 'No date';
         var bit = when + ' · ' + methodName(p.method) + ' · ' + moneyPlain(p.amountCents) + ' received';
         if (p.note) bit += ' · ' + p.note;
-        (p.parts || []).forEach(function (part) {
-          bit += '. ' + moneyPlain(part.cents) + ' counted on ' + part.title;
-        });
+        if ((p.parts || []).length === 1) {
+          bit += '. ' + moneyPlain(p.parts[0].cents) + ' counted on ' + p.parts[0].title;
+        } else if ((p.parts || []).length > 1) {
+          bit += '. Counted on ' + p.parts.map(function (part) { return part.title; }).join(' and ');
+        }
         if (p.creditCents > 0) bit += '. ' + moneyPlain(p.creditCents) + ' is credit';
         lines.push(bit);
       });
@@ -1142,7 +1164,7 @@
       var ch = centsOf(a.charge != null && a.charge !== '' ? a.charge : a.price);
       var me = centsOf(a.me);
       var sal = (a.salon != null && a.salon !== '') ? centsOf(a.salon) : Math.max(0, ch - me);
-      var tip = centsOf(a.tip);
+      var tip = salonOwedTipCents(a);
       charge += ch;
       share += me;
       salon += sal;
@@ -1533,10 +1555,10 @@
       var earned = 0, tips = 0, lines = [];
       (rows || []).forEach(function (a) {
         if (!countsTowardOwed(a) || String(a.date || '') !== cursor) return;
-        var me = centsOf(a.me), tip = centsOf(a.tip);
+        var me = centsOf(a.me), tip = centsOf(a.tip), salonTip = salonOwedTipCents(a);
         earned += me;
         tips += tip;
-        lines.push({ kind: 'work', name: a.name || '', meCents: me, tipCents: tip, splitPct: a.splitPct != null ? a.splitPct : null });
+        lines.push({ kind: 'work', name: a.name || '', meCents: me, tipCents: tip, tipLeftOff: tip > 0 && salonTip === 0, splitPct: a.splitPct != null ? a.splitPct : null });
       });
       var paid = 0;
       (payments || []).forEach(function (p) {
@@ -2014,6 +2036,8 @@
     doneMillisFromEvents: doneMillisFromEvents,
     splitAtLastPayment: splitAtLastPayment,
     allocateJobs: allocateJobs,
+    tipLeftOffStatement: tipLeftOffStatement,
+    salonOwedTipCents: salonOwedTipCents,
     monthlyStatements: monthlyStatements,
     payCycles: payCycles,
     finishedMonthsDue: finishedMonthsDue,
