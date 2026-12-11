@@ -1,5 +1,5 @@
 # YOUR SALON PRO — HANDOFF
-**Last updated: Dec 9, 2026**
+**Last updated: Dec 11, 2026**
 Read this first in any new session about Your Salon Pro (the live app and the site).
 
 This file is the canonical handoff. Two older copies were **not** rewritten on Nov 16 and still describe September:
@@ -16,14 +16,14 @@ This file is the canonical handoff. Two older copies were **not** rewritten on N
 
 **Local Xcode: 1.2, build 8, is on the Mac and is not uploaded.** It is not the live App Store build.
 
-**Web is what the installed app loads.** `main` on GitHub deploys to GitHub Pages at getcommissionpro.com. Merging to `main` goes live. Live on `main` (PR #38 squash-merged 2026-12-09 1:49 PM PT, `52e4227`, Pages deploy succeeded, verified live): Earnings v2.82, Appointments v6.40, salon v0.57, service worker `yoursalon-v111`, booking v3.57.
+**Web is what the installed app loads.** `main` on GitHub deploys to GitHub Pages at getcommissionpro.com. Merging to `main` goes live. Live on `main` (PR #40 squash-merged 2026-12-11 12:45 PM PT, `d4fc547`, Pages deploy succeeded, verified live): Earnings v2.88, Appointments v6.41, salon v0.57, service worker `yoursalon-v117`, booking v3.57.
 
 | Room | File | Live version |
 |---|---|---|
-| Earnings | `app.html` | v2.82 (live, PR #38) |
-| Appointments | `appt.html` | v6.40 (live, PR #33) |
+| Earnings | `app.html` | v2.88 (live, PR #40) |
+| Appointments | `appt.html` | v6.41 (live, PR #40) |
 | Shell | `salon.html` | v0.57 (live, PR #33) |
-| Service worker | `sw.js` | `yoursalon-v111` (live, PR #38) |
+| Service worker | `sw.js` | `yoursalon-v117` (live, PR #40) |
 | Booking page | `book.html` | v3.57 |
 
 Shared settlement math: `yoursalon-settle.js`. Check: `yoursalon-settle.test.js`.
@@ -319,4 +319,4 @@ The $117 he received on Dec 11 is a payment, not a settlement. On Salon owes me,
 
 A payment that fits in the latest unfinished month stays on that month. That is why the Dec 4 check of $212 stays on November and does not close October. The Dec 11 payment of $117 is larger than what November alone still owed, so it is a catch-up: it pays the oldest unfinished work first. October’s $13 is cleared, and November keeps only Ronak’s $5 tip if that tip is still counted. If the tip is marked Left off salon statement, both months go to $0. The check is shown at the full $117, not as $13 and $104. He does not need to record the payment again. After this ships, reload the app once so the new page replaces the saved copy.
 
-Earnings `app v2.88 · the catch-up payment clears October first` and service worker `yoursalon-v117` are in this pull request. Appointments is `v6.41 · tip left off the statement`. They are not on `main` until Shahbaz says to merge.
+**Live.** PR #40 squash-merged 2026-12-11 12:45 PM PT with Shahbaz’s OK (“Go”). The merged head was `79ff35a`. Merge commit `d4fc5476e8608306da0efbea1bcad92589f03de4`. GitHub Pages deploy of that commit succeeded (run 48872148199). Checked live on getcommissionpro.com: Earnings `app v2.88 · the catch-up payment clears October first`, Appointments `v6.41 · tip left off the statement`, service worker `yoursalon-v117`. With the tip still counted, October is $0 and November still owes $5. With that tip marked Left off salon statement, both are $0. He reloads once. He does not record the $117 again. His stored jobs, tips, and payments were not changed.
