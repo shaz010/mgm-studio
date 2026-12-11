@@ -70,6 +70,19 @@
     return Math.round(n * 100);
   }
 
+  /* He marks this himself. The tip stays on the visit. It is not part of
+     what the salon owes on a statement, a proof, or an invoice. */
+  function tipLeftOffStatement(rec) {
+    if (!rec) return false;
+    var v = rec.tipLeftOffStatement;
+    return v === true || v === 1 || v === 'yes';
+  }
+
+  function salonOwedTipCents(rec) {
+    if (tipLeftOffStatement(rec)) return 0;
+    return centsOf(rec && rec.tip);
+  }
+
   function addMoney(a, b) {
     return (centsOf(a) + centsOf(b)) / 100;
   }
@@ -174,7 +187,7 @@
     var c = 0;
     (rows || []).forEach(function (a) {
       if (!countsTowardOwed(a)) return;
-      c += centsOf(a.me) + centsOf(a.tip);
+      c += centsOf(a.me) + salonOwedTipCents(a);
     });
     return c;
   }
@@ -444,7 +457,7 @@
     var newOwed = 0;
     (rows || []).forEach(function (a) {
       if (!countsTowardOwed(a)) return;
-      var cents = centsOf(a.me) + centsOf(a.tip);
+      var cents = centsOf(a.me) + salonOwedTipCents(a);
       var inSettlement = a && a.id != null && !!claimed[String(a.id)];
       var doneMs = doneMillisForRow(a, doneMap);
       if (isNewSinceLastPayment(a, latest, doneMs, inSettlement)) newOwed += cents;
@@ -479,7 +492,7 @@
       var doneMs = doneMillisForRow(a, doneMap);
       jobs.push({
         id: String(a.id),
-        owedCents: centsOf(a.me) + centsOf(a.tip),
+        owedCents: centsOf(a.me) + salonOwedTipCents(a),
         isNew: isNewSinceLastPayment(a, latest, doneMs, inSettlement),
         inSettlement: inSettlement,
         doneMs: doneMs,
@@ -614,7 +627,7 @@
         date: String(a.date || ''),
         time: String(a.time || ''),
         ym: monthKeyOf(a.date) || 'undated',
-        owed: centsOf(a.me) + centsOf(a.tip),
+        owed: centsOf(a.me) + salonOwedTipCents(a),
         paid: 0
       });
     });
@@ -739,7 +752,7 @@
         var id = a.id == null || a.id === '' ? '' : String(a.id);
         var info = id && covered.byId[id] ? covered.byId[id] : null;
         var share = centsOf(a.me);
-        var tip = centsOf(a.tip);
+        var tip = salonOwedTipCents(a);
         var owed = info ? info.owedCents : (share + tip);
         var paid = info ? info.paidCents : 0;
         var left = info ? info.leftCents : owed;
@@ -1027,7 +1040,7 @@
       var ym = monthKeyOf(a.date);
       if (!ym) return;
       if (openKey && ym >= openKey) return;
-      earned += centsOf(a.me) + centsOf(a.tip);
+      earned += centsOf(a.me) + salonOwedTipCents(a);
     });
     var paid = sumPaymentCents(payments);
     return { earnedCents: earned, paidCents: paid, dueCents: earned - paid, openKey: openKey || '' };
@@ -1142,7 +1155,7 @@
       var ch = centsOf(a.charge != null && a.charge !== '' ? a.charge : a.price);
       var me = centsOf(a.me);
       var sal = (a.salon != null && a.salon !== '') ? centsOf(a.salon) : Math.max(0, ch - me);
-      var tip = centsOf(a.tip);
+      var tip = salonOwedTipCents(a);
       charge += ch;
       share += me;
       salon += sal;
@@ -1533,10 +1546,10 @@
       var earned = 0, tips = 0, lines = [];
       (rows || []).forEach(function (a) {
         if (!countsTowardOwed(a) || String(a.date || '') !== cursor) return;
-        var me = centsOf(a.me), tip = centsOf(a.tip);
+        var me = centsOf(a.me), tip = centsOf(a.tip), salonTip = salonOwedTipCents(a);
         earned += me;
         tips += tip;
-        lines.push({ kind: 'work', name: a.name || '', meCents: me, tipCents: tip, splitPct: a.splitPct != null ? a.splitPct : null });
+        lines.push({ kind: 'work', name: a.name || '', meCents: me, tipCents: tip, tipLeftOff: tip > 0 && salonTip === 0, splitPct: a.splitPct != null ? a.splitPct : null });
       });
       var paid = 0;
       (payments || []).forEach(function (p) {
@@ -2014,6 +2027,8 @@
     doneMillisFromEvents: doneMillisFromEvents,
     splitAtLastPayment: splitAtLastPayment,
     allocateJobs: allocateJobs,
+    tipLeftOffStatement: tipLeftOffStatement,
+    salonOwedTipCents: salonOwedTipCents,
     monthlyStatements: monthlyStatements,
     payCycles: payCycles,
     finishedMonthsDue: finishedMonthsDue,

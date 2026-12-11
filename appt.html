@@ -354,6 +354,8 @@ body.theme-noir .ap-breakdown{background:#000;border-color:#1c1c26}
 .ap-sc-salon .ap-sc-amt{color:#7db8ff}
 .ap-sc-you .ap-sc-amt{color:#5ddb7c}
 .ap-rb{display:flex;align-items:center;justify-content:space-between;padding:12px 14px;border-radius:11px;margin-top:9px;font-size:14px;font-weight:600}
+.tip-off-lbl{display:flex;gap:8px;align-items:flex-start;margin:8px 0 0;font-size:13px;font-weight:700;color:#f0d48a;line-height:1.35}
+.tip-off-lbl input{margin-top:2px;flex:none}
 .ap-tip{background:rgba(245,158,214,.08);border:1px solid rgba(245,158,214,.30);color:#f3c8e4}
 .ap-tip span:last-child{color:#f59ed6;font-weight:700}
 .ap-tip span:last-child{color:#5ddb7c;font-weight:800}
@@ -1295,6 +1297,8 @@ body.a11y-big .cdp-chip{font-size:13.5px}
         <div><label>Price ($) <button type="button" class="tour-help-chip" onclick="tourHelp(1,7)">? help</button></label><input id="fPrice" type="number" inputmode="decimal" placeholder="0" oninput="priceManual=true;_priceDraft=this.value;apCalc()"></div>
       </div>
       <div><label>Tip received ($) <button type="button" class="tour-help-chip" onclick="tourHelp(1,8)">? help</button></label><input id="fTip" type="number" inputmode="decimal" placeholder="0" oninput="apCalc()"></div>
+      <label class="tip-off-lbl"><input type="checkbox" id="fTipOff"> Left off salon statement</label>
+      <div class="calc-hint" style="margin-top:4px">This tip stays in your records. It is not added to what the salon owes.</div>
 
       <div class="ap-breakdown">
         <div class="ap-bk-title"><i class="ti ti-calculator"></i> Earnings breakdown <button type="button" class="sec-help-inline" onclick="showSectionHelp('Earnings breakdown','This updates live as you type the price. Salon = your employer\'s share of the service charge. You = your commission percentage. Tip is always 100% yours — it never gets split. My total take-home = your commission + your tip, the amount that lands in your pocket.',1,7)">? help</button></div>
@@ -2715,7 +2719,7 @@ function openAdd(){
   var _w=$('clientFieldsWrap'),_h=$('chooseSvcHint');
   if(_w)_w.classList.remove('cfw-show');
   if(_h)_h.classList.remove('hint-done');
-  $('fDate').value=YS.defaultAddDate(false, '', todayStr());$('fTime').value='';$('fDur').value='';$('fPrice').value='';$('fTip').value='';$('fNotes').value='';
+  $('fDate').value=YS.defaultAddDate(false, '', todayStr());$('fTime').value='';$('fDur').value='';$('fPrice').value='';$('fTip').value='';if($('fTipOff'))$('fTipOff').checked=false;$('fNotes').value='';
   refreshDateNotice();
   if(typeof apCalc==='function')apCalc();
   $('conflictWarn').classList.remove('show');
@@ -2831,7 +2835,7 @@ function commitSave(){
     id:editingId||uid(),
     name:name,phone:$('fPhone').value.trim(),
     service:service,
-    date:date,time:time,dur:+$('fDur').value||0,price:priceNum,tip:+$('fTip').value||0,
+    date:date,time:time,dur:+$('fDur').value||0,price:priceNum,tip:+$('fTip').value||0,tipLeftOffStatement:!!($('fTipOff')&&$('fTipOff').checked),
     notes:$('fNotes').value.trim(),status:prevStatus
   });
   var wasEdit=!!editingId;
@@ -2948,7 +2952,7 @@ function editFromSheet(){
   fillClientList();
   $('fName').value=a.name;$('fPhone').value=a.phone||'';
   $('fService').value=a.service||'';
-  $('fDate').value=a.date;$('fTime').value=a.time;$('fDur').value=a.dur||'';$('fPrice').value=a.price||'';$('fTip').value=a.tip||'';if(typeof apCalc==='function')apCalc();refreshDateNotice();
+  $('fDate').value=a.date;$('fTime').value=a.time;$('fDur').value=a.dur||'';$('fPrice').value=a.price||'';$('fTip').value=a.tip||'';if($('fTipOff'))$('fTipOff').checked=!!a.tipLeftOffStatement;if(typeof apCalc==='function')apCalc();refreshDateNotice();
   $('fNotes').value=a.notes||'';$('fCustom').value='';
   $('conflictWarn').classList.remove('show');
   $('svcMore').style.display='none';$('svcMoreBtn').innerHTML='<i class="ti ti-chevron-down"></i> More services';
@@ -3835,7 +3839,7 @@ function askConfirm(msg,onYes,opts){
 }
 
 /* ===== SETTINGS / CLEAR ===== */
-var VERSION='v6.40 · sheets stay on the screen';
+var VERSION='v6.41 · tip left off the statement';
 
 /* ---- tap-away keyboard dismiss (iOS) ---- */
 document.addEventListener('touchstart',function(e){

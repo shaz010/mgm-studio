@@ -1088,6 +1088,37 @@ check('a month shows its own work, the unpaid part from before, and the full che
   assert.strictEqual(plainMo('2026-10').stillOwedCents + plainMo('2026-11').stillOwedCents, sent.dueCents);
 });
 
+check('a tip he left off the salon statement is not owed, and the $117 payment clears October and November', function () {
+  function done(id, name, date, me, tip, extra) {
+    return Object.assign({ id: id, name: name, date: date, time: '10:00', status: 'done', _src: 'appt', service: 'Cut', me: me, tip: tip || 0, charge: me }, extra || {});
+  }
+  var rows = [
+    done('sep', 'September', '2026-09-10', 461, 0),
+    done('oct', 'October', '2026-10-08', 281, 0),
+    done('nov', 'Ronak', '2026-11-29', 316, 5, { tipLeftOffStatement: true }),
+    done('dec', 'December', '2026-12-02', 27, 0)
+  ];
+  var pays = [
+    { id: 'base', amountCents: 46100, date: '2026-09-19', method: 'check', createdAt: 1, voided: false },
+    { id: 'nov3', amountCents: 26800, date: '2026-11-03', method: 'check', createdAt: 2, voided: false },
+    { id: 'dec4', amountCents: 21200, date: '2026-12-04', method: 'check', createdAt: 3, voided: false }
+  ];
+  assert.strictEqual(YS.salonOwedTipCents(rows[2]), 0);
+  assert.strictEqual(YS.centsOf(rows[2].tip), 500);
+  var due = YS.finishedMonthsDue(rows, pays, { today: '2026-12-11' });
+  assert.strictEqual(due.dueCents, 11700);
+  var report = YS.monthlyStatements(rows, pays, { today: '2026-12-11' });
+  function mo(ym) { return report.months.filter(function (m) { return m.ym === ym; })[0]; }
+  assert.strictEqual(mo('2026-10').stillOwedCents, 1300);
+  assert.strictEqual(mo('2026-11').stillOwedCents, 10400);
+  assert.strictEqual(mo('2026-11').confirmed[0].tipCents, 0);
+  var counted = rows.map(function (r) { return r.id === 'nov' ? Object.assign({}, r, { tipLeftOffStatement: false }) : r; });
+  assert.strictEqual(YS.finishedMonthsDue(counted, pays, { today: '2026-12-11' }).dueCents, 12200);
+  var paid = pays.concat([{ id: 'dec11', amountCents: 11700, date: '2026-12-11', method: 'check', createdAt: 4, voided: false }]);
+  assert.strictEqual(YS.finishedMonthsDue(rows, paid, { today: '2026-12-11' }).dueCents, 0);
+  assert.strictEqual(YS.monthlyStatements(rows, paid, { today: '2026-12-11' }).months.filter(function (m) { return m.ym === '2026-11'; })[0].statusLabel, 'Fully paid');
+});
+
 if (failed) {
   console.error('\n' + failed + ' failed');
   process.exit(1);

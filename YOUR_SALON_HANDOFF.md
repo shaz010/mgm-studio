@@ -313,4 +313,8 @@ On a phone, Date, Client, and Service were breaking in the middle of a word beca
 
 Portrait is unchanged: the year stays on its own line, and the columns stay sized for a narrow phone. In landscape the proof and the invoice widen to the screen, with a small margin. The date and the year sit on one line, and Service, the client, and the amounts stay whole. A very long service still wraps at a space, so the sheet does not slide sideways.
 
-Earnings `app v2.86 · landscape sheets use the width` and service worker `yoursalon-v115` are in this pull request. They are not on `main` until Shahbaz says to merge.
+A tip can be marked Left off salon statement. He sets that himself, on the visit, one tip at a time. The tip stays on the visit, in history, and in the income-by-year list. It is not added to Salon owes me, the month statement, the proof, or the invoice. Nothing is hardcoded to one client.
+
+The $117 he received on Dec 11 is a payment, not a settlement. On Salon owes me, tap Record a payment. Under Payments from the salon, enter Amount 117, Date received 2026-12-11, a Method, and Save payment. Close settlement only groups finished visits. It does not record money the salon paid.
+
+Earnings `app v2.87 · tip left off the statement` and service worker `yoursalon-v116` are in this pull request. Appointments is `v6.41 · tip left off the statement`. They are not on `main` until Shahbaz says to merge.

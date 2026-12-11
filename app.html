@@ -620,6 +620,8 @@ td{padding:12px 10px;vertical-align:middle}
 .td-g{color:var(--gold);font-weight:700}
 .td-b{color:var(--blue);font-weight:600}
 .td-gr{color:var(--green);font-weight:600}.td-tip{color:#f59ed6;font-weight:600}.th-tip{color:#f59ed6}
+.tip-off-lbl{display:flex;gap:6px;align-items:flex-start;margin-top:6px;font-size:11px;font-weight:700;color:#f0d48a;text-align:left;line-height:1.35}
+.tip-off-lbl input{margin-top:2px;flex:none}
 .led-row{cursor:pointer}
 .led-row.open{background:rgba(245,158,214,.05)}
 .lh-chev{color:#888;font-size:15px}
@@ -1958,6 +1960,8 @@ body.wit-on #witBanner{display:inline-flex;align-items:center;justify-content:ce
         <label>Time</label><input type="time" id="cTime" value="09:00">
         <label>Charge amount ($)</label><input type="number" id="cCharge" placeholder="0.00" oninput="calc()">
         <label>Tip received ($)</label><input type="number" id="cTip" placeholder="0.00" oninput="calc()">
+        <label class="tip-off-lbl"><input type="checkbox" id="cTipOff"> Left off salon statement</label>
+        <div class="calc-hint">This tip stays in your records. It is not added to what the salon owes.</div>
       </div>
       <div class="card" id="earnCard" onclick="zoomEarnings()" title="Tap to enlarge">
         <div class="ctitle"><i class="ti ti-calculator"></i>Earnings breakdown</div>
@@ -2202,7 +2206,7 @@ function loadAppts(){
     var b=JSON.parse(localStorage.getItem('ap_appts')||'[]');
     if(Array.isArray(b)){shared=b.map(function(r){
       var charge=+r.price||0,tip=+r.tip||0,parts=splitOf(charge,r);
-      return {id:r.id,name:r.name||'',date:r.date||'',time:r.time||'',dur:+r.dur||0,charge:parts.charge,tip:tip,salon:parts.salon,me:parts.me,mytotal:YS.addMoney(parts.me,tip),cat:r.service||'',status:r.status||'',splitPct:r.splitPct,splitFrozen:!!r.splitFrozen,_src:'appt'};
+      return {id:r.id,name:r.name||'',date:r.date||'',time:r.time||'',dur:+r.dur||0,charge:parts.charge,tip:tip,salon:parts.salon,me:parts.me,mytotal:YS.addMoney(parts.me,tip),cat:r.service||'',status:r.status||'',splitPct:r.splitPct,splitFrozen:!!r.splitFrozen,tipLeftOffStatement:!!r.tipLeftOffStatement,_src:'appt'};
     });}
   }catch(e){}
   var seen={},out=[];
@@ -2575,7 +2579,7 @@ async function save(){
   var pct=(prior&&prior.splitPct!=null&&isFinite(+prior.splitPct))?+prior.splitPct:myPct();
   var draft={id:editingId||Date.now(),name:name,date:date,time:time,charge:charge,tip:tip,cat:cat,splitPct:pct,splitFrozen:true};
   draft=YS.applyFrozenSplit(draft,pct,'charge');
-  const rec={id:draft.id,name:name,date:date,time:time,charge:draft.chargeCents/100,tip:tip,salon:draft.salonCents/100,me:draft.meCents/100,mytotal:YS.addMoney(draft.meCents/100,tip),cat:cat,splitPct:draft.splitPct,splitFrozen:true,chargeCents:draft.chargeCents,meCents:draft.meCents,salonCents:draft.salonCents,tipCents:draft.tipCents};
+  const rec={id:draft.id,name:name,date:date,time:time,charge:draft.chargeCents/100,tip:tip,salon:draft.salonCents/100,me:draft.meCents/100,mytotal:YS.addMoney(draft.meCents/100,tip),cat:cat,splitPct:draft.splitPct,splitFrozen:true,tipLeftOffStatement:!!($('cTipOff')&&$('cTipOff').checked),chargeCents:draft.chargeCents,meCents:draft.meCents,salonCents:draft.salonCents,tipCents:draft.tipCents};
   try{
     var arr=loadAppts();var i=arr.findIndex(function(x){return String(x.id)===String(rec.id);});
     if(i>=0)arr[i]=rec;else arr.push(rec);
@@ -2611,18 +2615,40 @@ function delAppt(id){
     }catch(err){setSyncBadge('err','Error');console.error(err);}
   },{danger:true});
 }
+function setTipLeftOff(id, on){
+  var row=(data||[]).filter(function(a){return String(a.id)===String(id);})[0];
+  if(!row)return;
+  var flag=!!on;
+  var key=row._src==='appt'?'ap_appts':'cp_appts';
+  var arr;
+  try{arr=JSON.parse(localStorage.getItem(key)||'[]');}catch(e){arr=[];}
+  if(!Array.isArray(arr))return;
+  var hit=false;
+  arr=arr.map(function(a){
+    if(!a||String(a.id)!==String(id))return a;
+    hit=true;
+    return Object.assign({}, a, {tipLeftOffStatement:flag});
+  });
+  if(!hit)return;
+  try{localStorage.setItem(key, JSON.stringify(arr));}catch(e){alert('Could not save — storage may be full.');return;}
+  try{logAudit({type:'tip.statement',entityType:key==='ap_appts'?'ap_appt':'cp_appt',entityId:id,summary:(flag?'Left a tip off the salon statement: ':'Counted a tip on the salon statement: ')+(row.name||'Visit')+' · '+fmt(row.tip),before:{tipLeftOffStatement:!!row.tipLeftOffStatement},after:{tipLeftOffStatement:flag}});}catch(e){}
+  setSyncBadge('ok','Saved');
+  loadAll();
+}
 function editAppt(id){
   const a=data.find(x=>String(x.id)===String(id));if(!a)return;
   if(a._src==='appt'){alert('This booking lives in Appointments — edit it there. (Earnings shows it read-only for now.)');return;}
   editingId=id;
   $('cName').value=a.name;$('cDate').value=a.date;$('cTime').value=a.time;
   $('cCharge').value=a.charge;$('cTip').value=a.tip;$('cCat').value=a.cat||'';
+  if($('cTipOff'))$('cTipOff').checked=!!a.tipLeftOffStatement;
   $('editBanner').style.display='flex';$('btnCancel').style.display='block';
   $('btnLbl').textContent='Update appointment';calc();syncServiceChips();showTab('book');
 }
 function cancelEdit(){resetForm();}
 function resetForm(){
   editingId=null;['cName','cCharge','cTip','cCat'].forEach(i=>$(i).value='');
+  if($('cTipOff'))$('cTipOff').checked=false;
   $('cDate').value=localToday();$('cTime').value='09:00';
   $('editBanner').style.display='none';$('btnCancel').style.display='none';
   $('btnLbl').textContent='Save appointment';calc();syncServiceChips();
@@ -2725,7 +2751,7 @@ function ledgerRow(a, info){
       <td class="td-g r" data-label="Charge">${fmt(a.charge)}</td>
       <td class="td-b r" data-label="Salon ${_sp()}%">${fmt(a.salon)}</td>
       <td class="td-gr r" data-label="Me ${_mp()}%">${fmt(a.me)}</td>
-      <td class="td-tip r" data-label="Tip">${fmt(a.tip)}</td>
+      <td class="td-tip r" data-label="Tip" onclick="event.stopPropagation()">${fmt(a.tip)}${YS.centsOf(a.tip)>0?'<label class="tip-off-lbl"><input type="checkbox" '+(a.tipLeftOffStatement?'checked':'')+' onchange="setTipLeftOff(decodeURIComponent(\''+encodeURIComponent(String(a.id))+'\'), this.checked)"> Left off salon statement</label>':''}</td>
       <td class="td-g r" data-label="My total">${fmt(YS.addMoney(a.me,a.tip))}</td>
       <td class="lh-chev-cell"><i class="ti ti-chevron-${_op?'down':'right'} lh-chev"></i></td>
     </tr>${_op?`<tr class="lh-row"><td class="lh-cell" colspan="10"><div class="lh-panel"><div class="lh-search"><i class="ti ti-search"></i><input type="text" placeholder="Search this client's visits…" oninput="lhFilter(this.value)"></div><div id="lhList">${lhRowsHtml()}</div></div></td></tr>`:''}`;
@@ -2756,7 +2782,7 @@ function jobChunks(filtered){
   if(paid.length)chunks.push({cls:'job-box job-paid', html:head('Paid / settled')+paid.map(function(it){return ledgerRow(it.a, it.info);}).join('')});
   if(before.length||neu.length){
     var left=0;
-    before.concat(neu).forEach(function(it){left+=it.info?it.info.leftCents:(YS.centsOf(it.a.me)+YS.centsOf(it.a.tip));});
+    before.concat(neu).forEach(function(it){left+=it.info?it.info.leftCents:(YS.centsOf(it.a.me)+(YS.salonOwedTipCents?YS.salonOwedTipCents(it.a):YS.centsOf(it.a.tip)));});
     var html=head('Salon still owes me · '+moneyLabel(left));
     if(before.length){
       var bleft=0; before.forEach(function(it){bleft+=it.info?it.info.leftCents:0;});
@@ -2945,7 +2971,7 @@ function renderMgm(){
     const ym=toYM(a.date||'');
     if(!ym)return;
     if(!byMonth[ym])byMonth[ym]={ym,appts:0,meC:0,tipC:0,chargeC:0};
-    var mc=YS.centsOf(a.me),tc=YS.centsOf(a.tip),cc=YS.centsOf(a.charge);
+    var mc=YS.centsOf(a.me),tc=YS.salonOwedTipCents?YS.salonOwedTipCents(a):YS.centsOf(a.tip),cc=YS.centsOf(a.charge);
     byMonth[ym].appts++;byMonth[ym].meC+=mc;byMonth[ym].tipC+=tc;byMonth[ym].chargeC+=cc;
     earnedC+=mc+tc;uMeC+=mc;uTipC+=tc;uChargeC+=cc;
   });
@@ -3382,7 +3408,7 @@ function showAudit(){
     (daysBy[m.ym]||[]).forEach(function(day){
       html+='<div class="audit-money"><b>'+esc(day.date)+'</b> · Earned '+centsText(day.earnedCents)+' · Tips '+centsText(day.tipCents)+' · Received '+centsText(day.paidCents)+' · Due '+centsText(day.dueCents);
       day.lines.forEach(function(l){
-        if(l.kind==='work')html+='<div>'+esc(l.name||'Visit')+' · commission '+centsText(l.meCents)+' · tip '+centsText(l.tipCents)+(l.splitPct!=null?' · '+l.splitPct+'% kept':'')+'</div>';
+        if(l.kind==='work')html+='<div>'+esc(l.name||'Visit')+' · commission '+centsText(l.meCents)+' · tip '+centsText(l.tipCents)+(l.tipLeftOff?' · left off salon statement':'')+(l.splitPct!=null?' · '+l.splitPct+'% kept':'')+'</div>';
         else if(l.kind==='settlement')html+='<div>Closed settlement through '+esc(l.endDate||'')+' · owed '+centsText(l.owedCents)+'</div>';
         else html+='<div>Payment '+centsText(l.amountCents)+' · '+esc(l.method||'')+(l.note?' · '+esc(l.note):'')+'</div>';
       });
@@ -3726,7 +3752,7 @@ function renderInvoice(){
   const totCharge=sumCents(appts,function(a){return a.charge;});
   const totSalon=sumCents(appts,function(a){return a.salon;});
   const totMe=sumCents(appts,function(a){return a.me;});
-  const totTip=sumCents(appts,function(a){return a.tip;});
+  const totTip=sumCents(appts,function(a){return (YS.tipLeftOffStatement&&YS.tipLeftOffStatement(a))?0:a.tip;});
   const totOwed=YS.addMoney(totMe,totTip);
   const payC=monthPays.reduce(function(s,p){return s+Math.round(+p.amountCents||0);},0);
   const overall=YS.runningBalance(YS.owedCentsForRows(data),loadPayments());
@@ -5456,7 +5482,7 @@ try{ maybeShowTradePicker(); }catch(e){ console.error('tradePicker failed:',e); 
 try{ applyName();var _cn=document.getElementById('cfgName');if(_cn)_cn.value=getName(); }catch(e){ console.error('applyName failed:',e); }
 
 /* live-session update check — version poll that rides the network-first SW (no swipe-kill needed) */
-var VERSION='app v2.86 · landscape sheets use the width';
+var VERSION='app v2.87 · tip left off the statement';
 /* ===== In-app confirm (native confirm() silently fails in iOS PWA / WKWebView) ===== */
 var _cpCfFn=null,_cpCfNo=null;
 function askConfirm(msg,onYes,opts){
