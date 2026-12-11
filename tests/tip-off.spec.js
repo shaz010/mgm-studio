@@ -23,6 +23,12 @@ test('a tip left off the salon statement is not in Salon owes me', async ({ page
   await page.evaluate(function () { showTab('hist'); });
   const tipCell = page.locator('#tableView tr', { hasText: 'Ronak' }).locator('.tip-off-lbl');
   await expect(tipCell).toContainText('Left off salon statement');
+  const fit = await tipCell.evaluate(function (el) {
+    var r = el.getBoundingClientRect();
+    return { overflow: el.scrollWidth > el.clientWidth + 1, right: r.right, width: window.innerWidth };
+  });
+  expect(fit.overflow).toBe(false);
+  expect(fit.right).toBeLessThanOrEqual(fit.width + 1);
   await expect(tipCell.locator('input')).toBeChecked();
   await tipCell.locator('input').click();
   await page.evaluate(function () { showTab('mgm'); });

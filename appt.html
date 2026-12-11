@@ -354,8 +354,9 @@ body.theme-noir .ap-breakdown{background:#000;border-color:#1c1c26}
 .ap-sc-salon .ap-sc-amt{color:#7db8ff}
 .ap-sc-you .ap-sc-amt{color:#5ddb7c}
 .ap-rb{display:flex;align-items:center;justify-content:space-between;padding:12px 14px;border-radius:11px;margin-top:9px;font-size:14px;font-weight:600}
-.tip-off-lbl{display:flex;gap:8px;align-items:flex-start;margin:8px 0 0;font-size:13px;font-weight:700;color:#f0d48a;line-height:1.35}
-.tip-off-lbl input{margin-top:2px;flex:none}
+.tip-off-lbl{display:flex;align-items:flex-start;gap:8px;width:100%;max-width:100%;box-sizing:border-box;margin:8px 0 0;padding:10px 12px;border-radius:10px;border:1px solid rgba(240,212,138,.5);background:rgba(240,212,138,.08);color:#f0d48a;font-size:14px;font-weight:700;line-height:1.35;text-align:left;white-space:normal}
+.tip-off-lbl input[type=checkbox]{-webkit-appearance:auto;appearance:auto;width:18px;height:18px;min-width:18px;max-width:18px;padding:0;margin:2px 0 0;flex:none;accent-color:#f0d48a;background:transparent}
+.tip-off-text{flex:1 1 auto;min-width:0;white-space:normal;word-break:normal;overflow-wrap:normal}
 .ap-tip{background:rgba(245,158,214,.08);border:1px solid rgba(245,158,214,.30);color:#f3c8e4}
 .ap-tip span:last-child{color:#f59ed6;font-weight:700}
 .ap-tip span:last-child{color:#5ddb7c;font-weight:800}
@@ -1297,7 +1298,7 @@ body.a11y-big .cdp-chip{font-size:13.5px}
         <div><label>Price ($) <button type="button" class="tour-help-chip" onclick="tourHelp(1,7)">? help</button></label><input id="fPrice" type="number" inputmode="decimal" placeholder="0" oninput="priceManual=true;_priceDraft=this.value;apCalc()"></div>
       </div>
       <div><label>Tip received ($) <button type="button" class="tour-help-chip" onclick="tourHelp(1,8)">? help</button></label><input id="fTip" type="number" inputmode="decimal" placeholder="0" oninput="apCalc()"></div>
-      <label class="tip-off-lbl"><input type="checkbox" id="fTipOff"> Left off salon statement</label>
+      <label class="tip-off-lbl"><input type="checkbox" id="fTipOff"><span class="tip-off-text">Left off salon statement</span></label>
       <div class="calc-hint" style="margin-top:4px">This tip stays in your records. It is not added to what the salon owes.</div>
 
       <div class="ap-breakdown">
@@ -3083,7 +3084,7 @@ function renderClients(){
     $('clientsList').innerHTML='<div class="empty"><i class="ti ti-user-question"></i><div class="empty-t">No clients yet</div><div class="empty-s">Add your first client. Their card is created when you save them, and it stays until you delete it.</div><button class="btn btn-sm" style="margin:0 auto" onclick="openClientSheet()"><i class="ti ti-user-plus"></i> Add your first client</button></div>';
     return;
   }
-  var allBk=appts.concat(_cpBookings());
+  var allBk=YS.mergeVisitLists(_cpBookings(), appts);
   var sorted=clients.slice().sort(function(a,b){return (a.name||'').localeCompare(b.name||'')});
   $('clientsList').innerHTML=sorted.map(function(c){
     var count=allBk.filter(function(a){return sameClient(a,c)&&a.status!=='cancelled'}).length;
@@ -3102,7 +3103,7 @@ function _bkCharge(a){return (+a.price||+a.charge||0);}
 function _bkSvc(a){return a.service||a.cat||'—';}
 function renderSalonBreakdown(){
   if(!document.getElementById('csTotal'))return;
-  var all=appts.concat(_cpBookings()).filter(function(a){return YS.countsTowardOwed(a);});
+  var all=YS.mergeVisitLists(_cpBookings(), appts).filter(function(a){return YS.countsTowardOwed(a);});
   var youPct=getSplit(),salonPct=100-youPct;
   var chargeC=0,meC=0,tipC=0;
   all.forEach(function(a){var parts=YS.splitCharge(_bkCharge(a),youPct);chargeC+=parts.chargeC;meC+=parts.meC;tipC+=YS.centsOf(a.tip);});
@@ -3124,7 +3125,7 @@ function _cpClients(){try{var c=JSON.parse(localStorage.getItem('cp_clients')||'
 function _findCard(name){if(!name)return null;var n=name.toLowerCase();return _cpClients().filter(function(c){return c.name&&c.name.toLowerCase()===n;})[0]||null;}
 function _ageFromDob(dob){if(!dob)return null;try{var d=new Date(dob);if(isNaN(d.getTime()))return null;var t=new Date();var a=t.getFullYear()-d.getFullYear();var m=t.getMonth()-d.getMonth();if(m<0||(m===0&&t.getDate()<d.getDate()))a--;return (a>=0&&a<130)?a:null;}catch(e){return null;}}
 function _clientStats(c){
-  var all=appts.concat(_cpBookings()).filter(function(a){return sameClient(a,c)&&a.status!=='cancelled';});
+  var all=YS.mergeVisitLists(_cpBookings(), appts).filter(function(a){return sameClient(a,c)&&a.status!=='cancelled';});
   var tc=0,tk=0,tp=0,first='',last='';
   all.forEach(function(a){var ch=_bkCharge(a),tip=(+a.tip||0);tc+=ch;tk+=takeHomeOf(a)+tip;tp+=tip;var ds=a.date||'';if(ds){if(!first||ds<first)first=ds;if(!last||ds>last)last=ds;}});
   return {visits:all.length,charge:tc,take:tk,tip:tp,first:first,last:last,avg:all.length?tc/all.length:0};
@@ -3180,7 +3181,7 @@ function renderClientDetail(){
   var c=_cdClientId?clients.find(function(x){return x.id===_cdClientId;}):null;
   if(!c){ if(prof)prof.innerHTML='<div class="cd-empty">Tap a client to see their full profile.</div>'; box.innerHTML=''; return; }
   if(prof)prof.innerHTML=buildClientProfileHTML(c);
-  var all=appts.concat(_cpBookings()).filter(function(a){return sameClient(a,c)&&a.status!=='cancelled';});
+  var all=YS.mergeVisitLists(_cpBookings(), appts).filter(function(a){return sameClient(a,c)&&a.status!=='cancelled';});
   all.sort(function(a,b){return ((b.date||'')+(b.time||'')).localeCompare((a.date||'')+(a.time||''));});
   var head='<div class="cd-hist-head"><i class="ti ti-history"></i> Visit history'+(all.length?' ('+all.length+')':'')+'</div>';
   if(!all.length){box.innerHTML=head+'<div class="cd-empty">No visits recorded yet.</div>';return;}
@@ -3839,7 +3840,7 @@ function askConfirm(msg,onYes,opts){
 }
 
 /* ===== SETTINGS / CLEAR ===== */
-var VERSION='v6.41 · tip left off the statement';
+var VERSION='v6.42 · the statement line fits on the phone';
 
 /* ---- tap-away keyboard dismiss (iOS) ---- */
 document.addEventListener('touchstart',function(e){

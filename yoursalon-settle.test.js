@@ -1127,6 +1127,27 @@ check('a tip he left off the salon statement is not owed, and the $117 payment c
   assert.strictEqual(countedAfter.months.filter(function (m) { return m.ym === '2026-11'; })[0].stillOwedCents, 500);
 });
 
+check('an old earnings copy does not put a tip back on a visit he already cleared', function () {
+  var appt = { id: 'ronak', name: 'Ronak', date: '2026-11-29', time: '10:00', tip: 0, me: 21, status: 'done', _src: 'appt' };
+  var staleSameId = { id: 'ronak', name: 'Ronak', date: '2026-11-29', time: '10:00', tip: 5, me: 21 };
+  var staleOtherId = { id: 'earn-ronak', name: 'Ronak', date: '2026-11-29', time: '10:00', tip: 5, me: 21 };
+  var other = { id: 'kori', name: 'Kori', date: '2026-11-21', time: '11:00', tip: 0, me: 21, status: 'done', _src: 'appt' };
+  var earnOnly = { id: 'log', name: 'Nick', date: '2026-11-03', time: '09:00', tip: 5, me: 15 };
+  function tips(rows) { return rows.map(function (r) { return r.name + ':' + r.tip; }).sort(); }
+  assert.deepStrictEqual(tips(YS.mergeVisitLists([staleSameId, earnOnly], [appt, other])), ['Kori:0', 'Nick:5', 'Ronak:0']);
+  assert.deepStrictEqual(tips(YS.mergeVisitLists([staleOtherId], [appt])), ['Ronak:0']);
+  var noTime = { id: 'old', name: 'Ronak', date: '2026-10-30', tip: 5, me: 21 };
+  var oct = { id: 'oct', name: 'Ronak', date: '2026-10-30', time: '14:00', tip: 0, me: 21, status: 'done', _src: 'appt' };
+  assert.deepStrictEqual(tips(YS.mergeVisitLists([noTime], [oct])), ['Ronak:0']);
+  var morning = { id: 'am', name: 'Ronak', date: '2026-11-29', time: '09:00', tip: 0, me: 21, status: 'done', _src: 'appt' };
+  var afternoon = { id: 'pm', name: 'Ronak', date: '2026-11-29', time: '15:00', tip: 0, me: 21, status: 'done', _src: 'appt' };
+  var extra = { id: 'extra', name: 'Ronak', date: '2026-11-29', tip: 5, me: 21 };
+  assert.strictEqual(YS.mergeVisitLists([extra], [morning, afternoon]).length, 3);
+  var rows = YS.mergeVisitLists([staleOtherId], [appt]);
+  assert.strictEqual(YS.salonOwedTipCents(rows[0]), 0);
+  assert.strictEqual(YS.finishedMonthsDue(rows, [], { today: '2026-12-11' }).dueCents, 2100);
+});
+
 if (failed) {
   console.error('\n' + failed + ' failed');
   process.exit(1);

@@ -83,6 +83,51 @@
     return centsOf(rec && rec.tip);
   }
 
+  function visitNameKey(rec) {
+    return String(rec && rec.name || '').trim().toLowerCase().replace(/\s+/g, ' ');
+  }
+  function visitTimeKey(rec) {
+    var hm = String(rec && rec.time || '').match(/^(\d{1,2}):(\d{2})/);
+    if (!hm) return '';
+    return ('0' + hm[1]).slice(-2) + ':' + hm[2];
+  }
+  /* Appointments is the visit he edits. Earnings also keeps its own log.
+     When both describe the same visit, the appointment tip is the one that
+     counts. The earnings copy is left in storage and is not added again. */
+  function mergeVisitLists(earnRows, apptRows) {
+    var earn = earnRows || [];
+    var appts = apptRows || [];
+    var byId = {};
+    var byWhen = {};
+    var byDay = {};
+    appts.forEach(function (r) {
+      if (!r) return;
+      if (r.id != null && r.id !== '') byId[String(r.id)] = r;
+      var name = visitNameKey(r);
+      var date = String(r.date || '');
+      if (!name || !date) return;
+      var day = name + '|' + date;
+      byDay[day] = (byDay[day] || 0) + 1;
+      var time = visitTimeKey(r);
+      if (time) byWhen[day + '|' + time] = r;
+    });
+    var out = [];
+    earn.forEach(function (r) {
+      if (!r) return;
+      var id = r.id != null && r.id !== '' ? String(r.id) : '';
+      if (id && byId[id]) return;
+      var name = visitNameKey(r);
+      var date = String(r.date || '');
+      var day = name && date ? name + '|' + date : '';
+      var time = visitTimeKey(r);
+      if (day && time && byWhen[day + '|' + time]) return;
+      if (day && !time && byDay[day] === 1) return;
+      out.push(r);
+    });
+    appts.forEach(function (r) { if (r) out.push(r); });
+    return out;
+  }
+
   function addMoney(a, b) {
     return (centsOf(a) + centsOf(b)) / 100;
   }
@@ -2038,6 +2083,7 @@
     allocateJobs: allocateJobs,
     tipLeftOffStatement: tipLeftOffStatement,
     salonOwedTipCents: salonOwedTipCents,
+    mergeVisitLists: mergeVisitLists,
     monthlyStatements: monthlyStatements,
     payCycles: payCycles,
     finishedMonthsDue: finishedMonthsDue,

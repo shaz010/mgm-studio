@@ -619,9 +619,12 @@ td{padding:12px 10px;vertical-align:middle}
 .td-m{color:#888;font-size:12px}
 .td-g{color:var(--gold);font-weight:700}
 .td-b{color:var(--blue);font-weight:600}
-.td-gr{color:var(--green);font-weight:600}.td-tip{color:#f59ed6;font-weight:600}.th-tip{color:#f59ed6}
-.tip-off-lbl{display:flex;gap:6px;align-items:flex-start;margin-top:6px;font-size:11px;font-weight:700;color:#f0d48a;text-align:left;line-height:1.35}
-.tip-off-lbl input{margin-top:2px;flex:none}
+.td-gr{color:var(--green);font-weight:600}.td-tip{color:#f59ed6;font-weight:600;white-space:normal;min-width:0}.th-tip{color:#f59ed6}
+.tip-stack{display:flex;flex-direction:column;align-items:flex-end;gap:6px;min-width:0;max-width:100%}
+.tip-amt{white-space:nowrap}
+.tip-off-lbl{display:flex;align-items:flex-start;gap:8px;width:100%;max-width:100%;box-sizing:border-box;margin:8px 0 0;padding:8px 10px;border-radius:9px;border:1px solid rgba(240,212,138,.5);background:rgba(240,212,138,.08);color:#f0d48a;font-size:13px;font-weight:700;line-height:1.35;text-align:left;white-space:normal}
+.tip-off-lbl input[type=checkbox]{-webkit-appearance:auto;appearance:auto;width:18px;height:18px;min-width:18px;max-width:18px;padding:0;margin:2px 0 0;flex:none;accent-color:#f0d48a;background:transparent}
+.tip-off-text{flex:1 1 auto;min-width:0;white-space:normal;word-break:normal;overflow-wrap:normal}
 .led-row{cursor:pointer}
 .led-row.open{background:rgba(245,158,214,.05)}
 .lh-chev{color:#888;font-size:15px}
@@ -651,8 +654,10 @@ td{padding:12px 10px;vertical-align:middle}
 .empty i{font-size:36px;display:block;margin-bottom:10px;color:#2a2a2a}
 .th-b{color:var(--blue)!important}.th-gr{color:var(--green)!important}.th-g{color:var(--gold)!important}
 
-/* MOBILE: stacked cards so the wide table never overflows the screen */
-@media(max-width:640px){
+/* MOBILE: stacked cards so the wide table never overflows the screen.
+   A phone turned sideways is wider than 640 and shorter than 500, so it
+   uses the same cards instead of crushing the tip line in a table column. */
+@media(max-width:640px),(orientation:landscape) and (max-height:500px){
   .tbl-wrap{overflow-x:hidden;-webkit-overflow-scrolling:auto}
   .tbl-wrap table{min-width:0;width:100%}
   .tbl-wrap thead{display:none}
@@ -664,6 +669,9 @@ td{padding:12px 10px;vertical-align:middle}
   .tbl-wrap td:first-child{font-size:15px;border-bottom:1px solid #242424;padding-bottom:9px;margin-bottom:5px}
   .tbl-wrap td.actions-cell{justify-content:flex-end;padding-top:9px;margin-top:5px;border-top:1px solid #242424}
   .tbl-wrap td.actions-cell::before{content:''}
+  .tbl-wrap td.td-tip{flex-direction:column;align-items:stretch}
+  .tbl-wrap td.td-tip .tip-stack{align-items:stretch;width:100%}
+  .tbl-wrap td.td-tip .tip-amt{align-self:flex-end}
   body.theme-light .tbl-wrap tbody tr{background:#fff}
   body.theme-light .tbl-wrap tbody tr:hover{background:#fff}
   body.theme-light .tbl-wrap td:first-child{border-color:#eee}
@@ -1960,7 +1968,7 @@ body.wit-on #witBanner{display:inline-flex;align-items:center;justify-content:ce
         <label>Time</label><input type="time" id="cTime" value="09:00">
         <label>Charge amount ($)</label><input type="number" id="cCharge" placeholder="0.00" oninput="calc()">
         <label>Tip received ($)</label><input type="number" id="cTip" placeholder="0.00" oninput="calc()">
-        <label class="tip-off-lbl"><input type="checkbox" id="cTipOff"> Left off salon statement</label>
+        <label class="tip-off-lbl"><input type="checkbox" id="cTipOff"><span class="tip-off-text">Left off salon statement</span></label>
         <div class="calc-hint">This tip stays in your records. It is not added to what the salon owes.</div>
       </div>
       <div class="card" id="earnCard" onclick="zoomEarnings()" title="Tap to enlarge">
@@ -2209,9 +2217,7 @@ function loadAppts(){
       return {id:r.id,name:r.name||'',date:r.date||'',time:r.time||'',dur:+r.dur||0,charge:parts.charge,tip:tip,salon:parts.salon,me:parts.me,mytotal:YS.addMoney(parts.me,tip),cat:r.service||'',status:r.status||'',splitPct:r.splitPct,splitFrozen:!!r.splitFrozen,tipLeftOffStatement:!!r.tipLeftOffStatement,_src:'appt'};
     });}
   }catch(e){}
-  var seen={},out=[];
-  own.forEach(function(x){if(x&&x.id!=null)seen[x.id]=1;out.push(x);});
-  shared.forEach(function(x){if(x&&x.id!=null&&!seen[x.id])out.push(x);});
+  var out=YS.mergeVisitLists(own,shared);
   var tombs=loadTombs();
   if(tombs.length){
     var ownLeft=YS.filterTombstones(own,tombs,'cp_appt');
@@ -2751,7 +2757,7 @@ function ledgerRow(a, info){
       <td class="td-g r" data-label="Charge">${fmt(a.charge)}</td>
       <td class="td-b r" data-label="Salon ${_sp()}%">${fmt(a.salon)}</td>
       <td class="td-gr r" data-label="Me ${_mp()}%">${fmt(a.me)}</td>
-      <td class="td-tip r" data-label="Tip" onclick="event.stopPropagation()">${fmt(a.tip)}${YS.centsOf(a.tip)>0?'<label class="tip-off-lbl"><input type="checkbox" '+(a.tipLeftOffStatement?'checked':'')+' onchange="setTipLeftOff(decodeURIComponent(\''+encodeURIComponent(String(a.id))+'\'), this.checked)"> Left off salon statement</label>':''}</td>
+      <td class="td-tip r" data-label="Tip" onclick="event.stopPropagation()"><span class="tip-stack"><span class="tip-amt">${fmt(a.tip)}</span>${YS.centsOf(a.tip)>0?'<label class="tip-off-lbl"><input type="checkbox" '+(a.tipLeftOffStatement?'checked':'')+' onchange="setTipLeftOff(decodeURIComponent(\''+encodeURIComponent(String(a.id))+'\'), this.checked)"><span class="tip-off-text">Left off salon statement</span></label>':''}</span></td>
       <td class="td-g r" data-label="My total">${fmt(YS.addMoney(a.me,a.tip))}</td>
       <td class="lh-chev-cell"><i class="ti ti-chevron-${_op?'down':'right'} lh-chev"></i></td>
     </tr>${_op?`<tr class="lh-row"><td class="lh-cell" colspan="10"><div class="lh-panel"><div class="lh-search"><i class="ti ti-search"></i><input type="text" placeholder="Search this client's visits…" oninput="lhFilter(this.value)"></div><div id="lhList">${lhRowsHtml()}</div></div></td></tr>`:''}`;
@@ -5481,7 +5487,7 @@ try{ maybeShowTradePicker(); }catch(e){ console.error('tradePicker failed:',e); 
 try{ applyName();var _cn=document.getElementById('cfgName');if(_cn)_cn.value=getName(); }catch(e){ console.error('applyName failed:',e); }
 
 /* live-session update check — version poll that rides the network-first SW (no swipe-kill needed) */
-var VERSION='app v2.88 · the catch-up payment clears October first';
+var VERSION='app v2.89 · the appointment tip is the one that counts';
 /* ===== In-app confirm (native confirm() silently fails in iOS PWA / WKWebView) ===== */
 var _cpCfFn=null,_cpCfNo=null;
 function askConfirm(msg,onYes,opts){
