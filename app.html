@@ -3638,17 +3638,16 @@ function statementPaper(month, meta){
   if(!rows)rows='<tr><td colspan="6">No finished jobs this month.</td></tr>';
   var payHtml=(month.applied||[]).map(function(p){
     var full='<div class="inv-total-row"><span>Payment received '+esc(when(p.date))+'</span><span>'+moneyLabel(p.amountCents)+'</span></div>';
-    var bit=esc(when(p.date))+' · '+esc(({cash:'Cash',check:'Check',transfer:'Transfer',other:'Other'}[String(p.method||'').toLowerCase()]||p.method||'Payment'))+' · '+moneyLabel(p.appliedCents)+' of '+moneyLabel(p.amountCents)+' applied here';
+    if(p.appliedCents!==p.amountCents)return full;
+    var bit=esc(when(p.date))+' · '+esc(({cash:'Cash',check:'Check',transfer:'Transfer',other:'Other'}[String(p.method||'').toLowerCase()]||p.method||'Payment'))+' · '+moneyLabel(p.amountCents)+' of '+moneyLabel(p.amountCents)+' applied here';
     if(p.note)bit+=' · '+esc(p.note);
-    if(p.earlierCents>0)bit+='. '+moneyLabel(p.earlierCents)+' of this payment covered earlier months';
-    if(p.laterCents>0)bit+='. '+moneyLabel(p.laterCents)+' of this payment covered later months';
-    if(p.creditCents>0)bit+='. '+moneyLabel(p.creditCents)+' is credit, not tied to a job';
-    return full+'<div class="inv-total-row"><span>'+bit+'</span><span>'+moneyLabel(p.appliedCents)+'</span></div>';
+    return full+'<div class="inv-total-row"><span>'+bit+'</span><span>'+moneyLabel(p.amountCents)+'</span></div>';
   }).join('');
   if(!payHtml)payHtml='<div class="inv-total-row"><span>None</span><span>'+moneyLabel(0)+'</span></div>';
   var received=(month.receivedNote||[]).map(function(p){
     var bit=esc(when(p.date))+' · '+moneyLabel(p.amountCents)+' received';
-    (p.parts||[]).forEach(function(part){bit+='. '+moneyLabel(part.cents)+' counted on '+esc(part.title);});
+    if((p.parts||[]).length===1)bit+='. '+moneyLabel(p.parts[0].cents)+' counted on '+esc(p.parts[0].title);
+    else if((p.parts||[]).length>1)bit+='. Counted on '+p.parts.map(function(part){return esc(part.title);}).join(' and ');
     if(p.creditCents>0)bit+='. '+moneyLabel(p.creditCents)+' is credit';
     bit+='. Already counted. Not added again.';
     return '<div>'+bit+'</div>';
@@ -5482,7 +5481,7 @@ try{ maybeShowTradePicker(); }catch(e){ console.error('tradePicker failed:',e); 
 try{ applyName();var _cn=document.getElementById('cfgName');if(_cn)_cn.value=getName(); }catch(e){ console.error('applyName failed:',e); }
 
 /* live-session update check — version poll that rides the network-first SW (no swipe-kill needed) */
-var VERSION='app v2.87 · tip left off the statement';
+var VERSION='app v2.88 · the catch-up payment clears October first';
 /* ===== In-app confirm (native confirm() silently fails in iOS PWA / WKWebView) ===== */
 var _cpCfFn=null,_cpCfNo=null;
 function askConfirm(msg,onYes,opts){

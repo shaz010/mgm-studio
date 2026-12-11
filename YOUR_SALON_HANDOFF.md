@@ -317,4 +317,6 @@ A tip can be marked Left off salon statement. He sets that himself, on the visit
 
 The $117 he received on Dec 11 is a payment, not a settlement. On Salon owes me, tap Record a payment. Under Payments from the salon, enter Amount 117, Date received 2026-12-11, a Method, and Save payment. Close settlement only groups finished visits. It does not record money the salon paid.
 
-Earnings `app v2.87 · tip left off the statement` and service worker `yoursalon-v116` are in this pull request. Appointments is `v6.41 · tip left off the statement`. They are not on `main` until Shahbaz says to merge.
+A payment that fits in the latest unfinished month stays on that month. That is why the Dec 4 check of $212 stays on November and does not close October. The Dec 11 payment of $117 is larger than what November alone still owed, so it is a catch-up: it pays the oldest unfinished work first. October’s $13 is cleared, and November keeps only Ronak’s $5 tip if that tip is still counted. If the tip is marked Left off salon statement, both months go to $0. The check is shown at the full $117, not as $13 and $104. He does not need to record the payment again. After this ships, reload the app once so the new page replaces the saved copy.
+
+Earnings `app v2.88 · the catch-up payment clears October first` and service worker `yoursalon-v117` are in this pull request. Appointments is `v6.41 · tip left off the statement`. They are not on `main` until Shahbaz says to merge.
