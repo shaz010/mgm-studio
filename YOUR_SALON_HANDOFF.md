@@ -16,14 +16,14 @@ This file is the canonical handoff. Two older copies were **not** rewritten on N
 
 **Local Xcode: 1.2, build 8, is on the Mac and is not uploaded.** It is not the live App Store build.
 
-**Web is what the installed app loads.** `main` on GitHub deploys to GitHub Pages at getcommissionpro.com. Merging to `main` goes live. Live on `main` (PR #40 squash-merged 2026-12-11 12:45 PM PT, `d4fc547`, Pages deploy succeeded, verified live): Earnings v2.88, Appointments v6.41, salon v0.57, service worker `yoursalon-v117`, booking v3.57.
+**Web is what the installed app loads.** `main` on GitHub deploys to GitHub Pages at getcommissionpro.com. Merging to `main` goes live. Live on `main` (PR #41 squash-merged 2026-12-11 1:02 PM PT, `126c64c`, Pages deploy succeeded, verified live): Earnings v2.89, Appointments v6.42, salon v0.57, service worker `yoursalon-v118`, booking v3.57.
 
 | Room | File | Live version |
 |---|---|---|
-| Earnings | `app.html` | v2.88 (live, PR #40) |
-| Appointments | `appt.html` | v6.41 (live, PR #40) |
+| Earnings | `app.html` | v2.89 (live, PR #41) |
+| Appointments | `appt.html` | v6.42 (live, PR #41) |
 | Shell | `salon.html` | v0.57 (live, PR #33) |
-| Service worker | `sw.js` | `yoursalon-v117` (live, PR #40) |
+| Service worker | `sw.js` | `yoursalon-v118` (live, PR #41) |
 | Booking page | `book.html` | v3.57 |
 
 Shared settlement math: `yoursalon-settle.js`. Check: `yoursalon-settle.test.js`.
@@ -325,4 +325,4 @@ He had already set Ronak’s tip to $0 on both visits in Appointments. Earnings 
 
 Left off salon statement was one long line, so on a phone the words were cut off at the right edge. The line now wraps on whole words inside the screen, in the appointment form and on the history tip row, in portrait and landscape.
 
-Earnings `app v2.89 · the appointment tip is the one that counts` and service worker `yoursalon-v118` are in this pull request. Appointments is `v6.42 · the statement line fits on the phone`. They are not on the live site until Shahbaz says to merge.
+**Live.** PR #41 squash-merged 2026-12-11 1:02 PM PT with Shahbaz’s OK (“Go”). The merged head was `556d63a`. Merge commit `126c64c7c90143750c7ba833dd1cf58c304efa50`. GitHub Pages deploy of that commit succeeded (run 48875066080). Checked live on getcommissionpro.com: Earnings `app v2.89 · the appointment tip is the one that counts`, Appointments `v6.42 · the statement line fits on the phone`, service worker `yoursalon-v118`. He reloads once. His stored jobs, tips, and payments were not changed.
