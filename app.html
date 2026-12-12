@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <script>try{if(window.self!==window.top)document.documentElement.classList.add('in-shell');}catch(e){document.documentElement.classList.add('in-shell');}</script>
 <title>Your Salon Pro</title>
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -41,8 +41,12 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
   --bgreen:#1a4a2a;
   --purple:#cc99ff;
 }
-.app-shell{max-width:980px;margin:0 auto;padding:16px;width:100%;overflow-x:hidden;overflow-x:clip}
+.app-shell{max-width:980px;margin:0 auto;padding:16px;padding-top:max(16px,env(safe-area-inset-top));padding-right:max(16px,env(safe-area-inset-right));padding-bottom:max(16px,env(safe-area-inset-bottom));padding-left:max(16px,env(safe-area-inset-left));width:100%;overflow-x:hidden;overflow-x:clip}
 @media(min-width:700px){.app-shell{max-width:100%}.form-wrap{max-width:1000px;margin-left:auto;margin-right:auto}}
+@media(orientation:landscape){
+  .app-shell{max-width:none;padding-top:max(10px,env(safe-area-inset-top));padding-right:max(12px,env(safe-area-inset-right));padding-bottom:max(10px,env(safe-area-inset-bottom));padding-left:max(12px,env(safe-area-inset-left))}
+  .form-wrap{max-width:none;margin-left:0;margin-right:0}
+}
 
 /* TOPBAR */
 .topbar{background:var(--bg2);border:1px solid var(--border-bright);border-radius:14px;padding:14px 20px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:14px;position:sticky;top:0;z-index:50}
@@ -705,6 +709,8 @@ td{padding:12px 10px;vertical-align:middle}
 .glance-row{display:flex;justify-content:space-between;align-items:baseline;gap:12px;font-size:15px;color:#d5e2f2;padding:7px 0;border-top:1px solid rgba(255,255,255,.1)}
 .glance-row b{font-size:18px;font-weight:800;color:#fff;font-variant-numeric:tabular-nums;white-space:nowrap}
 .glance-row.still b{font-size:22px}
+.glance-owes{display:flex;justify-content:flex-end;align-items:baseline;gap:6px;margin:-4px 0 6px;font-size:13px;font-weight:700;color:#f0d48a;line-height:1.2}
+.glance-owes b{font-size:14px;font-variant-numeric:tabular-nums;color:#ffd24a}
 .glance-paidfrom{font-size:14px;font-weight:700;color:#d5e2f2;line-height:1.35;margin:2px 0 4px}
 .glance-card.tap{cursor:pointer}
 .glance-card.tap .glance-title::after{content:' ›';color:#8aa}
@@ -875,13 +881,14 @@ body.theme-light .mgm-rule{color:#4a6288}
   .invoice-preview .inv-tbl th{padding:4px 1px;font-size:8px;letter-spacing:0;line-height:1.15;white-space:normal}
   .invoice-preview .inv-tbl td{padding:4px 2px;font-size:9px;line-height:1.25}
   .inv-tbl .inv-amt{font-size:8px}
-  #invoicePreview .inv-tbl th:nth-child(1),#invoicePreview .inv-tbl td:nth-child(1){width:5%}
-  #invoicePreview .inv-tbl th:nth-child(2),#invoicePreview .inv-tbl td:nth-child(2){width:24%}
-  #invoicePreview .inv-tbl th:nth-child(3),#invoicePreview .inv-tbl td:nth-child(3){width:16%}
-  #invoicePreview .inv-tbl th:nth-child(4),#invoicePreview .inv-tbl td:nth-child(4){width:18%}
-  #invoicePreview .inv-tbl th:nth-child(5),#invoicePreview .inv-tbl td:nth-child(5){width:15%}
-  #invoicePreview .inv-tbl th:nth-child(6),#invoicePreview .inv-tbl td:nth-child(6){width:11%}
-  #invoicePreview .inv-tbl th:nth-child(7),#invoicePreview .inv-tbl td:nth-child(7){width:11%}
+  #invoicePreview .inv-tbl th:nth-child(1),#invoicePreview .inv-tbl td:nth-child(1){width:4%}
+  #invoicePreview .inv-tbl th:nth-child(2),#invoicePreview .inv-tbl td:nth-child(2){width:18%}
+  #invoicePreview .inv-tbl th:nth-child(3),#invoicePreview .inv-tbl td:nth-child(3){width:13%}
+  #invoicePreview .inv-tbl th:nth-child(4),#invoicePreview .inv-tbl td:nth-child(4){width:16%}
+  #invoicePreview .inv-tbl th:nth-child(5),#invoicePreview .inv-tbl td:nth-child(5){width:13%}
+  #invoicePreview .inv-tbl th:nth-child(6),#invoicePreview .inv-tbl td:nth-child(6){width:12%}
+  #invoicePreview .inv-tbl th:nth-child(7),#invoicePreview .inv-tbl td:nth-child(7){width:12%}
+  #invoicePreview .inv-tbl th:nth-child(8),#invoicePreview .inv-tbl td:nth-child(8){width:12%}
   #stmtPaper .inv-tbl th:nth-child(1),#stmtPaper .inv-tbl td:nth-child(1){width:26%}
   #stmtPaper .inv-tbl th:nth-child(2),#stmtPaper .inv-tbl td:nth-child(2){width:22%}
   #stmtPaper .inv-tbl th:nth-child(3),#stmtPaper .inv-tbl td:nth-child(3){width:16%}
@@ -896,7 +903,8 @@ body.theme-light .mgm-rule{color:#4a6288}
 /* Landscape only. Portrait keeps the narrow columns and the year on its own line. */
 @media (orientation:landscape) and (min-width:640px){
   #statementModal.modal-overlay,#exportModal.modal-overlay{padding:10px 14px}
-  #statementModal .modal,#exportModal .modal{width:100%;max-width:100%}
+  #statementModal .modal,#exportModal .modal{width:100%;max-width:none}
+  #statementModal.modal-overlay,#exportModal.modal-overlay{padding-top:max(8px,env(safe-area-inset-top));padding-right:max(8px,env(safe-area-inset-right));padding-bottom:max(8px,env(safe-area-inset-bottom));padding-left:max(8px,env(safe-area-inset-left))}
   #statementModal .invoice-preview,#exportModal .invoice-preview{padding:16px 18px}
   #statementModal .inv-year,#exportModal .inv-year{display:inline;white-space:nowrap}
   #statementModal .inv-year::before,#exportModal .inv-year::before{content:" "}
@@ -930,6 +938,7 @@ body.theme-light .mgm-rule{color:#4a6288}
 .inv-total-row.final{font-size:17px;font-weight:700;color:#fff;margin-top:8px;padding-top:8px;border-top:0.5px solid #2a2a36}
 .inv-salon{color:#7eb8ff}
 .inv-mine{color:#7cf0a0}
+.inv-tip{color:#f59ed6}
 .inv-note{margin-top:14px;padding:10px 13px;background:rgba(255,184,0,.1);border-radius:6px;font-size:11px;color:#f0d48a;border:0.5px solid rgba(255,184,0,.4)}
 .inv-footer{margin-top:14px;text-align:center;font-size:10px;color:#c5d2e6;padding-top:10px;border-top:0.5px solid #2a2a36}
 .stmt-ref{margin-top:14px;padding-top:10px;border-top:1px solid #2a2a36;font-size:11px;color:#d5deee}
@@ -3546,6 +3555,7 @@ function cycleSummary(c){
   if(!c)return '';
   var short=(c.title||'').split(' ')[0]||c.title;
   var html='<div class="glance-row"><span>'+esc(short)+' work</span><b>'+moneyLabel(c.workCents)+'</b></div>';
+  html+='<div class="glance-owes">still owes <b>'+moneyLabel(c.stillOwedCents)+'</b></div>';
   if(c.inProgress)html+='<div class="glance-paidfrom">In progress · paid next month.</div>';
   return html;
 }
@@ -3757,7 +3767,8 @@ function renderInvoice(){
   const totCharge=sumCents(appts,function(a){return a.charge;});
   const totSalon=sumCents(appts,function(a){return a.salon;});
   const totMe=sumCents(appts,function(a){return a.me;});
-  const totTip=sumCents(appts,function(a){return (YS.tipLeftOffStatement&&YS.tipLeftOffStatement(a))?0:a.tip;});
+  function invoiceTip(a){return (YS.tipLeftOffStatement&&YS.tipLeftOffStatement(a))?0:(+a.tip||0);}
+  const totTip=sumCents(appts,function(a){return invoiceTip(a);});
   const totOwed=YS.addMoney(totMe,totTip);
   const payC=monthPays.reduce(function(s,p){return s+Math.round(+p.amountCents||0);},0);
   const overall=YS.runningBalance(YS.owedCentsForRows(data),loadPayments());
@@ -3774,7 +3785,8 @@ function renderInvoice(){
       <td>${ds}</td><td>${a.cat||'—'}</td>
       <td class="r"><span class="inv-amt">$${a.charge.toFixed(2)}</span></td>
       <td class="r inv-salon"><span class="inv-amt">$${a.salon.toFixed(2)}</span></td>
-      <td class="r inv-mine"><span class="inv-amt">$${a.me.toFixed(2)}</span></td></tr>`;
+      <td class="r inv-mine"><span class="inv-amt">$${a.me.toFixed(2)}</span></td>
+      <td class="r inv-tip"><span class="inv-amt">$${invoiceTip(a).toFixed(2)}</span></td></tr>`;
   }).join('');
   $('invoicePreview').innerHTML=`
     <div class="inv-header">
@@ -3791,7 +3803,7 @@ function renderInvoice(){
       <div class="inv-meta-item"><div class="inv-meta-lbl">Amount owed</div><div class="inv-meta-val inv-mine">$${totOwed.toFixed(2)}</div></div>
     </div>
     <table class="inv-tbl">
-      <thead><tr><th>#</th><th>Client</th><th>Date</th><th>Service</th><th class="r">Charge</th><th class="r">Salon ${_sp()}%</th><th class="r">My ${_mp()}%</th></tr></thead>
+      <thead><tr><th>#</th><th>Client</th><th>Date</th><th>Service</th><th class="r">Charge</th><th class="r">Salon ${_sp()}%</th><th class="r">My ${_mp()}%</th><th class="r">Tip</th></tr></thead>
       <tbody>${rows}</tbody>
     </table>
     <div class="inv-totals">
@@ -5487,7 +5499,7 @@ try{ maybeShowTradePicker(); }catch(e){ console.error('tradePicker failed:',e); 
 try{ applyName();var _cn=document.getElementById('cfgName');if(_cn)_cn.value=getName(); }catch(e){ console.error('applyName failed:',e); }
 
 /* live-session update check — version poll that rides the network-first SW (no swipe-kill needed) */
-var VERSION='app v2.89 · the appointment tip is the one that counts';
+var VERSION='app v2.90 · still owes on each month';
 /* ===== In-app confirm (native confirm() silently fails in iOS PWA / WKWebView) ===== */
 var _cpCfFn=null,_cpCfNo=null;
 function askConfirm(msg,onYes,opts){
