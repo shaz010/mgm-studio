@@ -16,14 +16,14 @@ This file is the canonical handoff. Two older copies were **not** rewritten on N
 
 **Local Xcode: 1.2, build 8, is on the Mac and is not uploaded.** It is not the live App Store build.
 
-**Web is what the installed app loads.** `main` on GitHub deploys to GitHub Pages at getcommissionpro.com. Merging to `main` goes live. Live on `main` (PR #43 squash-merged 2026-12-12 12:42 PM PT, `b52c3b7`, Pages deploy succeeded, verified live): Earnings v2.91, Appointments v6.44, salon v0.58, service worker `yoursalon-v120`, booking v3.57. The home-screen manifest orientation is `any`.
+**Web is what the installed app loads.** `main` on GitHub deploys to GitHub Pages at getcommissionpro.com. Merging to `main` goes live. Live on `main` (PR #44 squash-merged 2026-12-12 2:30 PM PT, `876c1ec`, Pages deploy succeeded, verified live): Earnings v2.92, Appointments v6.44, salon v0.58, service worker `yoursalon-v121`, booking v3.57. The home-screen manifest orientation is `any`.
 
 | Room | File | Live version |
 |---|---|---|
-| Earnings | `app.html` | v2.91 (live, PR #43) |
+| Earnings | `app.html` | v2.92 (live, PR #44) |
 | Appointments | `appt.html` | v6.44 (live, PR #43) |
 | Shell | `salon.html` | v0.58 (live, PR #43) |
-| Service worker | `sw.js` | `yoursalon-v120` (live, PR #43) |
+| Service worker | `sw.js` | `yoursalon-v121` (live, PR #44) |
 | Booking page | `book.html` | v3.57 |
 
 Shared settlement math: `yoursalon-settle.js`. Check: `yoursalon-settle.test.js`.
@@ -337,4 +337,6 @@ The installed app was still locked to portrait. `manifest.json` said `"orientati
 
 **Live.** PR #43 squash-merged 2026-12-12 12:42 PM PT with Shahbaz’s OK (“Go”). The merged head was `fe85b01`. Merge commit `b52c3b748b02c3d04b7cf0563e9104f5abbcf62d`. GitHub Pages deploy of that commit succeeded (run 49023854616). Checked live on getcommissionpro.com: Earnings `app v2.91 · landscape can fill the screen`, Appointments `v6.44 · landscape can rotate`, shell `salon v0.58 · landscape fills the screen`, service worker `yoursalon-v120`. Both manifests say `"orientation": "any"`. He reloads once. If the home-screen icon still stays a portrait column, remove that icon and add the site again so the phone reads the new orientation. His stored jobs were not changed.
 
-On Salon owes me, the amount stays on screen while the rest of the page scrolls. It is a short row under the header: “Salon owes me” and the amount. Tap that row to open the range, the note, and Record a payment. The row is sticky, just below the header, and it uses the screen’s top safe area when the phone reports one. The row is solid, so the list does not show through it. It sits under the New version ready pill and under the learn button. Opening Record a payment, or tapping a date field, closes the extra detail so the row does not cover the form or the keyboard. In landscape the open detail stays short and scrolls inside itself. This is in the pull request only. It is not live until he says Go. The page in that pull request is Earnings `app v2.92 · salon owes me stays on screen` and the service worker is `yoursalon-v121`. Appointments and the shell are unchanged. His stored jobs were not changed.
+On Salon owes me, the amount stays on screen while the rest of the page scrolls. It is a short row under the header: “Salon owes me” and the amount. Tap that row to open the range, the note, and Record a payment. The row is sticky, just below the header, and it uses the screen’s top safe area when the phone reports one. The row is solid, so the list does not show through it. It sits under the New version ready pill and under the learn button. Opening Record a payment, or tapping a date field, closes the extra detail so the row does not cover the form or the keyboard. In landscape the open detail stays short and scrolls inside itself.
+
+**Live.** PR #44 squash-merged 2026-12-12 2:30 PM PT with Shahbaz’s OK (“Go”). The merged head was `17e699a`. Merge commit `876c1ec4bacee63a426c99a82260907424f58e8a`. GitHub Pages deploy of that commit succeeded (run 49034675369). Checked live on getcommissionpro.com: Earnings `app v2.92 · salon owes me stays on screen`, Appointments `v6.44 · landscape can rotate`, shell `salon v0.58 · landscape fills the screen`, service worker `yoursalon-v121`. He reloads once. His stored jobs were not changed.
