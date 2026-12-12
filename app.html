@@ -49,7 +49,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
 }
 
 /* TOPBAR */
-.topbar{background:var(--bg2);border:1px solid var(--border-bright);border-radius:14px;padding:14px 20px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:14px;position:sticky;top:0;z-index:50}
+.topbar{background:var(--bg2);border:1px solid var(--border-bright);border-radius:14px;padding:14px 20px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:14px;position:sticky;top:env(safe-area-inset-top, 0px);z-index:50}
 .topbar-brand{display:flex;align-items:center;gap:12px}
 html.in-shell .topbar-brand{display:none}
 html.in-shell .topbar{justify-content:flex-start;background:var(--bg);border:none;border-radius:0;padding:8px 2px 10px;margin-bottom:8px;box-shadow:0 8px 18px -14px rgba(0,0,0,.75)}
@@ -692,6 +692,24 @@ td{padding:12px 10px;vertical-align:middle}
 .mgm-wrap{padding:18px}
 .mgm-hero{background:var(--bgblue);border:1.5px solid var(--bblue);border-radius:14px;padding:22px;margin-bottom:18px;display:grid;grid-template-columns:1fr auto;gap:16px;align-items:center}
 @media(max-width:520px){.mgm-hero{grid-template-columns:1fr}}
+.owed-pin{--owed-fill:#071018;position:sticky;top:calc(var(--owed-stick, 64px) + env(safe-area-inset-top, 0px));z-index:40;margin:0 0 10px;background:var(--owed-fill);border:1.5px solid #1a3a6a;border-radius:12px;box-shadow:0 12px 18px rgba(0,0,0,.45)}
+.owed-pin::before{content:'';position:absolute;z-index:-1;left:-3px;right:-3px;top:-6px;bottom:-12px;background:var(--owed-fill)}
+.owed-pin-bar{width:100%;display:flex;align-items:center;gap:10px;background:#071018;border:0;color:#d7e8ff;font:inherit;font-weight:800;font-size:14px;padding:9px 12px;cursor:pointer;text-align:left;-webkit-appearance:none;appearance:none}
+.owed-pin-bar b{margin-left:auto;color:#7eb8ff;font-size:22px;line-height:1;font-variant-numeric:tabular-nums}
+.owed-pin-bar i{color:#8aa4c4;font-size:16px;transition:transform .15s}
+.owed-pin.open .owed-pin-bar i{transform:rotate(180deg)}
+.owed-pin-body{max-height:0;overflow:hidden;background:#071018;padding:0 12px}
+.owed-pin.open .owed-pin-body{max-height:42vh;overflow:auto;padding:0 12px 12px;border-top:1px solid #1a3a6a}
+.owed-pin-body .mgm-hero{margin:10px 0 0;padding:14px;box-shadow:none}
+#pMgm input,#pMgm select,#pMgm textarea{scroll-margin-top:calc(var(--owed-stick, 64px) + env(safe-area-inset-top, 0px) + 72px);scroll-margin-bottom:max(28px, env(safe-area-inset-bottom, 0px))}
+@media (orientation:landscape) and (max-height:500px){
+  .owed-pin{margin-bottom:8px}
+  .owed-pin-bar{padding:6px 10px;font-size:13px}
+  .owed-pin-bar b{font-size:18px}
+  .owed-pin.open .owed-pin-body{max-height:32vh}
+  .owed-pin-body .mgm-hero{padding:10px}
+  .owed-pin-body .mgm-owed-val{font-size:28px}
+}
 .mgm-owed-lbl{font-size:15px;color:#d7e8ff;text-transform:none;letter-spacing:0;margin-bottom:8px;font-weight:700;line-height:1.3}
 .mgm-owed-val{font-size:clamp(30px,8.5vw,44px);font-weight:700;color:#7eb8ff;line-height:1;font-variant-numeric:tabular-nums;letter-spacing:-.5px}
 .mgm-rule{font-size:11px;color:#8aa4c4;margin-top:6px;line-height:1.4}
@@ -1009,6 +1027,9 @@ body.theme-light .td-m{color:#888}
 body.theme-light tbody tr{border-color:#eee}
 body.theme-light tbody tr:hover{background:#f8f8f4}
 body.theme-light .mgm-hero{background:#e8eeff;border-color:#aabbee}
+body.theme-light .owed-pin,body.theme-light .owed-pin-bar,body.theme-light .owed-pin-body{background:#e8eeff;color:#1a2744;border-color:#aabbee}
+body.theme-light .owed-pin{--owed-fill:#e8eeff;box-shadow:0 12px 18px rgba(20,30,50,.12)}
+body.theme-light .owed-pin-bar b{color:#3355bb}
 body.theme-light .mgm-owed-lbl{color:#3355bb}
 body.theme-light .mgm-owed-val{color:#3355bb}
 body.theme-light .month-item{background:#fff;border-color:#ddd}
@@ -1189,7 +1210,7 @@ body.theme-noir input:focus,body.theme-noir select:focus,body.theme-noir .cf-in:
 body.theme-noir .sc-s{background:#06101f!important;border-color:#1a3a6a!important}
 body.theme-noir .sc-m{background:#04140b!important;border-color:#1a4a2a!important}
 body.theme-noir[class*="wp-"]{background:#000!important}
-body.theme-noir .mgm-hero{background:#000!important;border-color:#1c1c26!important}
+body.theme-noir .mgm-hero,body.theme-noir .owed-pin,body.theme-noir .owed-pin-bar,body.theme-noir .owed-pin-body{background:#000!important;border-color:#1c1c26!important}
 /* -- Noir polish: varied iridescent edges for Appointments + MGM owes -- */
 body.theme-noir .fbtn.active{color:#fff!important;border:1px solid transparent!important;background:linear-gradient(#050507,#050507) padding-box,linear-gradient(110deg,#67e8f9,#a78bfa,#f5a8ff,#67e8f9) border-box!important;box-shadow:0 0 10px rgba(167,139,250,.3)!important;text-shadow:0 0 7px rgba(103,232,249,.3)}
 body.theme-noir .sum-c{border:1px solid transparent!important}
@@ -1203,7 +1224,9 @@ body.theme-noir .sv-gr{text-shadow:0 0 9px rgba(93,219,124,.4)}
 body.theme-noir .sv-tip{text-shadow:0 0 9px rgba(245,158,214,.45)}
 body.theme-noir .sv-g{text-shadow:0 0 9px rgba(255,184,0,.35)}
 body.theme-noir #sTotal{background:linear-gradient(110deg,#a78bfa,#f5a8ff,#67e8f9,#a78bfa);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent!important;text-shadow:none}
-body.theme-noir .mgm-hero{border:1px solid transparent!important;background:linear-gradient(#000,#000) padding-box,linear-gradient(120deg,#67e8f9,#7eb8ff,#a78bfa,#67e8f9) border-box!important;box-shadow:0 0 20px rgba(126,184,255,.16)!important}
+body.theme-noir .mgm-hero,body.theme-noir .owed-pin{border:1px solid transparent!important;background:linear-gradient(#000,#000) padding-box,linear-gradient(120deg,#67e8f9,#7eb8ff,#a78bfa,#67e8f9) border-box!important;box-shadow:0 0 20px rgba(126,184,255,.16)!important}
+body.theme-noir .owed-pin{--owed-fill:#000;box-shadow:0 12px 18px rgba(0,0,0,.65)!important}
+body.theme-noir .owed-pin-bar,body.theme-noir .owed-pin-body{background:#000!important}
 body.theme-noir .mgm-owed-lbl{color:#8fe3ff!important;text-shadow:0 0 8px rgba(103,232,249,.3)}
 body.theme-noir .mgm-owed-val{background:linear-gradient(110deg,#67e8f9,#a78bfa,#f5a8ff,#67e8f9);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent!important;text-shadow:none}
 body.theme-noir .btn-paid-main,body.theme-noir .btn-mark-paid{background:#04140b!important;border:1px solid #2a6a3a!important;color:#7cf0a0!important;box-shadow:0 0 10px rgba(93,219,124,.2)!important}
@@ -1955,6 +1978,37 @@ body.wit-on #witBanner{display:inline-flex;align-items:center;justify-content:ce
     </div>
   </div>
 
+  <div class="owed-pin" id="owedPin" style="display:none">
+    <button type="button" class="owed-pin-bar" id="owedPinBar" aria-expanded="false" onclick="toggleOwedPin()">
+      <span>Salon owes me</span>
+      <b id="owedPinAmt">$0.00</b>
+      <i class="ti ti-chevron-down" aria-hidden="true"></i>
+    </button>
+    <div class="owed-pin-body" id="owedPinBody" aria-hidden="true">
+      <div class="mgm-hero">
+        <div>
+          <div class="mgm-range" id="mgmRange">All Done work</div>
+          <div id="mgmSingle">
+            <div class="mgm-owed-val" id="mgmOwed">$0.00</div>
+            <div class="mgm-sub" id="mgmSubtext">Still due from Done work</div>
+          </div>
+          <div id="mgmPrev" class="prev-unpaid" style="display:none"><span class="prev-badge">Before</span><span id="mgmBeforeTxt">Unpaid from before the last payment</span><b id="mgmBefore">$0.00</b></div>
+          <div class="bal-rows" id="balRows" style="display:none">
+            <div class="bal-row"><span id="rowOwedLbl">New work owed</span><b id="rowOwed">$0.00</b></div>
+            <div class="bal-row"><span id="rowPaidLbl">Paid toward that new work</span><b id="rowPaid">$0.00</b></div>
+            <div class="bal-row"><span id="rowDueLbl">Still due</span><b id="rowDue">$0.00</b></div>
+          </div>
+          <div class="bal-line" id="balLine">Owed <b id="balOwed">$0.00</b> · Paid <b id="balPaid">$0.00</b> · Still due <b id="balDue">$0.00</b></div>
+          <div class="mgm-total-line" id="mgmTotalLine" style="display:none">Total due $0.00</div>
+          <div class="mgm-rule" id="mgmRule">Counts appointments marked Done, plus earnings you logged in this room. Payments can arrive any day.</div>
+        </div>
+        <div class="mgm-right">
+          <button class="btn-paid-main" type="button" onclick="openPayForm()"><i class="ti ti-cash" style="font-size:13px;vertical-align:-1px;margin-right:5px"></i>Record a payment</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <div class="panel">
 
     <!-- BOOK -->
@@ -2065,28 +2119,6 @@ body.wit-on #witBanner{display:inline-flex;align-items:center;justify-content:ce
           <div class="mgm-owed-lbl" id="mgmNewLbl" style="margin-top:14px">New work since the last payment</div>
           <div class="mgm-owed-val" id="mgmSplitNew">$0.00</div>
           <div class="mgm-sub" id="mgmSplitTotal">Total $0.00</div>
-        </div>
-      </div>
-      <div class="mgm-hero">
-        <div>
-          <div class="mgm-owed-lbl"><i class="ti ti-building-store" style="font-size:13px;vertical-align:-1px;margin-right:5px"></i>Salon owes me</div>
-          <div class="mgm-range" id="mgmRange">All Done work</div>
-          <div id="mgmSingle">
-            <div class="mgm-owed-val" id="mgmOwed">$0.00</div>
-            <div class="mgm-sub" id="mgmSubtext">Still due from Done work</div>
-          </div>
-          <div id="mgmPrev" class="prev-unpaid" style="display:none"><span class="prev-badge">Before</span><span id="mgmBeforeTxt">Unpaid from before the last payment</span><b id="mgmBefore">$0.00</b></div>
-          <div class="bal-rows" id="balRows" style="display:none">
-            <div class="bal-row"><span id="rowOwedLbl">New work owed</span><b id="rowOwed">$0.00</b></div>
-            <div class="bal-row"><span id="rowPaidLbl">Paid toward that new work</span><b id="rowPaid">$0.00</b></div>
-            <div class="bal-row"><span id="rowDueLbl">Still due</span><b id="rowDue">$0.00</b></div>
-          </div>
-          <div class="bal-line" id="balLine">Owed <b id="balOwed">$0.00</b> · Paid <b id="balPaid">$0.00</b> · Still due <b id="balDue">$0.00</b></div>
-          <div class="mgm-total-line" id="mgmTotalLine" style="display:none">Total due $0.00</div>
-          <div class="mgm-rule" id="mgmRule">Counts appointments marked Done, plus earnings you logged in this room. Payments can arrive any day.</div>
-        </div>
-        <div class="mgm-right">
-          <button class="btn-paid-main" type="button" onclick="openPayForm()"><i class="ti ti-cash" style="font-size:13px;vertical-align:-1px;margin-right:5px"></i>Record a payment</button>
         </div>
       </div>
       <div class="card" id="stmtCard" style="margin-bottom:14px">
@@ -2970,10 +3002,45 @@ function setPayView(v,el){
   if(el)el.classList.add('on');
   renderMgm();
 }
+function placeOwedPin(){
+  var bar=document.querySelector('.app-shell > .topbar');
+  var h=bar?Math.ceil(bar.getBoundingClientRect().height):56;
+  if(h<32)h=56;
+  document.documentElement.style.setProperty('--owed-stick', (h+4)+'px');
+  var pin=document.getElementById('owedPin');
+  if(pin&&window.ResizeObserver&&!placeOwedPin.watching&&bar){
+    placeOwedPin.watching=true;
+    new ResizeObserver(function(){placeOwedPin();}).observe(bar);
+  }
+}
+function collapseOwedPin(){
+  var pin=document.getElementById('owedPin');
+  if(!pin)return;
+  pin.classList.remove('open');
+  var btn=document.getElementById('owedPinBar');
+  if(btn)btn.setAttribute('aria-expanded','false');
+  var body=document.getElementById('owedPinBody');
+  if(body)body.setAttribute('aria-hidden','true');
+}
+function toggleOwedPin(){
+  var pin=document.getElementById('owedPin');
+  if(!pin)return;
+  var open=!pin.classList.contains('open');
+  pin.classList.toggle('open', open);
+  var btn=document.getElementById('owedPinBar');
+  if(btn)btn.setAttribute('aria-expanded', open?'true':'false');
+  var body=document.getElementById('owedPinBody');
+  if(body)body.setAttribute('aria-hidden', open?'false':'true');
+}
+function syncOwedPinAmt(label){
+  var el=document.getElementById('owedPinAmt');
+  if(el)el.textContent=label;
+}
 function openPayForm(){
+  collapseOwedPin();
   var f=$('payForm');if(f)f.style.display='grid';
   var d=$('payDate');if(d&&!d.value)d.value=localToday();
-  try{f.scrollIntoView({block:'nearest'});}catch(e){}
+  try{f.scrollIntoView({block:'center'});}catch(e){}
 }
 function moneyLabel(cents){
   var n=Math.round(+cents||0)/100;
@@ -3017,6 +3084,7 @@ function renderMgm(){
   var throughYm=shiftYM(String(localToday()).slice(0,7),-1);
   var throughTxt='Through '+fmtMonth(throughYm);
   if($('mgmOwed'))$('mgmOwed').textContent=moneyLabel(showDue);
+  syncOwedPinAmt(moneyLabel(showDue));
   if($('mgmRange'))$('mgmRange').textContent=throughTxt;
   if($('mgmSubtext'))$('mgmSubtext').textContent=showDue<0?'Credit — the salon has paid this much ahead':'Finished months. This month is not included.';
   if($('mgmRule'))$('mgmRule').textContent='Finished months, minus each check in full. This month is paid next time.';
@@ -3061,6 +3129,7 @@ function renderOwedSplit(pays, due, bal){
       line.innerHTML='Owed <b>'+moneyLabel(bal.owedCents)+'</b> · Paid <b>'+moneyLabel(bal.paidCents)+'</b> · '+(due<0?'Credit':'Still due')+' <b>'+moneyLabel(Math.abs(due))+'</b>';
     }
     if($('mgmOwed'))$('mgmOwed').textContent=moneyLabel(due);
+    syncOwedPinAmt(moneyLabel(due));
     if($('mgmRule'))$('mgmRule').textContent='Counts appointments marked Done, plus earnings you logged in this room. Payments can arrive any day.';
     return false;
   }
@@ -3860,9 +3929,24 @@ function showTab(t){
   ['pBook','pHist','pMgm'].forEach(p=>$(p).style.display='none');
   if(t==='book'){$('pBook').style.display='block';document.querySelectorAll('.tab')[0].classList.add('active');_syncEarnTabsLabel('New booking');}
   if(t==='hist'){$('pHist').style.display='block';document.querySelectorAll('.tab')[1].classList.add('active');renderTable();_syncEarnTabsLabel('Appointments');}
-  if(t==='mgm'){$('pMgm').style.display='block';document.querySelectorAll('.tab')[2].classList.add('active');renderMgm();_syncEarnTabsLabel('Salon owes me');}
+  var pin=document.getElementById('owedPin');
+  if(pin)pin.style.display=t==='mgm'?'block':'none';
+  if(t==='mgm'){$('pMgm').style.display='block';document.querySelectorAll('.tab')[2].classList.add('active');renderMgm();placeOwedPin();_syncEarnTabsLabel('Salon owes me');}
   /* iPad fix: reset scroll on every tab switch so the new panel is never mid-scroll */
   try{document.body.scrollTop=0;document.documentElement.scrollTop=0;}catch(_){}
+}
+window.addEventListener('resize', placeOwedPin);
+window.addEventListener('orientationchange', function(){setTimeout(placeOwedPin, 60);});
+document.addEventListener('focusin', function(e){
+  var t=e.target;
+  if(!t||!t.closest||t.closest('#owedPin'))return;
+  if(t.matches&&t.matches('input,textarea,select'))collapseOwedPin();
+});
+if(window.visualViewport){
+  window.visualViewport.addEventListener('resize', function(){
+    if(window.visualViewport.height<window.innerHeight-140)collapseOwedPin();
+    placeOwedPin();
+  });
 }
 // ── SERVICE PICKER ──
 const SERVICE_GROUPS=[
@@ -5499,7 +5583,7 @@ try{ maybeShowTradePicker(); }catch(e){ console.error('tradePicker failed:',e); 
 try{ applyName();var _cn=document.getElementById('cfgName');if(_cn)_cn.value=getName(); }catch(e){ console.error('applyName failed:',e); }
 
 /* live-session update check — version poll that rides the network-first SW (no swipe-kill needed) */
-var VERSION='app v2.91 · landscape can fill the screen';
+var VERSION='app v2.92 · salon owes me stays on screen';
 /* ===== In-app confirm (native confirm() silently fails in iOS PWA / WKWebView) ===== */
 var _cpCfFn=null,_cpCfNo=null;
 function askConfirm(msg,onYes,opts){
