@@ -1,5 +1,5 @@
 # YOUR SALON PRO — HANDOFF
-**Last updated: Dec 11, 2026**
+**Last updated: Dec 12, 2026**
 Read this first in any new session about Your Salon Pro (the live app and the site).
 
 This file is the canonical handoff. Two older copies were **not** rewritten on Nov 16 and still describe September:
@@ -16,14 +16,14 @@ This file is the canonical handoff. Two older copies were **not** rewritten on N
 
 **Local Xcode: 1.2, build 8, is on the Mac and is not uploaded.** It is not the live App Store build.
 
-**Web is what the installed app loads.** `main` on GitHub deploys to GitHub Pages at getcommissionpro.com. Merging to `main` goes live. Live on `main` (PR #41 squash-merged 2026-12-11 1:02 PM PT, `126c64c`, Pages deploy succeeded, verified live): Earnings v2.89, Appointments v6.42, salon v0.57, service worker `yoursalon-v118`, booking v3.57.
+**Web is what the installed app loads.** `main` on GitHub deploys to GitHub Pages at getcommissionpro.com. Merging to `main` goes live. Live on `main` (PR #42 squash-merged 2026-12-12 10:19 AM PT, `3a560aa`, Pages deploy succeeded, verified live): Earnings v2.90, Appointments v6.43, salon v0.57, service worker `yoursalon-v119`, booking v3.57.
 
 | Room | File | Live version |
 |---|---|---|
-| Earnings | `app.html` | v2.89 (live, PR #41) |
-| Appointments | `appt.html` | v6.42 (live, PR #41) |
+| Earnings | `app.html` | v2.90 (live, PR #42) |
+| Appointments | `appt.html` | v6.43 (live, PR #42) |
 | Shell | `salon.html` | v0.57 (live, PR #33) |
-| Service worker | `sw.js` | `yoursalon-v118` (live, PR #41) |
+| Service worker | `sw.js` | `yoursalon-v119` (live, PR #42) |
 | Booking page | `book.html` | v3.57 |
 
 Shared settlement math: `yoursalon-settle.js`. Check: `yoursalon-settle.test.js`.
@@ -331,4 +331,4 @@ Each month card under Earnings breakdown shows the worked amount, and under it a
 
 The invoice table has a Tip column. It shows recorded tips only. A tip marked Left off salon statement is $0 in that column, the same way the tip total underneath leaves it out. Portrait keeps the columns tight. Landscape gives them room and uses the full screen width, including the notch safe area. Portrait stays as it was.
 
-Earnings `app v2.90 · still owes on each month` and service worker `yoursalon-v119` are in this pull request. Appointments is `v6.43 · landscape fills the screen`. They are not on the live site until Shahbaz says to merge.
+**Live.** PR #42 squash-merged 2026-12-12 10:19 AM PT with Shahbaz’s OK (“Go”). The merged head was `e2d1d01`. Merge commit `3a560aace3e2ec46f7b56772d3b3fc4bdd3b3ea1`. GitHub Pages deploy of that commit succeeded (run 49009171718). Checked live on getcommissionpro.com: Earnings `app v2.90 · still owes on each month`, Appointments `v6.43 · landscape fills the screen`, service worker `yoursalon-v119`. He reloads once. His stored jobs were not changed.
