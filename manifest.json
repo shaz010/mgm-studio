@@ -6,7 +6,7 @@
   "start_url": "salon.html",
   "scope": "./",
   "display": "standalone",
-  "orientation": "portrait",
+  "orientation": "any",
   "background_color": "#0a0a0a",
   "theme_color": "#FFB800",
   "categories": ["business", "productivity", "finance"],
