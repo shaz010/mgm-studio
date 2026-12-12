@@ -2,10 +2,9 @@
 **Last updated: Dec 12, 2026**
 Read this first in any new session about Your Salon Pro (the live app and the site).
 
-This file is the canonical handoff. Two older copies were **not** rewritten on Nov 16 and still describe September:
+This file is the canonical handoff. An older copy was **not** rewritten on Nov 16 and still describes September:
 
 - `your-salon-apple-handoff.md` — Sep 29 App Store notes. It still says the app was rejected / waiting on review. That is out of date. Use this file for current status.
-- `your-salon-google-play-handoff.md` — Android. Still parked. See the roadmap below.
 - `Claude outputs/SHAHZAD_GAME_HANDOFF.md` is the Grain game, not this app.
 
 ---
@@ -134,7 +133,7 @@ Shahbaz sells Your Salon only through the App Store. He does not take booking de
 - Sync delete-tombstones, so a delete on one device is not brought back by an older copy on another.
 - A secret must not be stored on `public/{salonId}`. Rules are already deployed and cannot hide one field.
 - Google Cloud billing free trial may have expired around **Oct 8, 2026**. If sign-in or sync is down, check billing. The Spark free tier was expected to cost nothing at this scale, but the trial itself needed a billing account on the project.
-- Android stays parked. Closed testing still wanted 12 opted-in testers, and that was not pursued. Android users can install the PWA from Chrome. Details from September are in `your-salon-google-play-handoff.md`.
+- The app is on the Apple App Store for iPhone and iPad.
 
 Account deletion that Apple asked for shipped in the shell (salon v0.50, still in the live app): cloud pill → Delete account. The Earnings “Delete my account” button still only clears local storage. It does not delete the Firebase user.
 
@@ -340,3 +339,7 @@ The installed app was still locked to portrait. `manifest.json` said `"orientati
 On Salon owes me, the amount stays on screen while the rest of the page scrolls. It is a short row under the header: “Salon owes me” and the amount. Tap that row to open the range, the note, and Record a payment. The row is sticky, just below the header, and it uses the screen’s top safe area when the phone reports one. The row is solid, so the list does not show through it. It sits under the New version ready pill and under the learn button. Opening Record a payment, or tapping a date field, closes the extra detail so the row does not cover the form or the keyboard. In landscape the open detail stays short and scrolls inside itself.
 
 **Live.** PR #44 squash-merged 2026-12-12 2:30 PM PT with Shahbaz’s OK (“Go”). The merged head was `17e699a`. Merge commit `876c1ec4bacee63a426c99a82260907424f58e8a`. GitHub Pages deploy of that commit succeeded (run 49034675369). Checked live on getcommissionpro.com: Earnings `app v2.92 · salon owes me stays on screen`, Appointments `v6.44 · landscape can rotate`, shell `salon v0.58 · landscape fills the screen`, service worker `yoursalon-v121`. He reloads once. His stored jobs were not changed.
+
+The public pages now talk about the App Store for iPhone and iPad. The terms, the old beta page, and the thank-you page no longer name any other store. The privacy page had no such line. There is no separate support page. The contact lines in the terms and the privacy page were already about this app. The Earnings, Appointments, and shell screens had no such sentence. The “one-time purchase” lines in the terms and on the thank-you page are unchanged. This copy change is in the pull request only. It is not live until he says Go. Earnings, Appointments, the shell, and the service worker stay at the versions above.
+
+`Master_Vault.html` was removed from the public site on Dec 12, 2026 because it exposed passwords. It was not linked from the other pages and it was not in the service worker cache.
