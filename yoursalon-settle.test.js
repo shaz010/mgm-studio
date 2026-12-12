@@ -1143,9 +1143,39 @@ check('an old earnings copy does not put a tip back on a visit he already cleare
   var afternoon = { id: 'pm', name: 'Ronak', date: '2026-11-29', time: '15:00', tip: 0, me: 21, status: 'done', _src: 'appt' };
   var extra = { id: 'extra', name: 'Ronak', date: '2026-11-29', tip: 5, me: 21 };
   assert.strictEqual(YS.mergeVisitLists([extra], [morning, afternoon]).length, 3);
-  var rows = YS.mergeVisitLists([staleOtherId], [appt]);
-  assert.strictEqual(YS.salonOwedTipCents(rows[0]), 0);
-  assert.strictEqual(YS.finishedMonthsDue(rows, [], { today: '2026-12-11' }).dueCents, 2100);
+  var kept = YS.mergeVisitLists([staleOtherId], [appt]);
+  assert.strictEqual(YS.salonOwedTipCents(kept[0]), 0);
+  assert.strictEqual(YS.finishedMonthsDue(kept, [], { today: '2026-12-11' }).dueCents, 2100);
+});
+
+check('each month card still owes what is left after oldest-first payments', function () {
+  function done(id, name, date, me) {
+    return { id: id, name: name, date: date, time: '10:00', status: 'done', _src: 'appt', me: me, tip: 0, charge: me };
+  }
+  var rows = [
+    done('oct', 'October', '2026-10-08', 281),
+    done('nov', 'November', '2026-11-09', 316),
+    done('dec', 'December', '2026-12-02', 27)
+  ];
+  var pays = [
+    { id: 'nov3', amountCents: 26800, date: '2026-11-03', method: 'check', createdAt: 1, voided: false },
+    { id: 'dec4', amountCents: 21200, date: '2026-12-04', method: 'check', createdAt: 2, voided: false },
+    { id: 'dec11', amountCents: 11700, date: '2026-12-11', method: 'cash', createdAt: 3, voided: false }
+  ];
+  var sheet = YS.payCycles(rows, pays, { today: '2026-12-12' });
+  function mo(ym) { return sheet.months.filter(function (m) { return m.ym === ym; })[0]; }
+  assert.strictEqual(mo('2026-12').workCents, 2700);
+  assert.strictEqual(mo('2026-12').stillOwedCents, 2700);
+  assert.strictEqual(mo('2026-11').workCents, 31600);
+  assert.strictEqual(mo('2026-11').stillOwedCents, 0);
+  assert.strictEqual(mo('2026-10').workCents, 28100);
+  assert.strictEqual(mo('2026-10').stillOwedCents, 0);
+  var tipped = done('novtip', 'Ronak', '2026-11-29', 0);
+  tipped.tip = 5;
+  tipped.tipLeftOffStatement = true;
+  var withOff = rows.concat([tipped]);
+  var off = YS.payCycles(withOff, pays, { today: '2026-12-12' });
+  assert.strictEqual(off.months.filter(function (m) { return m.ym === '2026-11'; })[0].stillOwedCents, 0);
 });
 
 if (failed) {

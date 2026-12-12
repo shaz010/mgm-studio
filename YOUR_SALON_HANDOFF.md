@@ -326,3 +326,9 @@ He had already set Ronak’s tip to $0 on both visits in Appointments. Earnings 
 Left off salon statement was one long line, so on a phone the words were cut off at the right edge. The line now wraps on whole words inside the screen, in the appointment form and on the history tip row, in portrait and landscape.
 
 **Live.** PR #41 squash-merged 2026-12-11 1:02 PM PT with Shahbaz’s OK (“Go”). The merged head was `556d63a`. Merge commit `126c64c7c90143750c7ba833dd1cf58c304efa50`. GitHub Pages deploy of that commit succeeded (run 48875066080). Checked live on getcommissionpro.com: Earnings `app v2.89 · the appointment tip is the one that counts`, Appointments `v6.42 · the statement line fits on the phone`, service worker `yoursalon-v118`. He reloads once. His stored jobs, tips, and payments were not changed.
+
+Each month card under Earnings breakdown shows the worked amount, and under it a compact “still owes” line. That number is the month’s remaining balance after payments are applied oldest month first, the same way Salon owes me does it. With the payments already recorded, October $281 still owes $0, November $316 still owes $0, and December $27 still owes $27. December is the month still going, so its $27 is not in the finished-month total.
+
+The invoice table has a Tip column. It shows recorded tips only. A tip marked Left off salon statement is $0 in that column, the same way the tip total underneath leaves it out. Portrait keeps the columns tight. Landscape gives them room and uses the full screen width, including the notch safe area. Portrait stays as it was.
+
+Earnings `app v2.90 · still owes on each month` and service worker `yoursalon-v119` are in this pull request. Appointments is `v6.43 · landscape fills the screen`. They are not on the live site until Shahbaz says to merge.
