@@ -16,14 +16,14 @@ This file is the canonical handoff. Two older copies were **not** rewritten on N
 
 **Local Xcode: 1.2, build 8, is on the Mac and is not uploaded.** It is not the live App Store build.
 
-**Web is what the installed app loads.** `main` on GitHub deploys to GitHub Pages at getcommissionpro.com. Merging to `main` goes live. Live on `main` (PR #42 squash-merged 2026-12-12 10:19 AM PT, `3a560aa`, Pages deploy succeeded, verified live): Earnings v2.90, Appointments v6.43, salon v0.57, service worker `yoursalon-v119`, booking v3.57.
+**Web is what the installed app loads.** `main` on GitHub deploys to GitHub Pages at getcommissionpro.com. Merging to `main` goes live. Live on `main` (PR #43 squash-merged 2026-12-12 12:42 PM PT, `b52c3b7`, Pages deploy succeeded, verified live): Earnings v2.91, Appointments v6.44, salon v0.58, service worker `yoursalon-v120`, booking v3.57. The home-screen manifest orientation is `any`.
 
 | Room | File | Live version |
 |---|---|---|
-| Earnings | `app.html` | v2.90 (live, PR #42) |
-| Appointments | `appt.html` | v6.43 (live, PR #42) |
-| Shell | `salon.html` | v0.57 (live, PR #33) |
-| Service worker | `sw.js` | `yoursalon-v119` (live, PR #42) |
+| Earnings | `app.html` | v2.91 (live, PR #43) |
+| Appointments | `appt.html` | v6.44 (live, PR #43) |
+| Shell | `salon.html` | v0.58 (live, PR #43) |
+| Service worker | `sw.js` | `yoursalon-v120` (live, PR #43) |
 | Booking page | `book.html` | v3.57 |
 
 Shared settlement math: `yoursalon-settle.js`. Check: `yoursalon-settle.test.js`.
@@ -335,4 +335,4 @@ The invoice table has a Tip column. It shows recorded tips only. A tip marked Le
 
 The installed app was still locked to portrait. `manifest.json` said `"orientation": "portrait"`, and that file is kept by the service worker until the cache name changes. On his iPhone, turning the phone sideways left the portrait page in the middle. The status bar was also opaque, so the page could not paint into the side notch. The manifest now allows any orientation. The shell, Earnings, and Appointments each keep one notch inset: the larger of the system safe area and the inset the shell passes in, not both added together. The page background still runs to the screen edge.
 
-Earnings `app v2.91 · landscape can fill the screen`, Appointments `v6.44 · landscape can rotate`, the shell `salon v0.58 · landscape fills the screen`, and service worker `yoursalon-v120` are in this pull request. They are not on the live site until Shahbaz says to merge. After it ships, reload once. If the home-screen icon still stays a portrait column, remove that icon and add the site again so the phone reads the new orientation.
+**Live.** PR #43 squash-merged 2026-12-12 12:42 PM PT with Shahbaz’s OK (“Go”). The merged head was `fe85b01`. Merge commit `b52c3b748b02c3d04b7cf0563e9104f5abbcf62d`. GitHub Pages deploy of that commit succeeded (run 49023854616). Checked live on getcommissionpro.com: Earnings `app v2.91 · landscape can fill the screen`, Appointments `v6.44 · landscape can rotate`, shell `salon v0.58 · landscape fills the screen`, service worker `yoursalon-v120`. Both manifests say `"orientation": "any"`. He reloads once. If the home-screen icon still stays a portrait column, remove that icon and add the site again so the phone reads the new orientation. His stored jobs were not changed.
