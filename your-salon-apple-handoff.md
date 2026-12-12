@@ -8,7 +8,7 @@
 
 ## 🔑 CHROME ACCESS RULE — READ FIRST EVERY SESSION
 
-**ALWAYS use mcp__claude-in-chrome__* tools to access Apple App Store Connect, Google Play Console, Reddit, and any other site where Shaz is already logged in.**
+**ALWAYS use mcp__claude-in-chrome__* tools to access Apple App Store Connect, Reddit, and any other site where Shaz is already logged in.**
 
 - These tools access Shaz's real Chrome browser session — his cookies, his logins, everything.
 - The browser panel in the app UI is isolated (different session, not logged in) — DO NOT use it or argue about it.
