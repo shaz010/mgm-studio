@@ -28,8 +28,12 @@
 <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&display=swap" rel="stylesheet">
 <style>
   *{box-sizing:border-box;margin:0;padding:0}
-  html{height:100dvh;width:100%;background:#000}
-  body{height:100%;width:100%;background:#000;overflow:hidden}
+  html{height:100dvh;width:100%;max-width:none;background:#000}
+  body{height:100%;width:100%;max-width:none;background:#000;overflow:hidden}
+  @media(orientation:landscape),(max-height:500px) and (min-width:700px){
+    html,body{position:fixed;inset:0;width:100%;height:100%;max-width:none;margin:0;padding:0}
+    .stage,.room{width:100%;max-width:none;left:0;right:0}
+  }
   body{
     font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
     color:#f0f0f0;
@@ -269,7 +273,7 @@
     <iframe id="roomAppt" class="room hide" title="Appointments" allow="web-share; clipboard-write"></iframe>
     <div id="shellReqBanner" onclick="openApptRequests()"><i class="ti ti-bell-ringing"></i><span id="shellReqTxt">New booking request — tap to review</span></div>
     <button id="updPill" class="upd-pill" onclick="applyShellUpdate()"><i class="ti ti-sparkles"></i> Update ready — tap to refresh</button>
-    <div class="ver">salon v0.58 · landscape fills the screen</div>
+    <div class="ver">salon v0.59 · landscape uses the full width</div>
   </div>
 
   <!-- ===== Auth overlay (Step 1: login only) ===== -->

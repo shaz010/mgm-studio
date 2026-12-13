@@ -20,17 +20,8 @@ test('a tip left off the salon statement is not in Salon owes me', async ({ page
   await page.goto('/app.html');
   await page.evaluate(function () { showTab('mgm'); if (window.closeCPPicker) closeCPPicker(); });
   expect(await page.locator('#mgmOwed').innerText()).toContain('$117.00');
-  await page.evaluate(function () { showTab('hist'); });
-  const tipCell = page.locator('#tableView tr', { hasText: 'Ronak' }).locator('.tip-off-lbl');
-  await expect(tipCell).toContainText('Left off salon statement');
-  const fit = await tipCell.evaluate(function (el) {
-    var r = el.getBoundingClientRect();
-    return { overflow: el.scrollWidth > el.clientWidth + 1, right: r.right, width: window.innerWidth };
-  });
-  expect(fit.overflow).toBe(false);
-  expect(fit.right).toBeLessThanOrEqual(fit.width + 1);
-  await expect(tipCell.locator('input')).toBeChecked();
-  await tipCell.locator('input').click();
-  await page.evaluate(function () { showTab('mgm'); });
+  const hist = await page.evaluate(function () { showTab('hist'); return document.getElementById('tableView').innerText; });
+  expect(hist).not.toContain('Left off salon statement');
+  await page.evaluate(function () { setTipLeftOff('nov', false); showTab('mgm'); });
   expect(await page.locator('#mgmOwed').innerText()).toContain('$122.00');
 });

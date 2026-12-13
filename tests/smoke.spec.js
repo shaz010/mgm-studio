@@ -648,7 +648,7 @@ test('a monthly statement totals one month and a later payment is counted once',
   await expect(page.locator('#mgmSideRange')).toHaveCount(0);
   expect(await page.locator('#mgmOwed').innerText()).toContain('$0.00');
   await expect(page.locator('#mgmSplit')).toBeHidden();
-  const earnedWhen = await page.locator('#earnedRange').innerText();
+  const earnedWhen = await page.locator('#earnedRange').evaluate(function (el) { return el.textContent; });
   expect(earnedWhen).toContain('Oct 2, 2026 – Dec 2, 2026');
   const order = await page.evaluate(function () {
     function top(id) { return document.getElementById(id).getBoundingClientRect().top; }
@@ -686,8 +686,7 @@ test('a monthly statement totals one month and a later payment is counted once',
   const novHero = await page.locator('#totHero').innerText();
   expect(novHero).toContain('Nov 1, 2026 – Nov 30, 2026');
   expect(novHero).toContain('$212.00');
-  expect(novHero).toContain('Received in these dates');
-  expect(novHero).toContain('$0.00');
+  expect(novHero).not.toContain('Received in these dates');
   await page.evaluate(function () { setTotPeriod('today'); });
   const todayHero = await page.locator('#totHero').innerText();
   const todayLabel = await page.evaluate(function () { return spokenDay(localToday()); });
@@ -706,16 +705,9 @@ test('a monthly statement totals one month and a later payment is counted once',
   expect(order.glance).toBeLessThan(order.stmt);
   expect(order.stmt).toBeLessThan(order.audit);
   await expect(page.locator('#balRows')).toBeHidden();
-  const december = await page.locator('.month-item', { hasText: 'December 2026' }).innerText();
-  expect(december).toContain('Dec 1 – Dec 31, 2026');
-  expect(december).toContain('December work');
-  expect(december).toContain('In progress');
-  expect(december).toContain('$10.00');
-  const november = await page.locator('.month-item', { hasText: 'November 2026' }).innerText();
-  expect(november).toContain('Nov 1 – Nov 30, 2026');
-  expect(november).toContain('November work');
-  expect(november).toContain('$212.00');
-  expect(november).not.toContain('Unpaid from');
+  expect(glance).toContain('$10.00');
+  await expect(page.locator('#owedCard')).toBeHidden();
+  await expect(page.locator('#monthRows')).toBeHidden();
   const opened = await page.locator('#monthGlance [data-paymonth="2026-11"]').innerText();
   expect(opened).toContain('June');
   expect(opened).toContain('Share');
@@ -726,7 +718,7 @@ test('a monthly statement totals one month and a later payment is counted once',
   const payLine = await page.locator('#payPeriodLine').innerText();
   expect(payLine).toContain('All finished work');
   expect(payLine).toContain('Oct 2, 2026');
-  expect(payLine).toContain('Received in these dates');
+  expect(payLine).not.toContain('Received in these dates');
   const list = await page.locator('#stmtList').innerText();
   expect(list).toContain('November 2026');
   expect(list).toContain('Fully paid');

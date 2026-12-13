@@ -43,8 +43,9 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
 }
 .app-shell{max-width:980px;margin:0 auto;padding:16px;padding-top:max(16px, env(safe-area-inset-top, 0px), var(--ys-notch-top, 0px));padding-right:max(16px, env(safe-area-inset-right, 0px), var(--ys-notch-right, 0px));padding-bottom:max(16px, env(safe-area-inset-bottom, 0px), var(--ys-notch-bottom, 0px));padding-left:max(16px, env(safe-area-inset-left, 0px), var(--ys-notch-left, 0px));width:100%;overflow-x:hidden;overflow-x:clip}
 @media(min-width:700px){.app-shell{max-width:100%}.form-wrap{max-width:1000px;margin-left:auto;margin-right:auto}}
-@media(orientation:landscape){
-  .app-shell{max-width:none;width:100%;padding-top:max(8px, env(safe-area-inset-top, 0px), var(--ys-notch-top, 0px));padding-right:max(8px, env(safe-area-inset-right, 0px), var(--ys-notch-right, 0px));padding-bottom:max(8px, env(safe-area-inset-bottom, 0px), var(--ys-notch-bottom, 0px));padding-left:max(8px, env(safe-area-inset-left, 0px), var(--ys-notch-left, 0px))}
+@media(orientation:landscape),(max-height:500px) and (min-width:700px){
+  html,body{width:100%;max-width:none;margin:0}
+  .app-shell{max-width:none;width:100%;margin-left:0;margin-right:0;padding-top:max(8px, env(safe-area-inset-top, 0px), var(--ys-notch-top, 0px));padding-right:max(8px, env(safe-area-inset-right, 0px), var(--ys-notch-right, 0px));padding-bottom:max(8px, env(safe-area-inset-bottom, 0px), var(--ys-notch-bottom, 0px));padding-left:max(8px, env(safe-area-inset-left, 0px), var(--ys-notch-left, 0px))}
   .form-wrap{max-width:none;margin-left:0;margin-right:0}
 }
 
@@ -66,7 +67,9 @@ html.in-shell #updateBar,html.in-shell #updBanner{display:none!important}
 
 /* TABS */
 .tabs{display:flex;gap:3px;background:#0a0a0a;border-radius:10px;padding:4px;border:1px solid var(--border-bright);flex-wrap:wrap}
-#earnTabsWrap{margin-bottom:14px}
+.earn-pin{--earn-fill:#0a0a0a;position:sticky;top:calc(var(--owed-stick, 64px) + env(safe-area-inset-top, 0px));z-index:45;margin:0 0 12px;background:var(--earn-fill);box-shadow:0 10px 0 var(--earn-fill)}
+.earn-pin::before{content:'';position:absolute;z-index:-1;left:-8px;right:-8px;top:-8px;bottom:-12px;background:var(--earn-fill)}
+#earnTabsWrap{margin-bottom:0}
 #earnTabsRow{margin-bottom:0}
 #earnTabsRow.et-collapsed{display:none}
 #earnTabsBar{display:none;align-items:center;gap:8px;padding:5px 2px}
@@ -692,8 +695,7 @@ td{padding:12px 10px;vertical-align:middle}
 .mgm-wrap{padding:18px}
 .mgm-hero{background:var(--bgblue);border:1.5px solid var(--bblue);border-radius:14px;padding:22px;margin-bottom:18px;display:grid;grid-template-columns:1fr auto;gap:16px;align-items:center}
 @media(max-width:520px){.mgm-hero{grid-template-columns:1fr}}
-.owed-pin{--owed-fill:#071018;position:sticky;top:calc(var(--owed-stick, 64px) + env(safe-area-inset-top, 0px));z-index:40;margin:0 0 10px;background:var(--owed-fill);border:1.5px solid #1a3a6a;border-radius:12px;box-shadow:0 12px 18px rgba(0,0,0,.45)}
-.owed-pin::before{content:'';position:absolute;z-index:-1;left:-3px;right:-3px;top:-6px;bottom:-12px;background:var(--owed-fill)}
+.owed-pin{--owed-fill:#071018;position:relative;top:auto;z-index:1;margin:8px 0 0;background:var(--owed-fill);border:1.5px solid #1a3a6a;border-radius:12px}
 .owed-pin-bar{width:100%;display:flex;align-items:center;gap:10px;background:#071018;border:0;color:#d7e8ff;font:inherit;font-weight:800;font-size:14px;padding:9px 12px;cursor:pointer;text-align:left;-webkit-appearance:none;appearance:none}
 .owed-pin-bar b{margin-left:auto;color:#7eb8ff;font-size:22px;line-height:1;font-variant-numeric:tabular-nums}
 .owed-pin-bar i{color:#8aa4c4;font-size:16px;transition:transform .15s}
@@ -1027,6 +1029,7 @@ body.theme-light .td-m{color:#888}
 body.theme-light tbody tr{border-color:#eee}
 body.theme-light tbody tr:hover{background:#f8f8f4}
 body.theme-light .mgm-hero{background:#e8eeff;border-color:#aabbee}
+body.theme-light .earn-pin{--earn-fill:#f5f5f0;background:#f5f5f0}
 body.theme-light .owed-pin,body.theme-light .owed-pin-bar,body.theme-light .owed-pin-body{background:#e8eeff;color:#1a2744;border-color:#aabbee}
 body.theme-light .owed-pin{--owed-fill:#e8eeff;box-shadow:0 12px 18px rgba(20,30,50,.12)}
 body.theme-light .owed-pin-bar b{color:#3355bb}
@@ -1210,6 +1213,7 @@ body.theme-noir input:focus,body.theme-noir select:focus,body.theme-noir .cf-in:
 body.theme-noir .sc-s{background:#06101f!important;border-color:#1a3a6a!important}
 body.theme-noir .sc-m{background:#04140b!important;border-color:#1a4a2a!important}
 body.theme-noir[class*="wp-"]{background:#000!important}
+body.theme-noir .earn-pin{--earn-fill:#000;background:#000!important}
 body.theme-noir .mgm-hero,body.theme-noir .owed-pin,body.theme-noir .owed-pin-bar,body.theme-noir .owed-pin-body{background:#000!important;border-color:#1c1c26!important}
 /* -- Noir polish: varied iridescent edges for Appointments + MGM owes -- */
 body.theme-noir .fbtn.active{color:#fff!important;border:1px solid transparent!important;background:linear-gradient(#050507,#050507) padding-box,linear-gradient(110deg,#67e8f9,#a78bfa,#f5a8ff,#67e8f9) border-box!important;box-shadow:0 0 10px rgba(167,139,250,.3)!important;text-shadow:0 0 7px rgba(103,232,249,.3)}
@@ -1789,6 +1793,7 @@ body.wit-on #witBanner{display:inline-flex;align-items:center;justify-content:ce
     <button class="bn-x" onclick="dismissBackupNudge()" aria-label="Dismiss">×</button>
   </div>
 
+  <div class="earn-pin" id="earnPin">
   <div id="earnTabsWrap">
     <div id="earnTabsBar">
       <span class="et-chip" id="earnTabsLabel">New booking</span>
@@ -1800,6 +1805,37 @@ body.wit-on #witBanner{display:inline-flex;align-items:center;justify-content:ce
       <button class="tab" onclick="showTab('mgm')"><i class="ti ti-building-store" style="font-size:13px;vertical-align:-2px;margin-right:5px"></i>Salon owes me</button>
       <button class="tab" onclick="toggleEarnTabs()" aria-label="Collapse tabs" style="margin-left:auto;flex-shrink:0;font-size:16px;padding:6px 10px;color:#555">▴</button>
     </div>
+  </div>
+  <div class="owed-pin" id="owedPin" style="display:none">
+    <button type="button" class="owed-pin-bar" id="owedPinBar" aria-expanded="false" onclick="toggleOwedPin()">
+      <span>Salon owes me</span>
+      <b id="owedPinAmt">$0.00</b>
+      <i class="ti ti-chevron-down" aria-hidden="true"></i>
+    </button>
+    <div class="owed-pin-body" id="owedPinBody" aria-hidden="true">
+      <div class="mgm-hero">
+        <div>
+          <div class="mgm-range" id="mgmRange">All Done work</div>
+          <div id="mgmSingle">
+            <div class="mgm-owed-val" id="mgmOwed">$0.00</div>
+            <div class="mgm-sub" id="mgmSubtext">Still due from Done work</div>
+          </div>
+          <div id="mgmPrev" class="prev-unpaid" style="display:none"><span class="prev-badge">Before</span><span id="mgmBeforeTxt">Unpaid from before the last payment</span><b id="mgmBefore">$0.00</b></div>
+          <div class="bal-rows" id="balRows" style="display:none">
+            <div class="bal-row"><span id="rowOwedLbl">New work owed</span><b id="rowOwed">$0.00</b></div>
+            <div class="bal-row"><span id="rowPaidLbl">Paid toward that new work</span><b id="rowPaid">$0.00</b></div>
+            <div class="bal-row"><span id="rowDueLbl">Still due</span><b id="rowDue">$0.00</b></div>
+          </div>
+          <div class="bal-line" id="balLine">Owed <b id="balOwed">$0.00</b> · Paid <b id="balPaid">$0.00</b> · Still due <b id="balDue">$0.00</b></div>
+          <div class="mgm-total-line" id="mgmTotalLine" style="display:none">Total due $0.00</div>
+          <div class="mgm-rule" id="mgmRule">Counts appointments marked Done, plus earnings you logged in this room. Payments can arrive any day.</div>
+        </div>
+        <div class="mgm-right">
+          <button class="btn-paid-main" type="button" onclick="openPayForm()"><i class="ti ti-cash" style="font-size:13px;vertical-align:-1px;margin-right:5px"></i>Record a payment</button>
+        </div>
+      </div>
+    </div>
+  </div>
   </div>
 
   <!-- SEARCH OVERLAY -->
@@ -1978,37 +2014,6 @@ body.wit-on #witBanner{display:inline-flex;align-items:center;justify-content:ce
     </div>
   </div>
 
-  <div class="owed-pin" id="owedPin" style="display:none">
-    <button type="button" class="owed-pin-bar" id="owedPinBar" aria-expanded="false" onclick="toggleOwedPin()">
-      <span>Salon owes me</span>
-      <b id="owedPinAmt">$0.00</b>
-      <i class="ti ti-chevron-down" aria-hidden="true"></i>
-    </button>
-    <div class="owed-pin-body" id="owedPinBody" aria-hidden="true">
-      <div class="mgm-hero">
-        <div>
-          <div class="mgm-range" id="mgmRange">All Done work</div>
-          <div id="mgmSingle">
-            <div class="mgm-owed-val" id="mgmOwed">$0.00</div>
-            <div class="mgm-sub" id="mgmSubtext">Still due from Done work</div>
-          </div>
-          <div id="mgmPrev" class="prev-unpaid" style="display:none"><span class="prev-badge">Before</span><span id="mgmBeforeTxt">Unpaid from before the last payment</span><b id="mgmBefore">$0.00</b></div>
-          <div class="bal-rows" id="balRows" style="display:none">
-            <div class="bal-row"><span id="rowOwedLbl">New work owed</span><b id="rowOwed">$0.00</b></div>
-            <div class="bal-row"><span id="rowPaidLbl">Paid toward that new work</span><b id="rowPaid">$0.00</b></div>
-            <div class="bal-row"><span id="rowDueLbl">Still due</span><b id="rowDue">$0.00</b></div>
-          </div>
-          <div class="bal-line" id="balLine">Owed <b id="balOwed">$0.00</b> · Paid <b id="balPaid">$0.00</b> · Still due <b id="balDue">$0.00</b></div>
-          <div class="mgm-total-line" id="mgmTotalLine" style="display:none">Total due $0.00</div>
-          <div class="mgm-rule" id="mgmRule">Counts appointments marked Done, plus earnings you logged in this room. Payments can arrive any day.</div>
-        </div>
-        <div class="mgm-right">
-          <button class="btn-paid-main" type="button" onclick="openPayForm()"><i class="ti ti-cash" style="font-size:13px;vertical-align:-1px;margin-right:5px"></i>Record a payment</button>
-        </div>
-      </div>
-    </div>
-  </div>
-
   <div class="panel">
 
     <!-- BOOK -->
@@ -2177,7 +2182,7 @@ body.wit-on #witBanner{display:inline-flex;align-items:center;justify-content:ce
         <div id="payList"></div>
       </div>
       <div id="needsClose" class="nc-box" style="display:none"></div>
-      <div class="card" id="owedCard" style="margin-bottom:14px">
+      <div class="card" id="owedCard" style="display:none;margin-bottom:14px">
         <div class="ctitle"><i class="ti ti-calculator"></i>Earnings breakdown — what's owed</div>
         <div class="split-grid">
           <div class="sc sc-s"><div class="sc-lbl">Salon</div><div class="sc-pct" id="oSalonPct">their 40%</div><div class="sc-amt" id="oSalon">$0.00</div></div>
@@ -2187,7 +2192,7 @@ body.wit-on #witBanner{display:inline-flex;align-items:center;justify-content:ce
         <div class="row-box total-rb" style="margin-top:7px"><span class="box-lbl" id="earnedLbl" style="font-size:14px;color:var(--gold);font-weight:600">Earned from Done work</span><span class="total-v" id="oTotal">$0.00</span></div>
         <div class="earned-range" id="earnedRange"></div>
       </div>
-      <div class="month-rows" id="monthRows"></div>
+      <div class="month-rows" id="monthRows" style="display:none"></div>
     </div>
     </div>
 
@@ -2798,7 +2803,7 @@ function ledgerRow(a, info){
       <td class="td-g r" data-label="Charge">${fmt(a.charge)}</td>
       <td class="td-b r" data-label="Salon ${_sp()}%">${fmt(a.salon)}</td>
       <td class="td-gr r" data-label="Me ${_mp()}%">${fmt(a.me)}</td>
-      <td class="td-tip r" data-label="Tip" onclick="event.stopPropagation()"><span class="tip-stack"><span class="tip-amt">${fmt(a.tip)}</span>${YS.centsOf(a.tip)>0?'<label class="tip-off-lbl"><input type="checkbox" '+(a.tipLeftOffStatement?'checked':'')+' onchange="setTipLeftOff(decodeURIComponent(\''+encodeURIComponent(String(a.id))+'\'), this.checked)"><span class="tip-off-text">Left off salon statement</span></label>':''}</span></td>
+      <td class="td-tip r" data-label="Tip" onclick="event.stopPropagation()"><span class="tip-stack"><span class="tip-amt">${fmt(a.tip)}</span></span></td>
       <td class="td-g r" data-label="My total">${fmt(YS.addMoney(a.me,a.tip))}</td>
       <td class="lh-chev-cell"><i class="ti ti-chevron-${_op?'down':'right'} lh-chev"></i></td>
     </tr>${_op?`<tr class="lh-row"><td class="lh-cell" colspan="10"><div class="lh-panel"><div class="lh-search"><i class="ti ti-search"></i><input type="text" placeholder="Search this client's visits…" oninput="lhFilter(this.value)"></div><div id="lhList">${lhRowsHtml()}</div></div></td></tr>`:''}`;
@@ -3249,7 +3254,7 @@ function renderPayPeriod(pays){
   var when;
   if(b.from&&b.to)when=b.from===b.to?(b.label+' · '+spokenDay(b.from)):(b.label+' · '+spokenDay(b.from)+' – '+spokenDay(b.to));
   else when='All finished work · '+allDoneSpan();
-  line.textContent=when+' · Earned from Done work '+moneyLabel(earned)+' · Received in these dates '+moneyLabel(got);
+  line.textContent=when+' · Earned from Done work '+moneyLabel(earned);
 }
 function payMethodLabel(m){return {cash:'Cash',check:'Check',transfer:'Transfer',other:'Other'}[m]||'Other';}
 function renderPayList(pays){
@@ -3351,7 +3356,6 @@ function totRows(t){
     +row('Salon share', moneyLabel(t.salonCents))
     +row('Tips through the salon', moneyLabel(t.tipCents))
     +row('Earned', moneyLabel(t.earnedCents), true)
-    +row('Received in these dates', moneyLabel(t.receivedCents))
     +row('Paid toward this work', moneyLabel(t.paidTowardCents))
     +row('Still owed for this work', moneyLabel(t.stillOwedCents), true);
 }
@@ -3360,7 +3364,7 @@ function totSkipNote(t){
   return '<div class="mgm-rule">'+t.skipped+' not counted — cancelled, no-show, or not done</div>';
 }
 function totSubLine(t){
-  return 'Done jobs '+t.jobs+' · Share '+moneyLabel(t.shareCents)+' · Tips '+moneyLabel(t.tipCents)+' · Earned '+moneyLabel(t.earnedCents)+' · Received '+moneyLabel(t.receivedCents)+' · Paid toward '+moneyLabel(t.paidTowardCents)+' · Still owed '+moneyLabel(t.stillOwedCents);
+  return 'Done jobs '+t.jobs+' · Share '+moneyLabel(t.shareCents)+' · Tips '+moneyLabel(t.tipCents)+' · Earned '+moneyLabel(t.earnedCents)+' · Paid toward '+moneyLabel(t.paidTowardCents)+' · Still owed '+moneyLabel(t.stillOwedCents);
 }
 function setTotPeriod(key, ym){
   var from='', to='';
@@ -3492,7 +3496,7 @@ function showAudit(){
     (daysBy[m.ym]||[]).forEach(function(day){
       html+='<div class="audit-money"><b>'+esc(day.date)+'</b> · Earned '+centsText(day.earnedCents)+' · Tips '+centsText(day.tipCents)+' · Received '+centsText(day.paidCents)+' · Due '+centsText(day.dueCents);
       day.lines.forEach(function(l){
-        if(l.kind==='work')html+='<div>'+esc(l.name||'Visit')+' · commission '+centsText(l.meCents)+' · tip '+centsText(l.tipCents)+(l.tipLeftOff?' · left off salon statement':'')+(l.splitPct!=null?' · '+l.splitPct+'% kept':'')+'</div>';
+        if(l.kind==='work')html+='<div>'+esc(l.name||'Visit')+' · commission '+centsText(l.meCents)+' · tip '+centsText(l.tipCents)+(l.splitPct!=null?' · '+l.splitPct+'% kept':'')+'</div>';
         else if(l.kind==='settlement')html+='<div>Closed settlement through '+esc(l.endDate||'')+' · owed '+centsText(l.owedCents)+'</div>';
         else html+='<div>Payment '+centsText(l.amountCents)+' · '+esc(l.method||'')+(l.note?' · '+esc(l.note):'')+'</div>';
       });
@@ -3931,7 +3935,8 @@ function showTab(t){
   if(t==='hist'){$('pHist').style.display='block';document.querySelectorAll('.tab')[1].classList.add('active');renderTable();_syncEarnTabsLabel('Appointments');}
   var pin=document.getElementById('owedPin');
   if(pin)pin.style.display=t==='mgm'?'block':'none';
-  if(t==='mgm'){$('pMgm').style.display='block';document.querySelectorAll('.tab')[2].classList.add('active');renderMgm();placeOwedPin();_syncEarnTabsLabel('Salon owes me');}
+  if(t==='mgm'){$('pMgm').style.display='block';document.querySelectorAll('.tab')[2].classList.add('active');renderMgm();_syncEarnTabsLabel('Salon owes me');}
+  placeOwedPin();
   /* iPad fix: reset scroll on every tab switch so the new panel is never mid-scroll */
   try{document.body.scrollTop=0;document.documentElement.scrollTop=0;}catch(_){}
 }
@@ -5583,7 +5588,7 @@ try{ maybeShowTradePicker(); }catch(e){ console.error('tradePicker failed:',e); 
 try{ applyName();var _cn=document.getElementById('cfgName');if(_cn)_cn.value=getName(); }catch(e){ console.error('applyName failed:',e); }
 
 /* live-session update check — version poll that rides the network-first SW (no swipe-kill needed) */
-var VERSION='app v2.92 · salon owes me stays on screen';
+var VERSION='app v2.94 · the owed list is just the pinned box';
 /* ===== In-app confirm (native confirm() silently fails in iOS PWA / WKWebView) ===== */
 var _cpCfFn=null,_cpCfNo=null;
 function askConfirm(msg,onYes,opts){
