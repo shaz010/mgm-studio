@@ -15,14 +15,14 @@ This file is the canonical handoff. An older copy was **not** rewritten on Nov 1
 
 **Local Xcode: 1.2, build 8, is on the Mac and is not uploaded.** It is not the live App Store build.
 
-**Web is what the installed app loads.** `main` on GitHub deploys to GitHub Pages at getcommissionpro.com. Merging to `main` goes live. Live on `main` (PR #44 squash-merged 2026-12-12 2:30 PM PT, `876c1ec`, Pages deploy succeeded, verified live): Earnings v2.92, Appointments v6.44, salon v0.58, service worker `yoursalon-v121`, booking v3.57. The home-screen manifest orientation is `any`.
+**Web is what the installed app loads.** `main` on GitHub deploys to GitHub Pages at getcommissionpro.com. Merging to `main` goes live. Live on `main` (PR #46 squash-merged 2026-12-13 12:48 PM PT, `24c60f5`, Pages deploy succeeded, verified live): Earnings v2.94, Appointments v6.45, salon v0.59, service worker `yoursalon-v123`, booking v3.57. The home-screen manifest orientation is `any`.
 
 | Room | File | Live version |
 |---|---|---|
-| Earnings | `app.html` | v2.92 (live, PR #44) |
-| Appointments | `appt.html` | v6.44 (live, PR #43) |
-| Shell | `salon.html` | v0.58 (live, PR #43) |
-| Service worker | `sw.js` | `yoursalon-v121` (live, PR #44) |
+| Earnings | `app.html` | v2.94 (live, PR #46) |
+| Appointments | `appt.html` | v6.45 (live, PR #46) |
+| Shell | `salon.html` | v0.59 (live, PR #46) |
+| Service worker | `sw.js` | `yoursalon-v123` (live, PR #46) |
 | Booking page | `book.html` | v3.57 |
 
 Shared settlement math: `yoursalon-settle.js`. Check: `yoursalon-settle.test.js`.
@@ -352,4 +352,4 @@ The web page already stretches to the width of its window in landscape. A wide s
 
 Earnings no longer shows the “Earnings breakdown — what's owed” card or the month list under it. October and November stay in the math. December’s $27 still shows on This month. The pinned Salon owes me box is unchanged, and it still counts finished months only. Payments still apply to the oldest unfinished month. The totals no longer say “Received in these dates.” The appointments list and What happened no longer say “Left off salon statement” on a row. Marking a tip that way, on the visit form, still keeps it out of what the salon owes. Nothing stored is changed.
 
-This is in the pull request only. It is not live until he says Go. The versions in that pull request are Earnings `app v2.94 · the owed list is just the pinned box`, Appointments `v6.45 · landscape uses the full width`, shell `salon v0.59 · landscape uses the full width`, and service worker `yoursalon-v123`. The five-tap unlock is unchanged. His stored jobs were not changed.
+**Live.** PR #46 squash-merged 2026-12-13 12:48 PM PT with Shahbaz’s OK (“Go”). The merged head was `e24eaaa`. Merge commit `24c60f5313bebeb42561d370758519f28adb232a`. GitHub Pages deploy of that commit succeeded (run 49161989079). Checked live on getcommissionpro.com: Earnings `app v2.94 · the owed list is just the pinned box`, Appointments `v6.45 · landscape uses the full width`, shell `salon v0.59 · landscape uses the full width`, service worker `yoursalon-v123`. The New booking, Appointments, and Salon owes me box stays pinned under the header while the page scrolls. He reloads once. His stored jobs were not changed.
