@@ -2061,6 +2061,7 @@ body.wit-on #witBanner{display:inline-flex;align-items:center;justify-content:ce
       </div>
       <div class="card" id="earnCard" onclick="zoomEarnings()" title="Tap to enlarge">
         <div class="ctitle"><i class="ti ti-calculator"></i>Earnings breakdown</div>
+        <div class="row-box" style="margin-top:0;background:#14120a;border:1.5px solid var(--gold-border)"><span class="box-lbl">Total charge</span><span class="total-v" id="eCharge">$0.00</span></div>
         <div class="split-grid">
           <div class="sc sc-s"><div class="sc-lbl">Salon</div><div class="sc-pct">40% of charge</div><div class="sc-amt" id="eSalon">$0</div></div>
           <div class="sc sc-m"><div class="sc-lbl" id="eMeLbl">You</div><div class="sc-pct">60% of charge</div><div class="sc-amt" id="eMe">$0</div></div>
@@ -2636,6 +2637,7 @@ function calc(){
   const me=parts.me,salon=parts.salon,total=YS.addMoney(me,tip);
   $('eSalon').textContent=fmt(salon);
   $('eMe').textContent=fmt(me);
+  if($('eCharge'))$('eCharge').textContent=fmt(charge);
   $('eTip').textContent=fmt(tip);
   $('eTotal').textContent=fmt(total);
   $('calcHint').innerHTML=(charge||tip)?
@@ -5628,7 +5630,7 @@ try{ maybeShowTradePicker(); }catch(e){ console.error('tradePicker failed:',e); 
 try{ applyName();var _cn=document.getElementById('cfgName');if(_cn)_cn.value=getName(); }catch(e){ console.error('applyName failed:',e); }
 
 /* live-session update check — version poll that rides the network-first SW (no swipe-kill needed) */
-var VERSION='app v2.96 · all time shows its dates';
+var VERSION='app v2.97 · total charge is back on the breakdown';
 /* ===== In-app confirm (native confirm() silently fails in iOS PWA / WKWebView) ===== */
 var _cpCfFn=null,_cpCfNo=null;
 function askConfirm(msg,onYes,opts){
