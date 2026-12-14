@@ -15,14 +15,14 @@ This file is the canonical handoff. An older copy was **not** rewritten on Nov 1
 
 **Local Xcode: 1.2, build 8, is on the Mac and is not uploaded.** It is not the live App Store build.
 
-**Web is what the installed app loads.** `main` on GitHub deploys to GitHub Pages at getcommissionpro.com. Merging to `main` goes live. Live on `main` (PR #47 squash-merged 2026-12-13 2:59 PM PT, `0f2d922`, Pages deploy succeeded, verified live): Earnings v2.95, Appointments v6.45, salon v0.59, service worker `yoursalon-v124`, booking v3.57. The home-screen manifest orientation is `any`.
+**Web is what the installed app loads.** `main` on GitHub deploys to GitHub Pages at getcommissionpro.com. Merging to `main` goes live. Live on `main` (PR #48 squash-merged 2026-12-14 11:06 AM PT, `5f15979`, Pages deploy succeeded, verified live): Earnings v2.96, Appointments v6.45, salon v0.59, service worker `yoursalon-v125`, booking v3.57. The home-screen manifest orientation is `any`.
 
 | Room | File | Live version |
 |---|---|---|
-| Earnings | `app.html` | v2.95 (live, PR #47) |
+| Earnings | `app.html` | v2.96 (live, PR #48) |
 | Appointments | `appt.html` | v6.45 (live, PR #46) |
 | Shell | `salon.html` | v0.59 (live, PR #46) |
-| Service worker | `sw.js` | `yoursalon-v124` (live, PR #47) |
+| Service worker | `sw.js` | `yoursalon-v125` (live, PR #48) |
 | Booking page | `book.html` | v3.57 |
 
 Shared settlement math: `yoursalon-settle.js`. Check: `yoursalon-settle.test.js`.
@@ -358,4 +358,6 @@ The pinned box says Salon owes me once. The same arrow folds the whole box to a 
 
 **Live.** PR #47 squash-merged 2026-12-13 2:59 PM PT with Shahbaz’s OK (“Go”). The merged head was `d186933`. Merge commit `0f2d92228be4d52baa641411c743fc4b495be609`. GitHub Pages deploy of that commit succeeded (run 49175870281). Checked live on getcommissionpro.com: Earnings `app v2.95 · the top box can fold`, service worker `yoursalon-v124`. Appointments stay `v6.45` and the shell stays `salon v0.59`. He reloads once. His stored jobs were not changed.
 
-Totals for every record is labeled All time. Under that, the line is the earliest record date through today, such as Oct 8, 2026 – today. If there are no records, that line is left off. The figures are unchanged. This is in the pull request only. It is not live until he says Go. Earnings in that pull request is `app v2.96 · all time shows its dates`. The service worker is `yoursalon-v125`.
+Totals for every record is labeled All time. Under that, the line is the earliest record date through today, such as Oct 1, 2026 – today. If there are no records, that line is left off. The figures are unchanged.
+
+**Live.** PR #48 squash-merged 2026-12-14 11:06 AM PT with Shahbaz’s OK (“Go”). The merged head was `0922193`. Merge commit `5f1597933da9bd5e04918627bc932d04ba9273eb`. GitHub Pages deploy of that commit succeeded (run 49368511536). Checked live on getcommissionpro.com at 11:07 AM PT: Earnings `app v2.96 · all time shows its dates`, service worker `yoursalon-v125`. All time shows `Oct 1, 2026 – today` under the heading. Appointments stay `v6.45` and the shell stays `salon v0.59`. He reloads once. His stored jobs were not changed.
