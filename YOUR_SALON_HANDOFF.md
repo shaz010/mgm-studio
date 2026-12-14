@@ -361,3 +361,9 @@ The pinned box says Salon owes me once. The same arrow folds the whole box to a 
 Totals for every record is labeled All time. Under that, the line is the earliest record date through today, such as Oct 1, 2026 – today. If there are no records, that line is left off. The figures are unchanged.
 
 **Live.** PR #48 squash-merged 2026-12-14 11:06 AM PT with Shahbaz’s OK (“Go”). The merged head was `0922193`. Merge commit `5f1597933da9bd5e04918627bc932d04ba9273eb`. GitHub Pages deploy of that commit succeeded (run 49368511536). Checked live on getcommissionpro.com at 11:07 AM PT: Earnings `app v2.96 · all time shows its dates`, service worker `yoursalon-v125`. All time shows `Oct 1, 2026 – today` under the heading. Appointments stay `v6.45` and the shell stays `salon v0.59`. He reloads once. His stored jobs were not changed.
+
+The New booking Earnings breakdown shows Total charge again, the amount typed in Charge amount. PR #46 had hidden the other card, “Earnings breakdown — what's owed,” and that card stays hidden. The charge line on the booking breakdown was only inside the small hint, not its own row.
+
+The All time date line from PR #48 is taken off in this pull request. Salon owes me totals match v2.95 again: Today, This week, This month, and All time stay above the From and To fields, and the line under All time is that period’s own dates, the same as before PR #48. The pinned box, the colored figures, and the five-tap unlock stay as they are on the live site. Nothing stored is changed, and the totals math is unchanged.
+
+This is in the pull request only. It is not live until he says Go. Earnings in that pull request is `app v2.99 · total charge is back on the breakdown`. The service worker is `yoursalon-v128`.

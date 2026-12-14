@@ -627,6 +627,15 @@ test('a monthly statement totals one month and a later payment is counted once',
     ]));
   });
   await page.goto('/app.html');
+  await page.evaluate(function () {
+    showTab('book');
+    document.getElementById('cCharge').value = '100';
+    document.getElementById('cTip').value = '0';
+    calc();
+  });
+  const breakdown = await page.locator('#earnCard').innerText();
+  expect(breakdown).toContain('Total charge');
+  expect(breakdown).toContain('$100.00');
   await page.evaluate(function () { showTab('mgm'); });
   const glance = await page.locator('#monthGlance').innerText();
   expect(glance.toLowerCase()).toContain('previous month');

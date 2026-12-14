@@ -2061,6 +2061,7 @@ body.wit-on #witBanner{display:inline-flex;align-items:center;justify-content:ce
       </div>
       <div class="card" id="earnCard" onclick="zoomEarnings()" title="Tap to enlarge">
         <div class="ctitle"><i class="ti ti-calculator"></i>Earnings breakdown</div>
+        <div class="row-box" style="margin-top:0;background:#14120a;border:1.5px solid var(--gold-border)"><span class="box-lbl">Total charge</span><span class="total-v" id="eCharge">$0.00</span></div>
         <div class="split-grid">
           <div class="sc sc-s"><div class="sc-lbl">Salon</div><div class="sc-pct">40% of charge</div><div class="sc-amt" id="eSalon">$0</div></div>
           <div class="sc sc-m"><div class="sc-lbl" id="eMeLbl">You</div><div class="sc-pct">60% of charge</div><div class="sc-amt" id="eMe">$0</div></div>
@@ -2636,6 +2637,7 @@ function calc(){
   const me=parts.me,salon=parts.salon,total=YS.addMoney(me,tip);
   $('eSalon').textContent=fmt(salon);
   $('eMe').textContent=fmt(me);
+  if($('eCharge'))$('eCharge').textContent=fmt(charge);
   $('eTip').textContent=fmt(tip);
   $('eTotal').textContent=fmt(total);
   $('calcHint').innerHTML=(charge||tip)?
@@ -3368,15 +3370,6 @@ function rangeLabel(from, to){
   if(from)return spokenDay(from);
   return allDoneSpan();
 }
-function allTimeRangeText(){
-  var dates=[];
-  function add(ds){if(/^\d{4}-\d{2}-\d{2}$/.test(String(ds||'')))dates.push(String(ds));}
-  (data||[]).forEach(function(a){if(a)add(a.date);});
-  loadPayments().forEach(function(p){if(p&&!p.voided)add(p.date);});
-  if(!dates.length)return '';
-  dates.sort();
-  return spokenDay(dates[0])+' – today';
-}
 function totRows(t){
   function row(label, value, kind){
     return '<div class="glance-row tot-fig '+kind+'"><span>'+label+'</span><b>'+value+'</b></div>';
@@ -3471,9 +3464,7 @@ function renderPeriodTotals(){
   var breakdown=YS.periodBreakdown(data, loadPayments(), range.from, range.to, totOpts());
   var t=breakdown.totals;
   var title=_totKey==='all'?'All time':(_totKey==='today'?'Today':(_totKey==='week'?'This week':(_totKey==='month'?'This month':(_totKey.indexOf('ym:')===0?fmtMonth(_totKey.slice(3)):'These dates'))));
-  var rangeLine=_totKey==='all'?allTimeRangeText():rangeLabel(range.from, range.to);
-  var rangeHtml=rangeLine?'<div class="glance-range">'+esc(rangeLine)+'</div>':'';
-  box.innerHTML='<section class="glance-card now" id="totHero"><div class="glance-kicker">Totals</div><div class="glance-title">'+esc(title)+'</div>'+rangeHtml+totRows(t)+totSkipNote(t)+'</section>';
+  box.innerHTML='<section class="glance-card now" id="totHero"><div class="glance-kicker">Totals</div><div class="glance-title">'+esc(title)+'</div><div class="glance-range">'+esc(rangeLabel(range.from, range.to))+'</div>'+totRows(t)+totSkipNote(t)+'</section>';
   var list=$('totMonthList');
   var parts=breakdown.months||[];
   if(list){
@@ -5628,7 +5619,7 @@ try{ maybeShowTradePicker(); }catch(e){ console.error('tradePicker failed:',e); 
 try{ applyName();var _cn=document.getElementById('cfgName');if(_cn)_cn.value=getName(); }catch(e){ console.error('applyName failed:',e); }
 
 /* live-session update check — version poll that rides the network-first SW (no swipe-kill needed) */
-var VERSION='app v2.96 · all time shows its dates';
+var VERSION='app v2.99 · total charge is back on the breakdown';
 /* ===== In-app confirm (native confirm() silently fails in iOS PWA / WKWebView) ===== */
 var _cpCfFn=null,_cpCfNo=null;
 function askConfirm(msg,onYes,opts){
