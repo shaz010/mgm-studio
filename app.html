@@ -3368,6 +3368,15 @@ function rangeLabel(from, to){
   if(from)return spokenDay(from);
   return allDoneSpan();
 }
+function allTimeRangeText(){
+  var dates=[];
+  function add(ds){if(/^\d{4}-\d{2}-\d{2}$/.test(String(ds||'')))dates.push(String(ds));}
+  (data||[]).forEach(function(a){if(a)add(a.date);});
+  loadPayments().forEach(function(p){if(p&&!p.voided)add(p.date);});
+  if(!dates.length)return '';
+  dates.sort();
+  return spokenDay(dates[0])+' – today';
+}
 function totRows(t){
   function row(label, value, kind){
     return '<div class="glance-row tot-fig '+kind+'"><span>'+label+'</span><b>'+value+'</b></div>';
@@ -3462,7 +3471,9 @@ function renderPeriodTotals(){
   var breakdown=YS.periodBreakdown(data, loadPayments(), range.from, range.to, totOpts());
   var t=breakdown.totals;
   var title=_totKey==='all'?'All time':(_totKey==='today'?'Today':(_totKey==='week'?'This week':(_totKey==='month'?'This month':(_totKey.indexOf('ym:')===0?fmtMonth(_totKey.slice(3)):'These dates'))));
-  box.innerHTML='<section class="glance-card now" id="totHero"><div class="glance-kicker">Totals</div><div class="glance-title">'+esc(title)+'</div><div class="glance-range">'+esc(rangeLabel(range.from, range.to))+'</div>'+totRows(t)+totSkipNote(t)+'</section>';
+  var rangeLine=_totKey==='all'?allTimeRangeText():rangeLabel(range.from, range.to);
+  var rangeHtml=rangeLine?'<div class="glance-range">'+esc(rangeLine)+'</div>':'';
+  box.innerHTML='<section class="glance-card now" id="totHero"><div class="glance-kicker">Totals</div><div class="glance-title">'+esc(title)+'</div>'+rangeHtml+totRows(t)+totSkipNote(t)+'</section>';
   var list=$('totMonthList');
   var parts=breakdown.months||[];
   if(list){
@@ -5617,7 +5628,7 @@ try{ maybeShowTradePicker(); }catch(e){ console.error('tradePicker failed:',e); 
 try{ applyName();var _cn=document.getElementById('cfgName');if(_cn)_cn.value=getName(); }catch(e){ console.error('applyName failed:',e); }
 
 /* live-session update check — version poll that rides the network-first SW (no swipe-kill needed) */
-var VERSION='app v2.95 · the top box can fold';
+var VERSION='app v2.96 · all time shows its dates';
 /* ===== In-app confirm (native confirm() silently fails in iOS PWA / WKWebView) ===== */
 var _cpCfFn=null,_cpCfNo=null;
 function askConfirm(msg,onYes,opts){
