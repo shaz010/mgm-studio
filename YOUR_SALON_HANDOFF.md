@@ -364,6 +364,6 @@ Totals for every record is labeled All time. Under that, the line is the earlies
 
 The New booking Earnings breakdown shows Total charge again, the amount typed in Charge amount. PR #46 had hidden the other card, “Earnings breakdown — what's owed,” and that card stays hidden. The charge line on the booking breakdown was only inside the small hint, not its own row.
 
-On Salon owes me, Totals still has Today, This week, This month, each earlier month, and All time, the same choices as v2.95. Those chips sit directly above the figures. The From and To fields are under the figures, and they still apply when he taps Use these dates. All time uses the same earliest-record through latest-record window as v2.95. The line under the heading, earliest record date through today, shows only while All time is selected. This month, this week, and today keep their own dates. Nothing stored is changed, and the totals math is unchanged.
+The All time date line from PR #48 is taken off in this pull request. Salon owes me totals match v2.95 again: Today, This week, This month, and All time stay above the From and To fields, and the line under All time is that period’s own dates, the same as before PR #48. The pinned box, the colored figures, and the five-tap unlock stay as they are on the live site. Nothing stored is changed, and the totals math is unchanged.
 
-This is in the pull request only. It is not live until he says Go. Earnings in that pull request is `app v2.98 · period totals are back`. The service worker is `yoursalon-v127`.
+This is in the pull request only. It is not live until he says Go. Earnings in that pull request is `app v2.99 · total charge is back on the breakdown`. The service worker is `yoursalon-v128`.

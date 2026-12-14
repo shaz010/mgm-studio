@@ -707,7 +707,7 @@ td{padding:12px 10px;vertical-align:middle}
 .owed-pin-body{max-height:0;overflow:hidden;background:#071018;padding:0 12px}
 .owed-pin.open .owed-pin-body{max-height:42vh;overflow:auto;padding:0 12px 12px;border-top:1px solid #1a3a6a}
 .owed-pin-body .mgm-hero{margin:10px 0 0;padding:14px;box-shadow:none}
-#pMgm input,#pMgm select,#pMgm textarea,#totSeg,#totMonthSeg,#totHero{scroll-margin-top:calc(var(--owed-stick, 64px) + env(safe-area-inset-top, 0px) + 72px);scroll-margin-bottom:max(28px, env(safe-area-inset-bottom, 0px))}
+#pMgm input,#pMgm select,#pMgm textarea{scroll-margin-top:calc(var(--owed-stick, 64px) + env(safe-area-inset-top, 0px) + 72px);scroll-margin-bottom:max(28px, env(safe-area-inset-bottom, 0px))}
 @media (orientation:landscape) and (max-height:500px){
   .owed-pin{margin-bottom:8px}
   .owed-pin-bar{padding:6px 10px;font-size:13px}
@@ -2127,13 +2127,13 @@ body.wit-on #witBanner{display:inline-flex;align-items:center;justify-content:ce
         <div class="ctitle"><i class="ti ti-calculator"></i>Totals</div>
         <div class="pay-seg" id="totSeg"></div>
         <div class="pay-seg" id="totMonthSeg"></div>
-        <div id="totPanel"></div>
         <div class="pay-form">
           <div><label>From <input id="totFrom" type="date"></label></div>
           <div><label>To <input id="totTo" type="date"></label></div>
           <div class="pay-wide"><button class="btn-paid-main" type="button" onclick="applyCustomTotals()">Use these dates</button></div>
           <div class="audit-status" id="totStatus"></div>
         </div>
+        <div id="totPanel"></div>
         <div id="totMonthList" class="tot-months"></div>
       </div>
       <div id="monthGlance" class="glance"></div>
@@ -3370,15 +3370,6 @@ function rangeLabel(from, to){
   if(from)return spokenDay(from);
   return allDoneSpan();
 }
-function allTimeRangeText(){
-  var dates=[];
-  function add(ds){if(/^\d{4}-\d{2}-\d{2}$/.test(String(ds||'')))dates.push(String(ds));}
-  (data||[]).forEach(function(a){if(a)add(a.date);});
-  loadPayments().forEach(function(p){if(p&&!p.voided)add(p.date);});
-  if(!dates.length)return '';
-  dates.sort();
-  return spokenDay(dates[0])+' – today';
-}
 function totRows(t){
   function row(label, value, kind){
     return '<div class="glance-row tot-fig '+kind+'"><span>'+label+'</span><b>'+value+'</b></div>';
@@ -3440,7 +3431,19 @@ function applyTypedRange(fromId, toId, scrollId){
 }
 function applyCustomTotals(){applyTypedRange('totFrom','totTo','totalsCard');}
 function applyAuditRange(){applyTypedRange('auditFrom','auditTo','auditCard');}
-function paintTotPeriods(){
+function renderPeriodTotals(){
+  var box=$('totPanel');if(!box||!window.YS||!YS.periodBreakdown)return;
+  if(!_totInit){
+    _totInit=true;
+    var existing=currentTotRange();
+    if(!existing.from){
+      var start=YS.periodBounds('month', new Date());
+      _totKey='month';
+      setTotDates(start.from, start.to);
+    }else if(_totKey==='month'){
+      _totKey='custom';
+    }
+  }
   var seg=$('totSeg');
   if(seg){
     var chips=[{k:'today',l:'Today'},{k:'week',l:'This week'},{k:'month',l:'This month'},{k:'all',l:'All time'}];
@@ -3457,50 +3460,11 @@ function paintTotPeriods(){
       return '<button type="button" data-ym="'+ym+'"'+(on?' class="on"':'')+'>'+esc(fmtMonth(ym))+'</button>';
     }).join('');
   }
-}
-function mountTotHero(){
-  var box=$('totPanel');if(!box)return null;
-  var hero=$('totHero');
-  if(!hero){
-    box.innerHTML='<section class="glance-card now" id="totHero"><div id="totHeroBody"></div></section>';
-    hero=$('totHero');
-  }
-  var body=$('totHeroBody');
-  var seg=$('totSeg'), mseg=$('totMonthSeg');
-  if(seg&&body&&seg.parentNode!==hero)hero.insertBefore(seg, body);
-  if(mseg&&body&&mseg.parentNode!==hero)hero.insertBefore(mseg, body);
-  return hero;
-}
-function renderPeriodTotals(){
-  var box=$('totPanel');
-  if(box&&window.YS&&YS.periodBreakdown){
-    if(!_totInit){
-      _totInit=true;
-      var existing=currentTotRange();
-      if(!existing.from){
-        var start=YS.periodBounds('month', new Date());
-        _totKey='month';
-        setTotDates(start.from, start.to);
-      }else if(_totKey==='month'){
-        _totKey='custom';
-      }
-    }
-    if(_totKey==='all'){
-      var span=activitySpan();
-      setTotDates(span.from, span.to);
-    }
-  }
-  mountTotHero();
-  paintTotPeriods();
-  if(!box||!window.YS||!YS.periodBreakdown)return;
   var range=currentTotRange();
   var breakdown=YS.periodBreakdown(data, loadPayments(), range.from, range.to, totOpts());
   var t=breakdown.totals;
   var title=_totKey==='all'?'All time':(_totKey==='today'?'Today':(_totKey==='week'?'This week':(_totKey==='month'?'This month':(_totKey.indexOf('ym:')===0?fmtMonth(_totKey.slice(3)):'These dates'))));
-  var rangeLine=_totKey==='all'?allTimeRangeText():rangeLabel(range.from, range.to);
-  var rangeHtml=rangeLine?'<div class="glance-range">'+esc(rangeLine)+'</div>':'';
-  var body=$('totHeroBody');
-  if(body)body.innerHTML='<div class="glance-kicker">Totals</div><div class="glance-title">'+esc(title)+'</div>'+rangeHtml+totRows(t)+totSkipNote(t);
+  box.innerHTML='<section class="glance-card now" id="totHero"><div class="glance-kicker">Totals</div><div class="glance-title">'+esc(title)+'</div><div class="glance-range">'+esc(rangeLabel(range.from, range.to))+'</div>'+totRows(t)+totSkipNote(t)+'</section>';
   var list=$('totMonthList');
   var parts=breakdown.months||[];
   if(list){
@@ -5655,7 +5619,7 @@ try{ maybeShowTradePicker(); }catch(e){ console.error('tradePicker failed:',e); 
 try{ applyName();var _cn=document.getElementById('cfgName');if(_cn)_cn.value=getName(); }catch(e){ console.error('applyName failed:',e); }
 
 /* live-session update check — version poll that rides the network-first SW (no swipe-kill needed) */
-var VERSION='app v2.98 · period totals are back';
+var VERSION='app v2.99 · total charge is back on the breakdown';
 /* ===== In-app confirm (native confirm() silently fails in iOS PWA / WKWebView) ===== */
 var _cpCfFn=null,_cpCfNo=null;
 function askConfirm(msg,onYes,opts){
