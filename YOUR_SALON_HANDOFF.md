@@ -1,5 +1,5 @@
 # YOUR SALON PRO — HANDOFF
-**Last updated: Dec 12, 2026**
+**Last updated: Dec 14, 2026**
 Read this first in any new session about Your Salon Pro (the live app and the site).
 
 This file is the canonical handoff. An older copy was **not** rewritten on Nov 16 and still describes September:
@@ -15,14 +15,14 @@ This file is the canonical handoff. An older copy was **not** rewritten on Nov 1
 
 **Local Xcode: 1.2, build 8, is on the Mac and is not uploaded.** It is not the live App Store build.
 
-**Web is what the installed app loads.** `main` on GitHub deploys to GitHub Pages at getcommissionpro.com. Merging to `main` goes live. Live on `main` (PR #48 squash-merged 2026-12-14 11:06 AM PT, `5f15979`, Pages deploy succeeded, verified live): Earnings v2.96, Appointments v6.45, salon v0.59, service worker `yoursalon-v125`, booking v3.57. The home-screen manifest orientation is `any`.
+**Web is what the installed app loads.** `main` on GitHub deploys to GitHub Pages at getcommissionpro.com. Merging to `main` goes live. Live on `main` (PR #49 squash-merged 2026-12-14 2:06 PM PT, `f913867`, Pages deploy succeeded, verified live): Earnings v2.99, Appointments v6.45, salon v0.59, service worker `yoursalon-v128`, booking v3.57. The home-screen manifest orientation is `any`.
 
 | Room | File | Live version |
 |---|---|---|
-| Earnings | `app.html` | v2.96 (live, PR #48) |
+| Earnings | `app.html` | v2.99 (live, PR #49) |
 | Appointments | `appt.html` | v6.45 (live, PR #46) |
 | Shell | `salon.html` | v0.59 (live, PR #46) |
-| Service worker | `sw.js` | `yoursalon-v125` (live, PR #48) |
+| Service worker | `sw.js` | `yoursalon-v128` (live, PR #49) |
 | Booking page | `book.html` | v3.57 |
 
 Shared settlement math: `yoursalon-settle.js`. Check: `yoursalon-settle.test.js`.
@@ -364,6 +364,6 @@ Totals for every record is labeled All time. Under that, the line is the earlies
 
 The New booking Earnings breakdown shows Total charge again, the amount typed in Charge amount. PR #46 had hidden the other card, “Earnings breakdown — what's owed,” and that card stays hidden. The charge line on the booking breakdown was only inside the small hint, not its own row.
 
-The All time date line from PR #48 is taken off in this pull request. Salon owes me totals match v2.95 again: Today, This week, This month, and All time stay above the From and To fields, and the line under All time is that period’s own dates, the same as before PR #48. The pinned box, the colored figures, and the five-tap unlock stay as they are on the live site. Nothing stored is changed, and the totals math is unchanged.
+The All time date line from PR #48 is off. Salon owes me totals match v2.95 again: Today, This week, This month, and All time stay above the From and To fields, and the line under All time is that period’s own dates. The pinned box, the colored figures, and the five-tap unlock stay as they were. Nothing stored is changed, and the totals math is unchanged.
 
-This is in the pull request only. It is not live until he says Go. Earnings in that pull request is `app v2.99 · total charge is back on the breakdown`. The service worker is `yoursalon-v128`.
+**Live.** PR #49 squash-merged 2026-12-14 2:06 PM PT with Shahbaz’s OK (“Go”). Merge commit `f913867cc7f74dc48c56b6bdd0aa06b739c85030`. GitHub Pages deploy of that commit succeeded (run 49404712105). Checked live on getcommissionpro.com at 2:08 PM PT: Earnings `app v2.99 · total charge is back on the breakdown`, service worker `yoursalon-v128`. New booking shows Total charge. Appointments stay `v6.45` and the shell stays `salon v0.59`. He reloads once. His stored jobs were not changed.
