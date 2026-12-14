@@ -357,3 +357,5 @@ Earnings no longer shows the “Earnings breakdown — what's owed” card or th
 The pinned box says Salon owes me once. The same arrow folds the whole box to a slim bar and opens it again. That choice is remembered on the device. Each figure under Totals for this month has its own color.
 
 **Live.** PR #47 squash-merged 2026-12-13 2:59 PM PT with Shahbaz’s OK (“Go”). The merged head was `d186933`. Merge commit `0f2d92228be4d52baa641411c743fc4b495be609`. GitHub Pages deploy of that commit succeeded (run 49175870281). Checked live on getcommissionpro.com: Earnings `app v2.95 · the top box can fold`, service worker `yoursalon-v124`. Appointments stay `v6.45` and the shell stays `salon v0.59`. He reloads once. His stored jobs were not changed.
+
+Totals for every record is labeled All time. Under that, the line is the earliest record date through today, such as Oct 8, 2026 – today. If there are no records, that line is left off. The figures are unchanged. This is in the pull request only. It is not live until he says Go. Earnings in that pull request is `app v2.96 · all time shows its dates`. The service worker is `yoursalon-v125`.
