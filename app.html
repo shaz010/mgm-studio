@@ -749,6 +749,8 @@ td{padding:12px 10px;vertical-align:middle}
 .month-detail{margin-top:8px;padding-top:8px;border-top:1px solid #2c3a4e}
 .month-job{font-size:13px;line-height:1.35;padding:7px 0;border-bottom:1px solid #243044;color:#d5e2f2}
 .month-job b{color:#fff}
+.tot-jobs-tap{cursor:pointer}
+.tot-jobs-tap span{text-decoration:underline;text-underline-offset:3px}
 .mj-hide{display:inline-flex;align-items:center;margin:0 0 8px;border:1px solid #3a4a62;background:#1a2330;color:#e7eef8;border-radius:999px;padding:7px 12px;font:inherit;font-size:13px;font-weight:800;cursor:pointer}
 .mj-who{font-size:17px;font-weight:800;color:#fff;line-height:1.2}
 .mj-when,.mj-what{font-size:15px;font-weight:700;color:#e7eef8;margin-top:2px;line-height:1.3}
@@ -2138,7 +2140,7 @@ body.wit-on #witBanner{display:inline-flex;align-items:center;justify-content:ce
         <div class="pay-form">
           <div><label>From <input id="totFrom" type="date"></label></div>
           <div><label>To <input id="totTo" type="date"></label></div>
-          <div class="pay-wide"><button class="btn-paid-main" type="button" onclick="applyCustomTotals()">Use these dates</button></div>
+          <div class="pay-wide" style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn-paid-main" type="button" onclick="applyCustomTotals()">Use these dates</button><button class="btn-invoice" type="button" id="totReset" onclick="resetTotRange()">Reset</button></div>
           <div class="audit-status" id="totStatus"></div>
         </div>
         <div id="totPanel"></div>
@@ -3334,7 +3336,7 @@ function recordPayment(){
   if(typeof eyeBloom==='function')eyeBloom();
 }
 function centsText(c){return moneyLabel(c);}
-var _totKey='month',_totInit=false;
+var _totKey='month',_totInit=false,_totRange=null,_totJobsOpen=false;
 function totOpts(){
   var events=[];
   try{events=YS.readAudit(function(k){return localStorage.getItem(k);},'','');}catch(e){}
@@ -3362,14 +3364,19 @@ function knownMonthKeys(){
   return Object.keys(set).sort().reverse();
 }
 function setTotDates(from, to){
+  _totRange={from:from||'',to:to||from||''};
   if($('totFrom'))$('totFrom').value=from||'';
   if($('totTo'))$('totTo').value=to||'';
   if($('auditFrom'))$('auditFrom').value=from||'';
   if($('auditTo'))$('auditTo').value=to||'';
 }
 function currentTotRange(){
-  var from=($('totFrom')&&$('totFrom').value)||($('auditFrom')&&$('auditFrom').value)||'';
-  var to=($('totTo')&&$('totTo').value)||($('auditTo')&&$('auditTo').value)||from;
+  var from='', to='';
+  if(_totRange&&_totRange.from){from=_totRange.from;to=_totRange.to||from;}
+  else{
+    from=($('totFrom')&&$('totFrom').value)||($('auditFrom')&&$('auditFrom').value)||'';
+    to=($('totTo')&&$('totTo').value)||($('auditTo')&&$('auditTo').value)||from;
+  }
   if(from&&to&&to<from){var s=from;from=to;to=s;}
   return {from:from,to:to};
 }
@@ -3378,9 +3385,11 @@ function rangeLabel(from, to){
   if(from)return spokenDay(from);
   return allDoneSpan();
 }
-function totRows(t){
+function totRows(t, opts){
   function row(label, value, kind){
-    return '<div class="glance-row tot-fig '+kind+'"><span>'+label+'</span><b>'+value+'</b></div>';
+    var tap=!!(opts&&opts.jobsTap&&kind==='jobs');
+    var mark=tap?(_totJobsOpen?' ▴':' ▾'):'';
+    return '<div class="glance-row tot-fig '+kind+(tap?' tot-jobs-tap':'')+'"'+(tap?' data-tot-jobs="1"':'')+'><span>'+label+mark+'</span><b>'+value+'</b></div>';
   }
   return row('Done jobs', String(t.jobs), 'jobs')
     +row('Service total', moneyLabel(t.chargeCents), 'charge')
@@ -3438,6 +3447,47 @@ function applyTypedRange(fromId, toId, scrollId){
   revealEl(scrollId);
 }
 function applyCustomTotals(){applyTypedRange('totFrom','totTo','totalsCard');}
+function resetTotRange(){
+  if($('totFrom'))$('totFrom').value='';
+  if($('totTo'))$('totTo').value='';
+  _totJobsOpen=false;
+  _totInit=true;
+  _totKey='month';
+  var b=YS.periodBounds('month', new Date());
+  _totRange={from:b.from,to:b.to};
+  if($('auditFrom'))$('auditFrom').value=b.from;
+  if($('auditTo'))$('auditTo').value=b.to;
+  sayRange('');
+  renderPeriodTotals();
+}
+function jobsInTotRange(range){
+  var seen={}, out=[];
+  (data||[]).forEach(function(a){
+    if(!a||!YS.countsTowardOwed(a))return;
+    var ds=String(a.date||'');
+    if(!/^\d{4}-\d{2}-\d{2}$/.test(ds))return;
+    if(range.from&&ds<range.from)return;
+    if(range.to&&ds>range.to)return;
+    var id=a.id==null||a.id===''?'':String(a.id);
+    if(id&&seen[id])return;
+    if(id)seen[id]=1;
+    var share=YS.centsOf(a.me);
+    var tip=YS.salonOwedTipCents?YS.salonOwedTipCents(a):YS.centsOf(a.tip);
+    out.push({name:a.name||'Client',date:ds,time:a.time||'',service:a.service||a.cat||'Service',shareCents:share,tipCents:tip,owedCents:share+tip});
+  });
+  out.sort(function(a,b){return a.date<b.date?-1:a.date>b.date?1:String(a.time).localeCompare(String(b.time));});
+  return out;
+}
+function totJobListHtml(range){
+  if(!_totJobsOpen)return '';
+  var jobs=jobsInTotRange(range);
+  var html='<div id="totJobList" class="month-detail"><button type="button" class="mj-hide tot-jobs-hide">Hide jobs</button>';
+  if(!jobs.length)html+='<div class="month-job">No finished jobs in these dates.</div>';
+  jobs.forEach(function(job){
+    html+='<div class="month-job"><div class="mj-who">'+esc(job.name)+'</div><div class="mj-when">'+esc(jobWhen(job))+'</div><div class="mj-what">'+esc(job.service)+'</div><div class="mj-amt">Salon owes <b>'+moneyLabel(job.owedCents)+'</b></div><div>Share '+moneyLabel(job.shareCents)+' · Tip '+moneyLabel(job.tipCents)+' · Earned '+moneyLabel(job.owedCents)+'</div></div>';
+  });
+  return html+'</div>';
+}
 function applyAuditRange(){applyTypedRange('auditFrom','auditTo','auditCard');}
 function renderPeriodTotals(){
   var box=$('totPanel');if(!box||!window.YS||!YS.periodBreakdown)return;
@@ -3472,7 +3522,7 @@ function renderPeriodTotals(){
   var breakdown=YS.periodBreakdown(data, loadPayments(), range.from, range.to, totOpts());
   var t=breakdown.totals;
   var title=_totKey==='all'?'All time':(_totKey==='today'?'Today':(_totKey==='week'?'This week':(_totKey==='month'?'This month':(_totKey.indexOf('ym:')===0?fmtMonth(_totKey.slice(3)):'These dates'))));
-  box.innerHTML='<section class="glance-card now" id="totHero"><div class="glance-kicker">Totals</div><div class="glance-title">'+esc(title)+'</div><div class="glance-range">'+esc(rangeLabel(range.from, range.to))+'</div>'+totRows(t)+totSkipNote(t)+'</section>';
+  box.innerHTML='<section class="glance-card now" id="totHero"><div class="glance-kicker">Totals</div><div class="glance-title">'+esc(title)+'</div><div class="glance-range">'+esc(rangeLabel(range.from, range.to))+'</div>'+totRows(t,{jobsTap:true})+totSkipNote(t)+totJobListHtml(range)+'</section>';
   var list=$('totMonthList');
   var parts=breakdown.months||[];
   if(list){
@@ -3496,6 +3546,17 @@ function bindTotSeg(){
   }
   bind('totSeg','data-tot');
   bind('totMonthSeg','data-ym');
+  var panel=$('totPanel');
+  if(panel&&!panel._jobs){
+    panel._jobs=1;
+    panel.addEventListener('click',function(e){
+      var hide=e.target.closest&&e.target.closest('.tot-jobs-hide');
+      var row=e.target.closest&&e.target.closest('[data-tot-jobs]');
+      if(!hide&&!row)return;
+      _totJobsOpen=hide?false:!_totJobsOpen;
+      renderPeriodTotals();
+    });
+  }
 }
 function showAudit(){
   var range=currentTotRange();
@@ -5641,7 +5702,7 @@ try{ maybeShowTradePicker(); }catch(e){ console.error('tradePicker failed:',e); 
 try{ applyName();var _cn=document.getElementById('cfgName');if(_cn)_cn.value=getName(); }catch(e){ console.error('applyName failed:',e); }
 
 /* live-session update check — version poll that rides the network-first SW (no swipe-kill needed) */
-var VERSION='app v3.00 · tap a month to see its jobs';
+var VERSION='app v3.01 · done jobs open in totals';
 /* ===== In-app confirm (native confirm() silently fails in iOS PWA / WKWebView) ===== */
 var _cpCfFn=null,_cpCfNo=null;
 function askConfirm(msg,onYes,opts){
