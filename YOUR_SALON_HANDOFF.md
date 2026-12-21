@@ -15,14 +15,14 @@ This file is the canonical handoff. An older copy was **not** rewritten on Nov 1
 
 **Local Xcode: 1.2, build 8, is on the Mac and is not uploaded.** It is not the live App Store build.
 
-**Web is what the installed app loads.** `main` on GitHub deploys to GitHub Pages at getcommissionpro.com. Merging to `main` goes live. Live on `main` (PR #50 merged 2026-12-21 2:14 PM PT, `59ce619`, Pages deploy succeeded, verified live): Earnings v3.00, Appointments v6.45, salon v0.59, service worker `yoursalon-v129`, booking v3.57. The home-screen manifest orientation is `any`.
+**Web is what the installed app loads.** `main` on GitHub deploys to GitHub Pages at getcommissionpro.com. Merging to `main` goes live. Live on `main` (PR #51 merged 2026-12-21 2:37 PM PT, `d36e103`, Pages deploy succeeded, verified live): Earnings v3.01, Appointments v6.45, salon v0.59, service worker `yoursalon-v130`, booking v3.57. The home-screen manifest orientation is `any`.
 
 | Room | File | Live version |
 |---|---|---|
-| Earnings | `app.html` | v3.00 (live, PR #50) |
+| Earnings | `app.html` | v3.01 (live, PR #51) |
 | Appointments | `appt.html` | v6.45 (live, PR #46) |
 | Shell | `salon.html` | v0.59 (live, PR #46) |
-| Service worker | `sw.js` | `yoursalon-v129` (live, PR #50) |
+| Service worker | `sw.js` | `yoursalon-v130` (live, PR #51) |
 | Booking page | `book.html` | v3.57 |
 
 Shared settlement math: `yoursalon-settle.js`. Check: `yoursalon-settle.test.js`.
@@ -376,4 +376,4 @@ In Salon owes me, the Done jobs row in Totals opens the finished jobs for whiche
 
 The From and To fields had no Reset control. Clearing one date and tapping Use these dates left the previous range in place. Reset now clears both dates and shows This month again. The totals math, the period chips, the pinned box, and the five-tap unlock are unchanged. Nothing stored is changed.
 
-This is in the pull request only. It is not live until he says Go. Earnings in that pull request is `app v3.01 · done jobs open in totals`. The service worker is `yoursalon-v130`.
+**Live.** PR #51 merged 2026-12-21 2:37 PM PT by Shahbaz. Merge commit `d36e103a4acfd034a4f017cb0aa60eafb3c1bd24`. GitHub Pages deploy of that commit succeeded (run 50916320871). Checked live on getcommissionpro.com at 2:39 PM PT: Earnings `app v3.01 · done jobs open in totals`, service worker `yoursalon-v130`. Appointments stay `v6.45` and the shell stays `salon v0.59`. He reloads once. His stored jobs were not changed.
