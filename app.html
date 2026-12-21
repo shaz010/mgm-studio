@@ -750,7 +750,8 @@ td{padding:12px 10px;vertical-align:middle}
 .month-job{font-size:13px;line-height:1.35;padding:7px 0;border-bottom:1px solid #243044;color:#d5e2f2}
 .month-job b{color:#fff}
 .tot-jobs-tap{cursor:pointer}
-.tot-jobs-tap span{text-decoration:underline;text-underline-offset:3px}
+.tot-jobs-tap span{display:inline-flex;align-items:center;gap:4px;text-decoration:none;background:#062833;color:#9ff7ff;border:1.5px solid #67e8f9;border-radius:999px;padding:3px 10px;font-weight:800;box-shadow:0 0 12px rgba(103,232,249,.28)}
+body.theme-light .tot-jobs-tap span{background:#ecfeff;color:#0e7490;border-color:#0891b2;box-shadow:none}
 .mj-hide{display:inline-flex;align-items:center;margin:0 0 8px;border:1px solid #3a4a62;background:#1a2330;color:#e7eef8;border-radius:999px;padding:7px 12px;font:inherit;font-size:13px;font-weight:800;cursor:pointer}
 .mj-who{font-size:17px;font-weight:800;color:#fff;line-height:1.2}
 .mj-when,.mj-what{font-size:15px;font-weight:700;color:#e7eef8;margin-top:2px;line-height:1.3}
@@ -2169,6 +2170,7 @@ body.wit-on #witBanner{display:inline-flex;align-items:center;justify-content:ce
           <div><label>To <input id="auditTo" type="date"></label></div>
           <div class="pay-wide" style="display:flex;gap:8px;flex-wrap:wrap">
             <button class="btn-paid-main" type="button" onclick="applyAuditRange()">Show this date</button>
+            <button class="btn-invoice" type="button" id="auditReset" onclick="resetAuditRange()">Reset</button>
             <button class="btn-invoice" type="button" onclick="exportAuditCsv()">Export CSV</button>
           </div>
         </div>
@@ -3336,7 +3338,7 @@ function recordPayment(){
   if(typeof eyeBloom==='function')eyeBloom();
 }
 function centsText(c){return moneyLabel(c);}
-var _totKey='month',_totInit=false,_totRange=null,_totJobsOpen=false;
+var _totKey='month',_totInit=false,_totRange=null,_totJobsOpen=false,_auditCleared=false;
 function totOpts(){
   var events=[];
   try{events=YS.readAudit(function(k){return localStorage.getItem(k);},'','');}catch(e){}
@@ -3407,7 +3409,18 @@ function totSkipNote(t){
 function totSubLine(t){
   return 'Done jobs '+t.jobs+' · Share '+moneyLabel(t.shareCents)+' · Tips '+moneyLabel(t.tipCents)+' · Earned '+moneyLabel(t.earnedCents)+' · Paid toward '+moneyLabel(t.paidTowardCents)+' · Still owed '+moneyLabel(t.stillOwedCents);
 }
+function clearDateInput(id){
+  var el=$(id);if(!el)return;
+  try{el.type='text';}catch(e){}
+  el.value='';
+  el.defaultValue='';
+  try{el.removeAttribute('value');}catch(e){}
+  try{el.type='date';}catch(e){}
+  el.value='';
+  try{el.valueAsDate=null;}catch(e){}
+}
 function setTotPeriod(key, ym){
+  _auditCleared=false;
   var from='', to='';
   if(key==='all'){var span=activitySpan();from=span.from;to=span.to;_totKey='all';}
   else if(key==='today'||key==='week'||key==='month'){var b=YS.periodBounds(key,new Date());from=b.from;to=b.to;_totKey=key;}
@@ -3439,6 +3452,7 @@ function applyTypedRange(fromId, toId, scrollId){
     revealEl(scrollId);
     return;
   }
+  _auditCleared=false;
   _totInit=true;
   _totKey='custom';
   setTotDates(pair.from, pair.to);
@@ -3447,16 +3461,16 @@ function applyTypedRange(fromId, toId, scrollId){
   revealEl(scrollId);
 }
 function applyCustomTotals(){applyTypedRange('totFrom','totTo','totalsCard');}
-function resetTotRange(){
-  if($('totFrom'))$('totFrom').value='';
-  if($('totTo'))$('totTo').value='';
+function resetTotRange(){clearDateRanges();}
+function resetAuditRange(){clearDateRanges();}
+function clearDateRanges(){
+  ['totFrom','totTo','auditFrom','auditTo'].forEach(clearDateInput);
   _totJobsOpen=false;
+  _auditCleared=true;
   _totInit=true;
   _totKey='month';
   var b=YS.periodBounds('month', new Date());
   _totRange={from:b.from,to:b.to};
-  if($('auditFrom'))$('auditFrom').value=b.from;
-  if($('auditTo'))$('auditTo').value=b.to;
   sayRange('');
   renderPeriodTotals();
 }
@@ -3559,6 +3573,11 @@ function bindTotSeg(){
   }
 }
 function showAudit(){
+  if(_auditCleared){
+    if($('auditOut'))$('auditOut').innerHTML='';
+    if($('auditStatus'))$('auditStatus').textContent='';
+    return;
+  }
   var range=currentTotRange();
   var from=range.from, to=range.to;
   if(from&&to&&to<from){var s=from;from=to;to=s;}
@@ -5702,7 +5721,7 @@ try{ maybeShowTradePicker(); }catch(e){ console.error('tradePicker failed:',e); 
 try{ applyName();var _cn=document.getElementById('cfgName');if(_cn)_cn.value=getName(); }catch(e){ console.error('applyName failed:',e); }
 
 /* live-session update check — version poll that rides the network-first SW (no swipe-kill needed) */
-var VERSION='app v3.01 · done jobs open in totals';
+var VERSION='app v3.02 · reset clears both date ranges';
 /* ===== In-app confirm (native confirm() silently fails in iOS PWA / WKWebView) ===== */
 var _cpCfFn=null,_cpCfNo=null;
 function askConfirm(msg,onYes,opts){
