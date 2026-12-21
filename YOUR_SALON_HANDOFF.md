@@ -1,5 +1,5 @@
 # YOUR SALON PRO — HANDOFF
-**Last updated: Dec 14, 2026**
+**Last updated: Dec 21, 2026**
 Read this first in any new session about Your Salon Pro (the live app and the site).
 
 This file is the canonical handoff. An older copy was **not** rewritten on Nov 16 and still describes September:
@@ -15,14 +15,14 @@ This file is the canonical handoff. An older copy was **not** rewritten on Nov 1
 
 **Local Xcode: 1.2, build 8, is on the Mac and is not uploaded.** It is not the live App Store build.
 
-**Web is what the installed app loads.** `main` on GitHub deploys to GitHub Pages at getcommissionpro.com. Merging to `main` goes live. Live on `main` (PR #49 squash-merged 2026-12-14 2:06 PM PT, `f913867`, Pages deploy succeeded, verified live): Earnings v2.99, Appointments v6.45, salon v0.59, service worker `yoursalon-v128`, booking v3.57. The home-screen manifest orientation is `any`.
+**Web is what the installed app loads.** `main` on GitHub deploys to GitHub Pages at getcommissionpro.com. Merging to `main` goes live. Live on `main` (PR #50 merged 2026-12-21 2:14 PM PT, `59ce619`, Pages deploy succeeded, verified live): Earnings v3.00, Appointments v6.45, salon v0.59, service worker `yoursalon-v129`, booking v3.57. The home-screen manifest orientation is `any`.
 
 | Room | File | Live version |
 |---|---|---|
-| Earnings | `app.html` | v2.99 (live, PR #49) |
+| Earnings | `app.html` | v3.00 (live, PR #50) |
 | Appointments | `appt.html` | v6.45 (live, PR #46) |
 | Shell | `salon.html` | v0.59 (live, PR #46) |
-| Service worker | `sw.js` | `yoursalon-v128` (live, PR #49) |
+| Service worker | `sw.js` | `yoursalon-v129` (live, PR #50) |
 | Booking page | `book.html` | v3.57 |
 
 Shared settlement math: `yoursalon-settle.js`. Check: `yoursalon-settle.test.js`.
@@ -370,4 +370,4 @@ The All time date line from PR #48 is off. Salon owes me totals match v2.95 agai
 
 On Salon owes me, tapping This month or Previous month opens the finished jobs in that month: the client, the date and time, the service, and what the salon owes. Hide jobs, or tapping the month again, closes the list. The totals, the period chips, the pinned box, and the five-tap unlock are unchanged. Nothing stored is changed.
 
-This is in the pull request only. It is not live until he says Go. Earnings in that pull request is `app v3.00 · tap a month to see its jobs`. The service worker is `yoursalon-v129`.
+**Live.** PR #50 merged 2026-12-21 2:14 PM PT by Shahbaz. Merge commit `59ce619b2bb3954fa7560a08b8ec77d85b5d4b2f`. GitHub Pages deploy of that commit succeeded (run 50912012856). Checked live on getcommissionpro.com at 2:15 PM PT: Earnings `app v3.00 · tap a month to see its jobs`, service worker `yoursalon-v129`. Appointments stay `v6.45` and the shell stays `salon v0.59`. He reloads once. His stored jobs were not changed.
