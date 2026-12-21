@@ -749,6 +749,11 @@ td{padding:12px 10px;vertical-align:middle}
 .month-detail{margin-top:8px;padding-top:8px;border-top:1px solid #2c3a4e}
 .month-job{font-size:13px;line-height:1.35;padding:7px 0;border-bottom:1px solid #243044;color:#d5e2f2}
 .month-job b{color:#fff}
+.mj-hide{display:inline-flex;align-items:center;margin:0 0 8px;border:1px solid #3a4a62;background:#1a2330;color:#e7eef8;border-radius:999px;padding:7px 12px;font:inherit;font-size:13px;font-weight:800;cursor:pointer}
+.mj-who{font-size:17px;font-weight:800;color:#fff;line-height:1.2}
+.mj-when,.mj-what{font-size:15px;font-weight:700;color:#e7eef8;margin-top:2px;line-height:1.3}
+.mj-amt{margin-top:4px;font-size:15px;font-weight:700;color:#d5e2f2}
+.mj-amt b{color:#7eb8ff;font-size:17px}
 .glance-status{font-size:15px;font-weight:800;margin:4px 0 6px}
 .glance-status.paid{color:#8dcea0}
 .glance-status.partial{color:#ffb800}
@@ -767,6 +772,9 @@ body.theme-light .tot-fig.earned b{color:#a16207}
 body.theme-light .tot-fig.paid b{color:#047857}
 body.theme-light .tot-fig.owed b{color:#b45309}
 body.theme-light .glance-range,body.theme-light .glance-row,body.theme-light .glance-paidfrom{color:#243044}
+body.theme-light .mj-who,body.theme-light .mj-amt b{color:#111}
+body.theme-light .mj-when,body.theme-light .mj-what,body.theme-light .mj-amt{color:#243044}
+body.theme-light .mj-hide{background:#fff;color:#111;border-color:#c5d0e0}
 body.theme-light .glance-row{border-top-color:#e4e0d4}
 body.theme-light .earned-range{color:#6a4b00}
 .bal-line{font-size:13px;color:#c5d7ee;margin-top:8px;line-height:1.4}
@@ -3648,12 +3656,25 @@ function togglePayMonth(ym){
   var card=document.querySelector('[data-paymonth="'+ym+'"]');
   if(card&&_openYm&&card.scrollIntoView){try{card.scrollIntoView({block:'start'});}catch(e){}}
 }
+function spokenClock(hm){
+  var m=String(hm||'').match(/^(\d{1,2}):(\d{2})/);
+  if(!m)return '';
+  var h=+m[1], ap=h>=12?'PM':'AM';
+  h=h%12; if(!h)h=12;
+  return h+':'+m[2]+' '+ap;
+}
+function jobWhen(job){
+  var day=spokenDay(job&&job.date)||(job&&job.date)||'No date';
+  var clock=spokenClock(job&&job.time);
+  return clock?day+' · '+clock:day;
+}
 function cycleSummary(c){
   if(!c)return '';
   var short=(c.title||'').split(' ')[0]||c.title;
   var html='<div class="glance-row"><span>'+esc(short)+' work</span><b>'+moneyLabel(c.workCents)+'</b></div>';
   html+='<div class="glance-owes">still owes <b>'+moneyLabel(c.stillOwedCents)+'</b></div>';
   if(c.inProgress)html+='<div class="glance-paidfrom">In progress · paid next month.</div>';
+  if(_openYm!==c.ym)html+='<div class="glance-paidfrom">Tap for who, when, and what.</div>';
   return html;
 }
 function paymentsInMonth(ym){
@@ -3682,10 +3703,11 @@ function paymentsForCycle(c){
 function cycleDetail(c){
   if(!c||_openYm!==c.ym)return '';
   var html='<div class="month-detail">';
+  html+='<button type="button" class="mj-hide" onclick="event.stopPropagation();togglePayMonth(\''+c.ym+'\')">Hide jobs</button>';
   var jobs=c.jobs||[];
   if(!jobs.length)html+='<div class="month-job">No finished jobs this month.</div>';
   jobs.forEach(function(job){
-    html+='<div class="month-job"><b>'+esc(spokenDay(job.date)||job.date||'No date')+'</b> · '+esc(job.name||'Client')+'<div>Share '+moneyLabel(job.shareCents)+' · Tip '+moneyLabel(job.tipCents)+' · Earned '+moneyLabel(job.owedCents)+'</div></div>';
+    html+='<div class="month-job"><div class="mj-who">'+esc(job.name||'Client')+'</div><div class="mj-when">'+esc(jobWhen(job))+'</div><div class="mj-what">'+esc(job.service||'Service')+'</div><div class="mj-amt">Salon owes <b>'+moneyLabel(job.owedCents)+'</b></div><div>Share '+moneyLabel(job.shareCents)+' · Tip '+moneyLabel(job.tipCents)+' · Earned '+moneyLabel(job.owedCents)+'</div></div>';
   });
   var pays=paymentsForCycle(c);
   if(!pays.length)html+='<div class="month-job">No salon payment for this month.</div>';
@@ -5619,7 +5641,7 @@ try{ maybeShowTradePicker(); }catch(e){ console.error('tradePicker failed:',e); 
 try{ applyName();var _cn=document.getElementById('cfgName');if(_cn)_cn.value=getName(); }catch(e){ console.error('applyName failed:',e); }
 
 /* live-session update check — version poll that rides the network-first SW (no swipe-kill needed) */
-var VERSION='app v2.99 · total charge is back on the breakdown';
+var VERSION='app v3.00 · tap a month to see its jobs';
 /* ===== In-app confirm (native confirm() silently fails in iOS PWA / WKWebView) ===== */
 var _cpCfFn=null,_cpCfNo=null;
 function askConfirm(msg,onYes,opts){
