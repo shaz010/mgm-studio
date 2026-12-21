@@ -371,3 +371,9 @@ The All time date line from PR #48 is off. Salon owes me totals match v2.95 agai
 On Salon owes me, tapping This month or Previous month opens the finished jobs in that month: the client, the date and time, the service, and what the salon owes. Hide jobs, or tapping the month again, closes the list. The totals, the period chips, the pinned box, and the five-tap unlock are unchanged. Nothing stored is changed.
 
 **Live.** PR #50 merged 2026-12-21 2:14 PM PT by Shahbaz. Merge commit `59ce619b2bb3954fa7560a08b8ec77d85b5d4b2f`. GitHub Pages deploy of that commit succeeded (run 50912012856). Checked live on getcommissionpro.com at 2:15 PM PT: Earnings `app v3.00 · tap a month to see its jobs`, service worker `yoursalon-v129`. Appointments stay `v6.45` and the shell stays `salon v0.59`. He reloads once. His stored jobs were not changed.
+
+In Salon owes me, the Done jobs row in Totals opens the finished jobs for whichever period is selected: Today, This week, This month, All time, or the dates he applied. Each job shows the client, the date and time, the service, and what the salon owes. Hide jobs, or tapping Done jobs again, closes the list. The month cards further down still open the same way.
+
+The From and To fields had no Reset control. Clearing one date and tapping Use these dates left the previous range in place. Reset now clears both dates and shows This month again. The totals math, the period chips, the pinned box, and the five-tap unlock are unchanged. Nothing stored is changed.
+
+This is in the pull request only. It is not live until he says Go. Earnings in that pull request is `app v3.01 · done jobs open in totals`. The service worker is `yoursalon-v130`.
