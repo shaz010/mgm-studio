@@ -367,3 +367,7 @@ The New booking Earnings breakdown shows Total charge again, the amount typed in
 The All time date line from PR #48 is off. Salon owes me totals match v2.95 again: Today, This week, This month, and All time stay above the From and To fields, and the line under All time is that period’s own dates. The pinned box, the colored figures, and the five-tap unlock stay as they were. Nothing stored is changed, and the totals math is unchanged.
 
 **Live.** PR #49 squash-merged 2026-12-14 2:06 PM PT with Shahbaz’s OK (“Go”). Merge commit `f913867cc7f74dc48c56b6bdd0aa06b739c85030`. GitHub Pages deploy of that commit succeeded (run 49404712105). Checked live on getcommissionpro.com at 2:08 PM PT: Earnings `app v2.99 · total charge is back on the breakdown`, service worker `yoursalon-v128`. New booking shows Total charge. Appointments stay `v6.45` and the shell stays `salon v0.59`. He reloads once. His stored jobs were not changed.
+
+On Salon owes me, tapping This month or Previous month opens the finished jobs in that month: the client, the date and time, the service, and what the salon owes. Hide jobs, or tapping the month again, closes the list. The totals, the period chips, the pinned box, and the five-tap unlock are unchanged. Nothing stored is changed.
+
+This is in the pull request only. It is not live until he says Go. Earnings in that pull request is `app v3.00 · tap a month to see its jobs`. The service worker is `yoursalon-v129`.
