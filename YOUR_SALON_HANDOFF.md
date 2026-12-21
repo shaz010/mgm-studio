@@ -15,14 +15,14 @@ This file is the canonical handoff. An older copy was **not** rewritten on Nov 1
 
 **Local Xcode: 1.2, build 8, is on the Mac and is not uploaded.** It is not the live App Store build.
 
-**Web is what the installed app loads.** `main` on GitHub deploys to GitHub Pages at getcommissionpro.com. Merging to `main` goes live. Live on `main` (PR #51 merged 2026-12-21 2:37 PM PT, `d36e103`, Pages deploy succeeded, verified live): Earnings v3.01, Appointments v6.45, salon v0.59, service worker `yoursalon-v130`, booking v3.57. The home-screen manifest orientation is `any`.
+**Web is what the installed app loads.** `main` on GitHub deploys to GitHub Pages at getcommissionpro.com. Merging to `main` goes live. Live on `main` (PR #52 merged 2026-12-21 3:25 PM PT, `4e305b0`, Pages deploy succeeded, verified live): Earnings v3.02, Appointments v6.45, salon v0.59, service worker `yoursalon-v131`, booking v3.57. The home-screen manifest orientation is `any`.
 
 | Room | File | Live version |
 |---|---|---|
-| Earnings | `app.html` | v3.01 (live, PR #51) |
+| Earnings | `app.html` | v3.02 (live, PR #52) |
 | Appointments | `appt.html` | v6.45 (live, PR #46) |
 | Shell | `salon.html` | v0.59 (live, PR #46) |
-| Service worker | `sw.js` | `yoursalon-v130` (live, PR #51) |
+| Service worker | `sw.js` | `yoursalon-v131` (live, PR #52) |
 | Booking page | `book.html` | v3.57 |
 
 Shared settlement math: `yoursalon-settle.js`. Check: `yoursalon-settle.test.js`.
@@ -380,4 +380,4 @@ The From and To fields had no Reset control. Clearing one date and tapping Use t
 
 Done jobs in Totals is bright cyan text with a light underline, in dark and light, so it reads as a link. The Totals dates and the What happened dates are one range. Reset on either card clears all four date fields, including the way iPhone keeps a date on screen, and hides the What happened list. This month’s totals stay. Nothing stored is changed.
 
-This is in the pull request only. It is not live until he says Go. Earnings in that pull request is `app v3.02 · reset clears both date ranges`. The service worker is `yoursalon-v131`.
+**Live.** PR #52 merged 2026-12-21 3:25 PM PT by Shahbaz. Merge commit `4e305b031c505c94e88a23d0a99d6b4254647b5a`. GitHub Pages deploy of that commit succeeded (run 50924821152). Checked live on getcommissionpro.com at 3:27 PM PT: Earnings `app v3.02 · reset clears both date ranges`, service worker `yoursalon-v131`. Done jobs is cyan underlined text. Reset on either card clears all four date fields and hides the What happened list. Appointments stay `v6.45` and the shell stays `salon v0.59`. He reloads once. His stored jobs were not changed.
