@@ -714,6 +714,9 @@ test('a monthly statement totals one month and a later payment is counted once',
   await page.locator('#totReset').click();
   await expect(page.locator('#totFrom')).toHaveValue('');
   await expect(page.locator('#totTo')).toHaveValue('');
+  await expect(page.locator('#auditFrom')).toHaveValue('');
+  await expect(page.locator('#auditTo')).toHaveValue('');
+  expect(await page.locator('#auditOut').innerText()).toBe('');
   const resetHero = await page.locator('#totHero').innerText();
   expect(resetHero).toContain('This month');
   expect(resetHero).not.toContain('Oct 6, 2026 – Nov 15, 2026');
@@ -742,6 +745,18 @@ test('a monthly statement totals one month and a later payment is counted once',
   await page.locator('#totHero [data-tot-jobs]').click();
   await expect(page.locator('#totJobList')).toHaveCount(0);
   await page.evaluate(function () { setTotPeriod('month'); });
+  await page.evaluate(function () {
+    document.getElementById('auditFrom').value = '2026-11-01';
+    document.getElementById('auditTo').value = '2026-11-30';
+    applyAuditRange();
+  });
+  expect((await page.locator('#auditOut').innerText()).length).toBeGreaterThan(10);
+  await page.locator('#auditReset').click();
+  await expect(page.locator('#auditFrom')).toHaveValue('');
+  await expect(page.locator('#auditTo')).toHaveValue('');
+  await expect(page.locator('#totFrom')).toHaveValue('');
+  await expect(page.locator('#totTo')).toHaveValue('');
+  expect(await page.locator('#auditOut').innerText()).toBe('');
   expect(order.glance).toBeLessThan(order.stmt);
   expect(order.stmt).toBeLessThan(order.audit);
   await expect(page.locator('#balRows')).toBeHidden();
