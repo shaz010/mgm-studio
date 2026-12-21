@@ -378,6 +378,6 @@ The From and To fields had no Reset control. Clearing one date and tapping Use t
 
 **Live.** PR #51 merged 2026-12-21 2:37 PM PT by Shahbaz. Merge commit `d36e103a4acfd034a4f017cb0aa60eafb3c1bd24`. GitHub Pages deploy of that commit succeeded (run 50916320871). Checked live on getcommissionpro.com at 2:39 PM PT: Earnings `app v3.01 · done jobs open in totals`, service worker `yoursalon-v130`. Appointments stay `v6.45` and the shell stays `salon v0.59`. He reloads once. His stored jobs were not changed.
 
-Done jobs in Totals is a bright chip so it reads as a button in dark and light. The Totals dates and the What happened dates are one range. Reset on either card clears all four date fields, including the way iPhone keeps a date on screen, and hides the What happened list. This month’s totals stay. Nothing stored is changed.
+Done jobs in Totals is bright cyan text with a light underline, in dark and light, so it reads as a link. The Totals dates and the What happened dates are one range. Reset on either card clears all four date fields, including the way iPhone keeps a date on screen, and hides the What happened list. This month’s totals stay. Nothing stored is changed.
 
 This is in the pull request only. It is not live until he says Go. Earnings in that pull request is `app v3.02 · reset clears both date ranges`. The service worker is `yoursalon-v131`.
