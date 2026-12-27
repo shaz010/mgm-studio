@@ -665,10 +665,10 @@ td{padding:12px 10px;vertical-align:middle}
 .empty i{font-size:36px;display:block;margin-bottom:10px;color:#2a2a2a}
 .th-b{color:var(--blue)!important}.th-gr{color:var(--green)!important}.th-g{color:var(--gold)!important}
 
-/* MOBILE: stacked cards so the wide table never overflows the screen.
-   A phone turned sideways is wider than 640 and shorter than 500, so it
-   uses the same cards instead of crushing the tip line in a table column. */
-@media(max-width:640px),(orientation:landscape) and (max-height:500px){
+/* MOBILE PORTRAIT: stacked cards so the wide table never overflows the screen.
+   Landscape keeps the compact client list: each visit stays one collapsed row,
+   and tapping a client still opens that client's visits. */
+@media(max-width:640px){
   .tbl-wrap{overflow-x:hidden;-webkit-overflow-scrolling:auto}
   .tbl-wrap table{min-width:0;width:100%}
   .tbl-wrap thead{display:none}
@@ -693,6 +693,18 @@ td{padding:12px 10px;vertical-align:middle}
   .tbl-wrap tbody.job-box tr.box-h,.tbl-wrap tbody.job-box tr.box-sub{border:none;background:transparent;padding:2px 6px 6px;margin:0}
   .tbl-wrap tbody.job-box tr.box-h td,.tbl-wrap tbody.job-box tr.box-sub td{display:block;border:none;text-align:left;padding:0}
   .tbl-wrap tbody.job-box tr.box-h td::before,.tbl-wrap tbody.job-box tr.box-sub td::before{content:none}
+}
+/* Landscape phones are wide enough for the collapsed client list. */
+@media (orientation:landscape) and (min-width:641px){
+  .tbl-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;padding-right:52px}
+  .tbl-wrap table{min-width:0;width:100%}
+  .tbl-wrap th,.tbl-wrap td{padding:8px 7px}
+  .tbl-wrap td.td-c{white-space:nowrap}
+  .tbl-wrap .lh-tbl{display:table;width:100%}
+  .tbl-wrap .lh-tbl thead{display:table-header-group}
+  .tbl-wrap .lh-tbl tbody{display:table-row-group}
+  .tbl-wrap .lh-tbl tr{display:table-row}
+  .tbl-wrap .lh-tbl td,.tbl-wrap .lh-tbl th{display:table-cell;width:auto}
 }
 
 /* MGM */
@@ -5721,7 +5733,7 @@ try{ maybeShowTradePicker(); }catch(e){ console.error('tradePicker failed:',e); 
 try{ applyName();var _cn=document.getElementById('cfgName');if(_cn)_cn.value=getName(); }catch(e){ console.error('applyName failed:',e); }
 
 /* live-session update check — version poll that rides the network-first SW (no swipe-kill needed) */
-var VERSION='app v3.02 · reset clears both date ranges';
+var VERSION='app v3.03 · landscape keeps the collapsed client list';
 /* ===== In-app confirm (native confirm() silently fails in iOS PWA / WKWebView) ===== */
 var _cpCfFn=null,_cpCfNo=null;
 function askConfirm(msg,onYes,opts){
