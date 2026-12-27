@@ -859,3 +859,63 @@ test('a monthly statement totals one month and a later payment is counted once',
   expect(hist).toContain('dana');
   expect(errors).toEqual([]);
 });
+
+test('landscape keeps the collapsed client list and portrait keeps stacked cards', async ({ page }) => {
+  const errors = watchErrors(page);
+  await page.addInitScript(function () {
+    localStorage.setItem('ap_prefs', JSON.stringify({ svcMode: 'hair', splitPct: 100 }));
+    localStorage.setItem('cp_unlocked', '1');
+    localStorage.setItem('cp_prefs', JSON.stringify({ trade: 'hair', tourDone: true, name: 'Shahbaz', salon: 'The Salon', rate: 100 }));
+    localStorage.setItem('cp_tabs_col', '1');
+    localStorage.setItem('ap_appts', JSON.stringify([
+      { id: 'kori', name: 'Kori', service: 'Cut', date: '2026-10-02', time: '10:00', price: 40, tip: 0, status: 'done', splitPct: 100, splitFrozen: true },
+      { id: 'kori2', name: 'Kori', service: 'Color', date: '2026-10-20', time: '11:00', price: 80, tip: 5, status: 'done', splitPct: 100, splitFrozen: true },
+      { id: 'sam', name: 'Sam', service: 'Cut', date: '2026-10-06', time: '11:00', price: 30, tip: 0, status: 'done', splitPct: 100, splitFrozen: true },
+      { id: 'dana', name: 'Dana', service: 'Cut', date: '2026-12-02', time: '09:00', price: 10, tip: 0, status: 'done', splitPct: 100, splitFrozen: true }
+    ]));
+  });
+  await page.setViewportSize({ width: 844, height: 390 });
+  await page.goto('/app.html');
+  await page.evaluate(function () {
+    if (window.closeCPPicker) closeCPPicker();
+    showTab('hist');
+  });
+  await expect(page.locator('#earnTabsBar')).toHaveClass(/et-show/);
+  await expect(page.locator('#earnTabsRow')).toHaveClass(/et-collapsed/);
+  const landscape = await page.evaluate(function () {
+    var table = document.querySelector('#tableView table');
+    var thead = table && table.querySelector('thead');
+    var row = document.querySelector('#tableView tr.led-row');
+    return {
+      thead: thead ? getComputedStyle(thead).display : '',
+      row: row ? getComputedStyle(row).display : '',
+      height: row ? row.getBoundingClientRect().height : 0,
+      width: table ? table.getBoundingClientRect().width : 0
+    };
+  });
+  expect(landscape.thead).not.toBe('none');
+  expect(landscape.row).toBe('table-row');
+  expect(landscape.height).toBeLessThan(80);
+  expect(landscape.width).toBeGreaterThan(640);
+  await page.locator('#tableView tr.led-row', { hasText: 'Kori' }).first().click();
+  await expect(page.locator('#tableView tr.lh-row')).toContainText('Color');
+  await expect(page.locator('#tableView tr.lh-row')).toContainText('Oct 20, 2026');
+  await page.locator('#tableView tr.led-row.open').click();
+  await expect(page.locator('#tableView tr.lh-row')).toHaveCount(0);
+
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.evaluate(function () { showTab('hist'); });
+  const portrait = await page.evaluate(function () {
+    var thead = document.querySelector('#tableView thead');
+    var row = document.querySelector('#tableView tr.led-row');
+    return {
+      thead: thead ? getComputedStyle(thead).display : '',
+      row: row ? getComputedStyle(row).display : '',
+      height: row ? row.getBoundingClientRect().height : 0
+    };
+  });
+  expect(portrait.thead).toBe('none');
+  expect(portrait.row).toBe('block');
+  expect(portrait.height).toBeGreaterThan(180);
+  expect(errors).toEqual([]);
+});

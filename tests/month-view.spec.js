@@ -20,7 +20,14 @@ test('tapping the previous month lists its jobs and the full check', async ({ pa
     ]));
   });
   await page.goto('/app.html');
-  await page.evaluate(function () { showTab('mgm'); if (window.closeCPPicker) closeCPPicker(); });
+  await page.evaluate(function () {
+    showTab('mgm');
+    if (window.closeCPPicker) closeCPPicker();
+    var pin = document.getElementById('earnPin');
+    if (pin && pin.classList.contains('is-collapsed') && window.toggleEarnTabs) toggleEarnTabs();
+    var owed = document.getElementById('owedPin');
+    if (owed && !owed.classList.contains('open') && window.toggleOwedPin) toggleOwedPin();
+  });
   const glance = await page.locator('#monthGlance').innerText();
   expect(glance).toContain('November work');
   expect(glance).toContain('$316.00');
